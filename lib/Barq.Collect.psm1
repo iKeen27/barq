@@ -4,6 +4,17 @@ Import-Module (Join-Path $PSScriptRoot 'Barq.Common.psm1')
 $script:Root = Split-Path $PSScriptRoot
 $script:PresentMonHash = '364E5D98D4D134BD54DD25C22ED2CA2F4883F8BC3ED6502BEE0C151E3436D30C'
 
+function Start-BarqVerifiedCapture([Diagnostics.ProcessStartInfo]$Info,[string]$ExpectedHash) {
+    $stream = [IO.File]::Open($Info.FileName,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+    try {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try { $digest = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }
+        finally { $sha.Dispose() }
+        if ($digest -cne $ExpectedHash) { return }
+        return [Diagnostics.Process]::Start($Info)
+    } finally { $stream.Dispose() }
+}
+
 function Get-BarqPercentile([double[]]$Sorted, [double]$Quantile) {
     if (!$Sorted.Count) { return $null }
     $index = [Math]::Max(0, [int][Math]::Ceiling($Sorted.Count * $Quantile) - 1)
@@ -167,20 +178,19 @@ function Invoke-BarqCollect($Conditions, $Inspect, [string]$DataRoot) {
                     $frameStatus = 'Unsupported'
                 } elseif ([IO.File]::Exists($exe)) {
                     try {
-                        if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256 -ErrorAction Stop).Hash -ne $script:PresentMonHash) {
-                            $frameStatus = 'InvalidArtifact'
-                        } else {
-                            $raw = Join-Path (Join-Path $DataRoot 'Raw') ([guid]::NewGuid().ToString('N'))
-                            $null = [IO.Directory]::CreateDirectory($raw)
-                            $csv = Join-Path $raw 'frames.csv'
-                            $session = 'Barq-' + [guid]::NewGuid().ToString('N')
-                            $arguments = "--process_id $($target.Id) --v1_metrics --no_track_input --delay $delay --timed $duration --terminate_after_timed --session_name $session --output_file `"$csv`""
-                            $info = [Diagnostics.ProcessStartInfo]::new($exe,$arguments)
-                            $info.UseShellExecute = $false
-                            $info.CreateNoWindow = $true
-                            $info.RedirectStandardOutput = $true
-                            $info.RedirectStandardError = $true
-                            $presentMon = [Diagnostics.Process]::Start($info)
+                        $raw = Join-Path (Join-Path $DataRoot 'Raw') ([guid]::NewGuid().ToString('N'))
+                        $null = [IO.Directory]::CreateDirectory($raw)
+                        $csv = Join-Path $raw 'frames.csv'
+                        $session = 'Barq-' + [guid]::NewGuid().ToString('N')
+                        $arguments = "--process_id $($target.Id) --v1_metrics --no_track_input --delay $delay --timed $duration --terminate_after_timed --session_name $session --output_file `"$csv`""
+                        $info = [Diagnostics.ProcessStartInfo]::new($exe,$arguments)
+                        $info.UseShellExecute = $false
+                        $info.CreateNoWindow = $true
+                        $info.RedirectStandardOutput = $true
+                        $info.RedirectStandardError = $true
+                        $presentMon = Start-BarqVerifiedCapture $info $script:PresentMonHash
+                        if (!$presentMon) { $frameStatus = 'InvalidArtifact' }
+                        else {
                             $stdout = $presentMon.StandardOutput.ReadToEndAsync()
                             $stderr = $presentMon.StandardError.ReadToEndAsync()
                             $frameStatus = 'Pending'

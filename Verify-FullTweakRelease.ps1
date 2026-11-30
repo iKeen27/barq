@@ -9,6 +9,7 @@ $null = [IO.Directory]::CreateDirectory($root)
 $windowsPowerShell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
 
 function Invoke-Verification([string]$ScriptPath,[string]$LogPath,[string[]]$Arguments) {
+    $ErrorActionPreference = 'Continue'
     & $windowsPowerShell -NoProfile -ExecutionPolicy Bypass -File $ScriptPath @Arguments *> $LogPath
     if ($LASTEXITCODE -ne 0) {
         Get-Content -LiteralPath $LogPath -Tail 16 | Write-Host
@@ -33,7 +34,7 @@ $fixtures = [IO.Directory]::CreateDirectory((Join-Path $extract 'Fixtures')).Ful
 $fixtureSource = Join-Path $PSScriptRoot 'lab\full-tweak-fixtures'
 $recovery = [ordered]@{}
 foreach ($name in 'Verify-StandardGameMode','Verify-StandardPowerPlan','Verify-FortniteGraphicsRecovery',
-    'Verify-BackgroundRecordingRecovery','Verify-XboxStartupRecovery') {
+    'Verify-BackgroundRecordingRecovery','Verify-XboxStartupRecovery','Verify-GamingSettingsRecovery','Verify-EthernetHandoff') {
     Write-Host "Running $name against the extracted candidate."
     $file = "$name.ps1"
     $scriptPath = Join-Path $fixtures $file
@@ -83,6 +84,7 @@ if ($LiveReadChecks) {
     }
 }
 
+$os = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 $summary = [ordered]@{
     status='Passed'
     package=$archive
@@ -91,6 +93,11 @@ $summary = [ordered]@{
     uiScreenshots=(Join-Path $root 'WPF')
     recoveryLogs=$recovery
     liveReadChecks=$live
+    targetWindows=@('24H2 x64','25H2 x64')
+    qualificationHost=[ordered]@{displayVersion=$os.DisplayVersion; build="$($os.CurrentBuild).$($os.UBR)"; architecture=$env:PROCESSOR_ARCHITECTURE}
+    automatedScope='Packaged regression, bilingual WPF smoke, isolated recovery and handoff fixtures.'
+    withheldDirectWrites=@('Ethernet driver settings','Win32PrioritySeparation','GlobalTimerResolutionRequests','SysMain','MPO','USB Selective Suspend','HVCI/VBS','GPU/NIC MSI mode')
+    realDeviceChecks='Physical NIC, GPU, reboot, remote-session and Fortnite gameplay require separate evidence.'
 }
 $summaryPath = Join-Path $root 'Qualification.json'
 [IO.File]::WriteAllText($summaryPath,($summary | ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false))

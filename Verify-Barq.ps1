@@ -131,7 +131,7 @@ $missingLabels = @(foreach ($entry in $gamingCatalog) {
 })
 Assert-Check 'Gaming catalog IDs are unique and both languages cover the catalog' (
     $gamingCatalog.Count -eq @($gamingCatalog.Id | Sort-Object -Unique).Count -and !$missingLabels.Count)
-Import-Module (Join-Path $extract 'lib\Barq.Collect.psm1') -Force -PassThru
+$captureModule = Import-Module (Join-Path $extract 'lib\Barq.Collect.psm1') -Force -PassThru
 $captureFixture = Join-Path $output 'CaptureLaunchFixture.exe'
 [IO.File]::Copy((Join-Path ([Environment]::SystemDirectory) 'cmd.exe'),$captureFixture)
 $fixtureHash = (Get-FileHash -LiteralPath $captureFixture).Hash
