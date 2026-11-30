@@ -62,4 +62,18 @@ if ((& $saved -Action Restore -Confirm:$false).status -cne 'PowerPlanChanged' -o
 if ((& $saved -Action Restore -Confirm:$false).status -cne 'PowerPlanRestored' -or [IO.File]::ReadAllText($state) -cne $original) {
     throw 'Independent restore did not return the original GUID.'
 }
-[pscustomobject]@{simulatedPowercfg='Verified'; policyBlock='Verified'; stalePreview='Verified'; independentRestore='Verified'; liveWrite=$false}
+if ('HighPerformance' -cnotin (& $saved).choices -or
+    (& $saved -Action Apply -Expected $original -Desired HighPerformance -Confirm:$false).status -cne 'PowerPlanApplied' -or
+    [IO.File]::ReadAllText($state) -cne $other -or
+    (& $saved -Action Restore -Confirm:$false).status -cne 'PowerPlanRestored' -or [IO.File]::ReadAllText($state) -cne $original) {
+    throw 'High Performance did not restore the exact original plan.'
+}
+[IO.File]::WriteAllText($state,$balanced)
+if ('UltimatePerformance' -cnotin (& $saved).choices -or
+    (& $saved -Action Apply -Expected $balanced -Desired UltimatePerformance -Confirm:$false).status -cne 'PowerPlanApplied' -or
+    [IO.File]::ReadAllText($state) -cne $original -or
+    (& $saved -Action Restore -Confirm:$false).status -cne 'PowerPlanRestored' -or [IO.File]::ReadAllText($state) -cne $balanced) {
+    throw 'Ultimate Performance did not restore the exact original plan.'
+}
+[pscustomobject]@{simulatedPowercfg='Verified'; policyBlock='Verified'; stalePreview='Verified'; installedTargets='Verified'
+    independentRestore='Verified'; liveWrite=$false}

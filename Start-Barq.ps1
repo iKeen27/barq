@@ -111,6 +111,8 @@ $script:obsProfileSource = ''
 $tweakCatalog = (Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'lib\Barq.Tweaks.psd1')).Entries
 $tweakOrder = @($tweakCatalog.Id)
 $script:tweakSelection = [Collections.Generic.HashSet[string]]::new()
+$script:tweakResults = @{}
+$script:tweakHandoffPaths = @{}
 $script:tweakQueue = [Collections.Generic.Queue[string]]::new()
 $script:tweakCurrent = ''
 $script:tweakBaseline = $null
@@ -272,6 +274,16 @@ function Add-Finding([string]$Label, [string]$Value, [switch]$Technical, [switch
     $null = $ui.Findings.Children.Add($line)
 }
 
+function Add-TweakButton([string]$Label,$Data,[scriptblock]$Click) {
+    $button = [Windows.Controls.Button]::new()
+    $button.HorizontalAlignment = 'Left'
+    $button.Margin = '0,3,0,3'
+    $button.Content = $Label
+    $button.Tag = $Data
+    $button.Add_Click($Click)
+    $null = $ui.Findings.Children.Add($button)
+}
+
 function Show-Inspection($Inspection) {
     Add-Finding (Get-Text 'Platform') "$($Inspection.windowsBuild).$($Inspection.windowsRevision)  $($Inspection.architecture)" -Technical
     if ($Inspection.powerPlan) { Add-Finding (Get-Text 'Power') $Inspection.powerPlan -Technical }
@@ -319,10 +331,19 @@ function Show-Results {
     }
     if ($script:maintenanceKind -eq 'FullTweak') {
         Add-Finding (Get-Text 'FullTweakHint') ''
-        foreach ($option in $tweakOrder) {
+        $lastCategory = ''
+        foreach ($entry in @('Competitive','Advanced','Experimental','Troubleshooting' | ForEach-Object {
+            $category = $_
+            $tweakCatalog | Where-Object {$_.Category -eq $category}
+        })) {
+            if ($entry.Category -ne $lastCategory) {
+                Add-Finding (Get-Text ('TweakCategory' + $entry.Category)) '' -Heading
+                $lastCategory = $entry.Category
+            }
+            $option = $entry.Id
             $check = [Windows.Controls.CheckBox]::new()
             $check.Margin = '0,5,0,5'
-            $check.Content = Get-Text $option
+            $check.Content = Get-Text $entry.Label
             $check.Tag = $option
             $check.IsChecked = $script:tweakSelection.Contains($option)
             $check.Add_Checked({
@@ -336,6 +357,7 @@ function Show-Results {
                 Update-TweakSelectionControls
             })
             $null = $ui.Findings.Children.Add($check)
+            if ($script:tweakResults.ContainsKey($option)) { Add-Finding (Get-Text $script:tweakResults[$option]) '' }
         }
         $followUp = @(Get-BarqFullTweakFollowUp $fullTweakFollowUpDataRoot $fullTweakRecoveryRoot)
         $ui.TweakRecoveryItems.Children.Clear()
@@ -348,7 +370,7 @@ function Show-Results {
             $button.Content = (Get-Text $entry.label) -f (Get-Text $entry.target)
             $button.Add_Click({
                 param($sender,$eventArgs)
-                $ui[[string]$sender.Tag].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+                Open-TweakById ([string]$sender.Tag)
             })
             $null = $ui.TweakRecoveryItems.Children.Add($button)
         }
@@ -462,6 +484,14 @@ function Show-Results {
             foreach ($plan in $script:maintenance.plans) { Add-Finding '' "$($plan.name)  $($plan.id)" -Technical }
         }
         if ($script:maintenance.hasRecovery) { Add-Finding (Get-Text 'PowerPlanRecoveryAvailable') '' }
+        foreach ($choice in @($script:maintenance.choices | Where-Object { $_ -ne 'Balanced' })) {
+            Add-TweakButton ((Get-Text 'TweakApplyChoice') -f (Get-Text "Plan$choice")) $choice {
+                param($sender,$eventArgs)
+                $target = [string]$sender.Tag
+                if (Confirm-BarqAction 'PowerPlans' 'PowerPlanSelect' (Get-Text "Plan$target")) { Update-PowerPlan 'Apply' $target }
+                else { Set-TweakResult 'PowerPlans' 'TweakCancelled'; Update-Window }
+            }
+        }
         return
     }
     if ($script:maintenanceKind -eq 'FortniteGraphics') {
@@ -473,6 +503,7 @@ function Show-Results {
             foreach ($adapter in $script:maintenance.adapters) { Add-Finding '' $adapter -Technical }
         } else { Add-Finding (Get-Text 'GraphicsAdaptersUnavailable') '' }
         if ($script:maintenance.hasRecovery) { Add-Finding (Get-Text 'GraphicsRecoveryAvailable') '' }
+        if ($script:maintenance.canApply) { Add-LegacyTweakPreview 'FortniteGraphics' ('Graphics' + $script:maintenance.preference) }
         Show-TweakBaseline 'FortniteGraphics'
         Add-Finding (Get-Text 'GraphicsNative') ''
         return
@@ -483,16 +514,22 @@ function Show-Results {
         Add-Finding (Get-Text 'RecordingFeature') (Get-Text ('Recording' + $script:maintenance.gameRecording))
         Add-Finding (Get-Text 'RecordingPolicy') (Get-Text ('CapturePolicy' + $script:maintenance.policy))
         if ($script:maintenance.hasRecovery) { Add-Finding (Get-Text 'RecordingRecoveryAvailable') '' }
+        if ($script:maintenance.canDisable) { Add-LegacyTweakPreview 'BackgroundRecording' 'On' }
         Add-Finding (Get-Text 'RecordingNative') ''
         return
     }
     if ($script:maintenanceKind -eq 'GameMode') {
         Add-Finding (Get-Text 'GameMode') '' -Heading
         Add-Finding (Get-Text ('GameMode' + $script:gameMode.state)) ''
-        if (!$script:gameMode.canApply -and !$script:gameMode.canRestore) { Add-Finding (Get-Text 'GameModeNative') '' }
+        if ($script:gameMode.canApply) { Add-LegacyTweakPreview 'GameMode' ('GameMode' + $script:gameMode.state) }
+        if (!$script:gameMode.canApply -and !$script:gameMode.canRestore -and $script:gameMode.state -ne 'On') {
+            Add-Finding (Get-Text 'GameModeNative') ''
+        }
         if ($script:gameMode.hasRecovery) { Add-Finding (Get-Text 'GameModeBackupAvailable') '' }
         return
     }
+    $catalogItem = $tweakCatalog | Where-Object {$_.Id -eq $script:maintenanceKind}
+    if ($catalogItem) { Show-CatalogTweak $catalogItem; return }
     if ($script:maintenance) {
         Add-Finding (Get-Text $script:maintenanceKind) '' -Heading
         Add-Finding (Get-Text 'LocalReview') ''
@@ -1323,6 +1360,7 @@ function Update-GameMode([string]$Action) {
         $script:status = 'GameModeError'
         Write-BarqError $DataRoot 'GameMode' $_.Exception
     }
+    if ($Action -ne 'Inspect') { Set-TweakResult 'GameMode' $script:status }
     Update-Window
 }
 $ui.GameMode.Add_Click({ Update-GameMode 'Inspect' })
@@ -1332,9 +1370,11 @@ $ui.GameModeSettings.Add_Click({
 })
 $ui.GameModeApply.Add_Click({
     if (Confirm-BarqAction 'GameMode' 'GameModeConfirmOn') { Update-GameMode 'Apply' }
+    else { Set-TweakResult 'GameMode' 'TweakCancelled'; Update-Window }
 })
 $ui.GameModeRestore.Add_Click({
     if (Confirm-BarqAction 'GameMode' 'TweakConfirmRestore') { Update-GameMode 'Restore' }
+    else { Set-TweakResult 'GameMode' 'TweakCancelled'; Update-Window }
 })
 $ui.BackgroundRecording.Add_Click({ Update-GuidedTweak 'BackgroundRecording' })
 $ui.OpenCaptures.Add_Click({
@@ -1416,7 +1456,7 @@ $ui.RefreshTweak.Add_Click({ Update-GuidedTweak $script:maintenanceKind })
 $ui.OpenGraphics.Add_Click({ Open-GuidedTweak 'FortniteGraphics' 'ms-settings:display-advancedgraphics' })
 $ui.OpenXboxStartup.Add_Click({ Open-GuidedTweak 'XboxStartup' 'ms-settings:startupapps' })
 function Invoke-TweakAction([string]$Kind,[string]$Question,[hashtable]$Operation) {
-    if (!(Confirm-BarqAction $Kind $Question)) { return }
+    if (!(Confirm-BarqAction $Kind $Question)) { Set-TweakResult $Kind 'TweakCancelled'; Update-Window; return }
     try {
         $change = & (Join-Path $PSScriptRoot "$Kind.ps1") @Operation -Confirm:$false
         Update-GuidedTweak $Kind
@@ -1425,6 +1465,7 @@ function Invoke-TweakAction([string]$Kind,[string]$Question,[hashtable]$Operatio
         $script:status = 'TweakError'
         Write-BarqError $DataRoot $Kind $_.Exception
     }
+    Set-TweakResult $Kind $script:status
     Update-Window
 }
 $ui.ApplyGraphics.Add_Click({
@@ -1481,7 +1522,7 @@ $ui.ClearTweaks.Add_Click({
 function Open-NextTweak {
     if (!$script:tweakQueue.Count) { return }
     $script:tweakCurrent = $script:tweakQueue.Dequeue()
-    $ui[$script:tweakCurrent].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+    Open-TweakById $script:tweakCurrent
 }
 $ui.ReviewTweaks.Add_Click({
     $script:tweakQueue.Clear()
@@ -1491,11 +1532,176 @@ $ui.ReviewTweaks.Add_Click({
     Open-NextTweak
 })
 $ui.NextTweak.Add_Click({ Open-NextTweak })
-function Update-PowerPlan([string]$Action) {
+function Set-TweakResult([string]$Id,[string]$Status) {
+    $script:tweakResults[$Id] = $Status
+    $script:status = $Status
+}
+function Add-LegacyTweakPreview([string]$Id,[string]$Current) {
+    $entry = $tweakCatalog | Where-Object {$_.Id -ceq $Id}
+    $transition = '{0} {1} {2}' -f (Get-Text $Current),[char]0x2192,(Get-Text $entry.Target)
+    Add-Finding $transition (Get-Text $entry.Restart)
+}
+function Open-TweakById([string]$Id) {
+    $entry = $tweakCatalog | Where-Object {$_.Id -ceq $Id}
+    if (!$entry) { return }
+    if ($ui.ContainsKey($entry.State) -and $entry.State -ceq $entry.Id) {
+        $ui[$entry.State].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+        return
+    }
+    $script:maintenance = $null
+    $script:maintenanceKind = $Id
+    try {
+        $script:maintenance = switch ($entry.State) {
+            'Setting' { & (Join-Path $PSScriptRoot 'GamingSetting.ps1') -Id $Id }
+            'Ethernet' { & (Join-Path $PSScriptRoot 'EthernetSettings.ps1') -Id $Id }
+            'Information' { Get-BarqExperimentState $Id }
+        }
+        $script:status = 'TweakReady'
+    } catch {
+        $script:status = 'TweakError'
+        Write-BarqError $DataRoot $Id $_.Exception
+    }
+    Update-Window
+}
+function Get-BarqExperimentState([string]$Id) {
+    switch ($Id) {
+        'Scheduling' { $path='SYSTEM\CurrentControlSet\Control\PriorityControl'; $name='Win32PrioritySeparation' }
+        'TimerRequests' { $path='SYSTEM\CurrentControlSet\Control\Session Manager\kernel'; $name='GlobalTimerResolutionRequests' }
+        'SysMain' {
+            $service = Get-Service -Name SysMain -ErrorAction SilentlyContinue
+            if ($service) { return "$($service.Status) / $($service.StartType)" }
+            return
+        }
+        default { return }
+    }
+    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($path)
+    try {
+        if (!$key -or $name -notin $key.GetValueNames()) { return (Get-Text 'TweakAbsent') }
+        if ($key.GetValueKind($name) -ne 'DWord') { return (Get-Text 'TweakUnknownState') }
+        $value = [int]$key.GetValue($name)
+        return ('{0} / 0x{0:X2}' -f $value)
+    } finally { if ($key) { $key.Dispose() } }
+}
+function Invoke-CatalogAction([string]$Id,[string]$Handler,[hashtable]$Arguments,[string]$Subject) {
+    $question = switch ($Handler) {
+        'SettingApply' { 'TweakConfirmApply' }
+        'SettingRestore' { 'TweakConfirmRestore' }
+        'StageHandoff' { 'TweakConfirmHandoff' }
+        default { throw 'Unknown catalog action.' }
+    }
+    if (!(Confirm-BarqAction $Id $question $Subject)) { Set-TweakResult $Id 'TweakCancelled'; Update-Window; return }
+    try {
+        $result = switch ($Handler) {
+            'SettingApply' { & (Join-Path $PSScriptRoot 'GamingSetting.ps1') -Id $Id -Action Apply @Arguments -Confirm:$false }
+            'SettingRestore' { & (Join-Path $PSScriptRoot 'GamingSetting.ps1') -Id $Id -Action Restore -Confirm:$false }
+            'StageHandoff' { & (Join-Path $PSScriptRoot 'EthernetSettings.ps1') -Id $Id -Action Stage @Arguments }
+        }
+        $status = $result.status
+        if ($status -eq 'EthernetHandoffSaved') { $script:tweakHandoffPaths[$Id] = $result.path }
+    } catch [UnauthorizedAccessException] {
+        $status = 'TweakDenied'
+        Write-BarqError $DataRoot $Id $_.Exception
+    } catch {
+        $status = 'TweakError'
+        Write-BarqError $DataRoot $Id $_.Exception
+    }
+    Open-TweakById $Id
+    Set-TweakResult $Id $status
+    Update-Window
+}
+function Show-CatalogTweak($Entry) {
+    Add-Finding (Get-Text $Entry.Label) '' -Heading
+    Add-Finding (Get-Text $Entry.Warning) ''
+    Add-Finding (Get-Text $Entry.Scope) (Get-Text $Entry.Restart)
+    if ($Entry.Category -eq 'Experimental') { Add-Finding (Get-Text 'TweakPerformanceUnproven') '' -Heading }
+    $observed = $script:maintenance
+    switch ($Entry.State) {
+        'Setting' {
+            if ($Entry.Target -eq 'PointerPrecision') { $labels = @('Off','On') }
+            else { $labels = @('TweakPcieLevel0','TweakPcieLevel1','TweakPcieLevel2') }
+            if ($observed -and $observed.state) {
+                if ($Entry.Target -ne 'PointerPrecision') {
+                    Add-Finding (Get-Text 'PowerPlans') $observed.state.target -Technical
+                    Add-Finding (Get-Text 'TweakStoredOnly') ''
+                }
+                $currentLabel = Get-Text $labels[$observed.state.display]
+                Add-Finding $currentLabel ''
+                if ($observed.canApply) {
+                    for ($index = 0; $index -lt $labels.Count; $index++) {
+                        if ($index -eq $observed.state.display) { continue }
+                        $preview = '{0} {1} {2}' -f $currentLabel,[char]0x2192,(Get-Text $labels[$index])
+                        Add-TweakButton ((Get-Text 'TweakApplyChoice') -f $preview) @{
+                            id=$Entry.Id; handler=$Entry.Apply; expected=$observed.token; desired=$index; preview=$preview
+                        } {
+                            param($sender,$eventArgs)
+                            $data = $sender.Tag
+                            Invoke-CatalogAction $data.id $data.handler @{Expected=$data.expected; Desired=$data.desired} $data.preview
+                        }
+                    }
+                }
+                if ($observed.canRestore) {
+                    Add-TweakButton (Get-Text 'TweakRestoreChoice') @{id=$Entry.Id; handler=$Entry.Undo} {
+                        param($sender,$eventArgs)
+                        Invoke-CatalogAction $sender.Tag.id $sender.Tag.handler @{} ''
+                    }
+                }
+            }
+            if (!$observed) { Add-Finding (Get-Text 'TweakUnknownState') '' }
+            elseif ($observed.reason) { Add-Finding (Get-Text $observed.reason) '' }
+        }
+        'Ethernet' {
+            Add-Finding (Get-Text 'EthernetHandoffOnly') ''
+            if ($script:tweakHandoffPaths.ContainsKey($Entry.Id)) {
+                Add-Finding '' $script:tweakHandoffPaths[$Entry.Id] -Technical
+            }
+            if (!$observed -or !$observed.rows.Count) { Add-Finding (Get-Text 'TweakUnknownState') ''; return }
+            if (!$observed.routeKnown) { Add-Finding (Get-Text 'EthernetAmbiguous') '' }
+            foreach ($row in $observed.rows) {
+                Add-Finding $row.adapter "$($row.description) / $($row.driver)" -Technical
+                $current = ($row.values | Where-Object value -CEQ $row.current).label
+                foreach ($option in $row.values | Where-Object value -CNE $row.current) {
+                    $preview = '{0} {1} {2}' -f $current,[char]0x2192,$option.label
+                    Add-TweakButton ((Get-Text 'EthernetStage') -f $preview) @{
+                        id=$Entry.Id; handler=$Entry.Apply; expected=$row.token; desired=$option.value; preview=$preview
+                    } {
+                        param($sender,$eventArgs)
+                        $data = $sender.Tag
+                        Invoke-CatalogAction $data.id $data.handler @{Expected=$data.expected; Desired=$data.desired} $data.preview
+                    }
+                }
+            }
+        }
+        'Guided' {
+            $destination = switch ($Entry.Target) {
+                'WindowedGames' { 'ms-settings:display-advancedgraphics-default' }
+                'Vrr' { 'ms-settings:display-advanced' }
+                'Mpo' { 'https://nvidia.custhelp.com/app/answers/detail/a_id/5157/' }
+            }
+            if ($destination) {
+                $label = if ($Entry.Target -eq 'Mpo') {'TweakVendorGuide'} else {'TweakOpenSettings'}
+                Add-TweakButton (Get-Text $label) $destination {
+                    param($sender,$eventArgs)
+                    try { $null = Start-Process -FilePath ([string]$sender.Tag) }
+                    catch { Set-TweakResult $script:maintenanceKind 'TweakError'; Update-Window }
+                }
+            }
+        }
+        'Information' {
+            if ($observed) { Add-Finding '' $observed -Technical }
+            if ($Entry.Id -eq 'Scheduling') {
+                $pairs = @(26,38,40,42 | ForEach-Object { '{0} = 0x{0:X2}' -f $_ })
+                Add-Finding '' ($pairs -join '   ') -Technical
+            }
+        }
+    }
+}
+function Update-PowerPlan([string]$Action,[string]$Target) {
     $engine = Join-Path $PSScriptRoot 'PowerPlan.ps1'
     try {
         $script:status = if ($Action -eq 'ApplyBalanced') {
             (& $engine -Action ApplyBalanced -Expected $script:maintenance.active -Confirm:$false).status
+        } elseif ($Action -eq 'Apply') {
+            (& $engine -Action Apply -Expected $script:maintenance.active -Desired $Target -Confirm:$false).status
         } elseif ($Action -eq 'Restore') {
             (& $engine -Action Restore -Confirm:$false).status
         } else { 'PowerPlanReady' }
@@ -1505,6 +1711,7 @@ function Update-PowerPlan([string]$Action) {
         $script:status = 'PowerPlanError'
         Write-BarqError $DataRoot 'PowerPlan' $_.Exception
     }
+    if ($Action -ne 'Inspect') { Set-TweakResult 'PowerPlans' $script:status }
     Update-Window
 }
 $ui.PowerPlans.Add_Click({ Update-PowerPlan 'Inspect' })
@@ -1514,9 +1721,11 @@ $ui.OpenPowerOptions.Add_Click({
 })
 $ui.ApplyBalanced.Add_Click({
     if (Confirm-BarqAction 'PowerPlans' 'PowerPlanConfirm') { Update-PowerPlan 'ApplyBalanced' }
+    else { Set-TweakResult 'PowerPlans' 'TweakCancelled'; Update-Window }
 })
 $ui.RestorePowerPlan.Add_Click({
     if (Confirm-BarqAction 'PowerPlans' 'TweakConfirmRestore') { Update-PowerPlan 'Restore' }
+    else { Set-TweakResult 'PowerPlans' 'TweakCancelled'; Update-Window }
 })
 $ui.Hags.Add_Click({ Start-Work 'Hags' })
 $ui.RefreshHags.Add_Click({ Start-Work 'Hags' })
@@ -1882,6 +2091,11 @@ if ($SmokeDirectory) {
             $ui.ReviewTweaks.IsEnabled -ne ($expectedPreset.Count -gt 0)) { throw 'Competitive did not replace the selection with eligible items.' }
         $ui.ClearTweaks.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
         if ($script:tweakSelection.Count -or $ui.ReviewTweaks.IsEnabled) { throw 'Clearing tweak selections failed.' }
+        Open-TweakById 'WindowedGames'
+        $guide = @($ui.Findings.Children | Where-Object { $_ -is [Windows.Controls.Button] })
+        if ($guide.Count -ne 1 -or $guide[0].Content -cne (Get-Text 'TweakOpenSettings')) {
+            throw 'The windowed games card must offer a localized Windows Settings action.'
+        }
         $ui.Navigation.SelectedItem = $ui.TestsTab
         if ($SmokeVisit -or $SmokeCleanup -or $SmokeStartupReview) {
             if (!$CleanupLabCase) { $ui.CleanupAge.SelectedIndex = 1 }
@@ -1929,7 +2143,7 @@ if ($SmokeDirectory) {
                 throw 'Background recording controls do not reflect eligibility.'
             }
             if ($script:status -ne 'RecordingReady' -or $ui.OpenCaptures.Visibility -ne 'Visible' -or
-                $ui.GameModeSettings.Visibility -ne 'Collapsed' -or $ui.Findings.Children.Count -ne 5) {
+                $ui.GameModeSettings.Visibility -ne 'Collapsed' -or $ui.Findings.Children.Count -lt 5) {
                 throw 'Background recording inspection check failed.'
             }
             $ui.FortniteGraphics.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
@@ -1943,7 +2157,7 @@ if ($SmokeDirectory) {
             }
             $ui.FullTweak.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
             $checklist = @($ui.Findings.Children | Where-Object { $_ -is [Windows.Controls.CheckBox] })
-            if ($checklist.Count -ne 6 -or $ui.ReviewTweaks.IsEnabled -or $ui.CopyFortnitePath.Visibility -ne 'Collapsed') {
+            if ($checklist.Count -ne $tweakCatalog.Count -or $ui.ReviewTweaks.IsEnabled -or $ui.CopyFortnitePath.Visibility -ne 'Collapsed') {
                 throw 'Full Tweak must start with an empty selection.'
             }
             foreach ($item in $checklist | Where-Object Tag -in 'XboxStartup','FortniteGraphics') { $item.IsChecked = $true }

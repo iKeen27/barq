@@ -67,14 +67,15 @@ if ($Action -eq 'ReadPreference') { return $status }
 $adapters = @()
 $adapterStatus = 'Unavailable'
 try {
-    $adapters = @(Get-CimInstance Win32_VideoController | Where-Object {
+    $displayDevices = @(Get-CimInstance Win32_VideoController -ErrorAction Stop | Where-Object {
         $_.Status -eq 'OK' -and $_.PNPDeviceID -like 'PCI\VEN_*' -and $_.Name
-    } | ForEach-Object { $_.Name })
+    } | Sort-Object PNPDeviceID -Unique)
+    $adapters = @($displayDevices | ForEach-Object { $_.Name })
     if ($adapters.Count) { $adapterStatus = 'Observed' }
 } catch {}
 $windowsBuild = 0
 try { $windowsBuild = [int](Get-ItemPropertyValue -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name CurrentBuild) } catch {}
-$canApply = $windowsBuild -ge 22000 -and $adapterStatus -eq 'Observed' -and $path -and $installTargets.Contains($path) -and
+$canApply = $windowsBuild -ge 22000 -and $adapters.Count -ge 2 -and $path -and $installTargets.Contains($path) -and
     $status -in 'WindowsDefault','PowerSaving' -and !$hasRecovery
 if ($Action -eq 'Apply') {
     if (!$ExpectedPath -or !$ExpectedToken) { throw 'Preview the Fortnite graphics preference first.' }

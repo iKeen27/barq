@@ -108,7 +108,7 @@ $wingetControl = Join-Path $extract 'WingetCatalog.ps1'
 $catalog = @(& $wingetControl)
 $appIconDirectory = Join-Path $extract 'ui\app-icons'
 $expectedIcons = @($catalog | ForEach-Object { Join-Path $appIconDirectory ($_.id + '.png') })
-$expectedFiles = 39 + $expectedIcons.Count
+$expectedFiles = 41 + $expectedIcons.Count
 $tweakCatalogFile = Join-Path $extract 'lib\Barq.Tweaks.psd1'
 $bundledFiles = @(Get-ChildItem -LiteralPath $extract -File -Recurse)
 Assert-Check 'Extracted bundle has only allowlisted sections and files' (
@@ -118,6 +118,45 @@ Assert-Check 'Extracted bundle has only allowlisted sections and files' (
     }).Count -and
     !@($expectedIcons | Where-Object { ![IO.File]::Exists($_) }).Count -and
     [IO.File]::Exists((Join-Path $appIconDirectory 'SOURCES.md')))
+$gamingCatalog = (Import-PowerShellDataFile -LiteralPath $tweakCatalogFile).Entries
+$locales = @('en','ar' | ForEach-Object {
+    [IO.File]::ReadAllText((Join-Path $extract "ui\$_.json")) | ConvertFrom-Json
+})
+$missingLabels = @(foreach ($entry in $gamingCatalog) {
+    foreach ($locale in $locales) {
+        foreach ($key in @($entry.Label,$entry.Warning,$entry.Scope,$entry.Restart,$('TweakCategory' + $entry.Category))) {
+            if (!$locale.PSObject.Properties[$key]) { $key }
+        }
+    }
+})
+Assert-Check 'Gaming catalog IDs are unique and both languages cover the catalog' (
+    $gamingCatalog.Count -eq @($gamingCatalog.Id | Sort-Object -Unique).Count -and !$missingLabels.Count)
+Import-Module (Join-Path $extract 'lib\Barq.Collect.psm1') -Force -PassThru
+$captureFixture = Join-Path $output 'CaptureLaunchFixture.exe'
+[IO.File]::Copy((Join-Path ([Environment]::SystemDirectory) 'cmd.exe'),$captureFixture)
+$fixtureHash = (Get-FileHash -LiteralPath $captureFixture).Hash
+$captureInfo = [Diagnostics.ProcessStartInfo]::new($captureFixture,'/d /c exit 0')
+$captureInfo.UseShellExecute = $false
+$captureInfo.CreateNoWindow = $true
+$captureProcess = & $captureModule { param($Info,$Digest) Start-BarqVerifiedCapture $Info $Digest } $captureInfo $fixtureHash
+try {
+    Assert-Check 'Verified capture launcher starts a matching harmless fixture' (
+        $captureProcess -and $captureProcess.WaitForExit(10000) -and $captureProcess.ExitCode -eq 0)
+} finally { if ($captureProcess) { $captureProcess.Dispose() } }
+$unexpected = & $captureModule { param($Info,$Digest) Start-BarqVerifiedCapture $Info $Digest } $captureInfo ('0' * 64)
+Assert-Check 'Capture launcher rejects a different digest without starting a process' (!$unexpected)
+$invalidExe = Join-Path $output 'InvalidCaptureFixture.exe'
+[IO.File]::WriteAllText($invalidExe,'Fixture: this file is not executable.')
+$invalidInfo = [Diagnostics.ProcessStartInfo]::new($invalidExe)
+$invalidInfo.UseShellExecute = $false
+Assert-Rejected 'Capture launcher reports a startup failure for a matching invalid executable' {
+    & $captureModule { param($Info,$Digest) Start-BarqVerifiedCapture $Info $Digest } $invalidInfo (Get-FileHash -LiteralPath $invalidExe).Hash
+}
+foreach ($path in $captureFixture,$invalidExe) {
+    $released = [IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+    $released.Dispose()
+}
+Assert-Check 'Capture launcher releases its executable handle on every outcome' $true
 Import-Module (Join-Path $extract 'lib\Barq.Links.psm1')
 $linksTestRoot = Join-Path $output 'Saved links'
 $linksEntry = ConvertTo-BarqLink 'Example' 'https://example.com/help'

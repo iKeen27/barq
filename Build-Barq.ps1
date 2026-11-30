@@ -6,7 +6,7 @@ if (@($StartupLab,$CleanupLab,$GameModeLab,$PowerPlanLab,$WindowsColorsLab,$Expl
 if (!$OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot 'dist' }
 $files = @(
     'Start-Barq.cmd','Start-Barq.ps1','Inspect.ps1','Measure.ps1','README.md','SmartCleanup.ps1','StartupInspect.ps1','GameMode.ps1','WindowsUpdate.ps1',
-    'BackgroundRecording.ps1','FortniteGraphics.ps1','PowerPlan.ps1','Hags.ps1','WindowsColors.ps1','ExplorerOptions.ps1','WingetCatalog.ps1','PortableTools.ps1','ObsRecordingProfile.ps1',
+    'BackgroundRecording.ps1','FortniteGraphics.ps1','PowerPlan.ps1','GamingSetting.ps1','EthernetSettings.ps1','Hags.ps1','WindowsColors.ps1','ExplorerOptions.ps1','WingetCatalog.ps1','PortableTools.ps1','ObsRecordingProfile.ps1',
     'ObsSceneCollection.ps1','XboxStartup.ps1','lib/Barq.HagsTracking.psm1','lib/Barq.BackgroundRecording.psm1','lib/Barq.XboxStartup.psm1','lib/Barq.GpuPreference.psm1','lib/Barq.Common.psm1','lib/Barq.Inspect.psm1','lib/Barq.Report.psm1','lib/Barq.Collect.psm1',
     'lib/Barq.Cleanup.psm1','lib/Barq.CleanupNative.cs','lib/Barq.StartupPolicy.psm1','lib/Barq.Links.psm1',
     'ui/Measure.xaml','ui/en.json','ui/ar.json','ui/app-icons/SOURCES.md','lib/Barq.Tweaks.psd1',
