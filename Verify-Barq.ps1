@@ -108,12 +108,13 @@ $wingetControl = Join-Path $extract 'WingetCatalog.ps1'
 $catalog = @(& $wingetControl)
 $appIconDirectory = Join-Path $extract 'ui\app-icons'
 $expectedIcons = @($catalog | ForEach-Object { Join-Path $appIconDirectory ($_.id + '.png') })
-$expectedFiles = 38 + $expectedIcons.Count
+$expectedFiles = 39 + $expectedIcons.Count
+$tweakCatalogFile = Join-Path $extract 'lib\Barq.Tweaks.psd1'
 $bundledFiles = @(Get-ChildItem -LiteralPath $extract -File -Recurse)
 Assert-Check 'Extracted bundle has only allowlisted sections and files' (
     $bundledFiles.Count -eq $expectedFiles -and
     !@($bundledFiles | Where-Object {
-        $_.FullName -cnotin $expectedIcons -and $_.Extension -notin '.cmd','.ps1','.md','.psm1','.cs','.xaml','.json','.exe','.txt'
+        $_.FullName -cnotin ($expectedIcons + $tweakCatalogFile) -and $_.Extension -notin '.cmd','.ps1','.md','.psm1','.cs','.xaml','.json','.exe','.txt'
     }).Count -and
     !@($expectedIcons | Where-Object { ![IO.File]::Exists($_) }).Count -and
     [IO.File]::Exists((Join-Path $appIconDirectory 'SOURCES.md')))
@@ -134,9 +135,9 @@ Assert-Check 'Windows Update keeps restart and history status independent and bo
     !@($updateSnapshot.history | Where-Object { $_.dateUtc.Kind -ne [DateTimeKind]::Utc }).Count)
 $modeControl = Join-Path $extract 'GameMode.ps1'
 $mode = & $modeControl
-Assert-Check 'Game Mode offers changes only for explicit values and keeps recovery separate' (
-    (!$mode.canApply -or ($mode.state -cin 'On','Off' -and !$mode.hasRecovery)) -and
-    (!$mode.canRestore -or ($mode.state -cin 'On','Off' -and $mode.hasRecovery)))
+Assert-Check 'Game Mode offers explicit On for recoverable originals and keeps recovery separate' (
+    (!$mode.canApply -or ($mode.state -cin 'Default','Off' -and !$mode.hasRecovery)) -and
+    (!$mode.canRestore -or ($mode.state -cin 'Default','On','Off' -and $mode.hasRecovery)))
 Assert-Rejected 'Game Mode requires an explicit preview before Apply' { & $modeControl -Action Apply -Confirm:$false }
 $xboxEntry = Join-Path $extract 'XboxStartup.ps1'
 $xbox = & $xboxEntry

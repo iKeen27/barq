@@ -21,14 +21,22 @@ try {
     $name = 'AutoGameModeEnabled'
     $key.SetValue('AllowAutoGameMode',1,$dword)
     $missing = & $active
-    if ($missing.state -cne 'Default' -or $missing.canApply) { throw 'Default state was treated as an explicit preference.' }
+    if ($missing.state -cne 'Default' -or !$missing.canApply) { throw 'Absent original was not eligible.' }
+    if ((& $active -Action Apply -Expected Default -Desired On -Confirm:$false).status -cne 'GameModeApplied' -or
+        (& $active -Action Apply -Expected On -Desired On -Confirm:$false).status -cne 'GameModeApplied' -or
+        $key.GetValue($name) -ne 1 -or ![IO.File]::Exists((Join-Path $recovery 'AbsentOriginal.bin'))) {
+        throw 'Repeated Apply did not preserve On and the absent original.'
+    }
+    [IO.Directory]::Move($package,(Join-Path $work 'Moved extracted package'))
+    if ((& $stable -Action Restore -Confirm:$false).status -cne 'GameModeRestored' -or $name -in $key.GetValueNames()) {
+        throw 'Independent recovery did not restore the absent value.'
+    }
     $key.SetValue($name,1,$dword)
-    if ((& $active -Action Apply -Expected Off -Confirm:$false).status -cne 'GameModeChanged' -or $key.GetValue($name) -ne 1) {
+    if ((& $stable -Action Apply -Expected Off -Confirm:$false).status -cne 'GameModeChanged' -or $key.GetValue($name) -ne 1) {
         throw 'Stale preview was accepted.'
     }
-    if ((& $active -Action Apply -Expected On -Confirm:$false).status -cne 'GameModeApplied' -or $key.GetValue($name) -ne 0 -or
-        !(& $active).canRestore) { throw 'Game Mode Off could not be applied.' }
-    [IO.Directory]::Move($package,(Join-Path $work 'Moved extracted package'))
+    if ((& $stable -Action Apply -Expected On -Desired Off -Confirm:$false).status -cne 'GameModeApplied' -or $key.GetValue($name) -ne 0 -or
+        !(& $stable).canRestore) { throw 'Game Mode Off could not be applied.' }
     $key.SetValue($name,9,$dword)
     if ((& $stable -Action Restore -Confirm:$false).status -cne 'GameModeChanged' -or $key.GetValue($name) -ne 9) {
         throw 'An intervening unknown value was overwritten.'
@@ -41,7 +49,7 @@ try {
     if ((& $stable -Action Apply -Expected Off -Confirm:$false).status -cne 'GameModeApplied' -or $key.GetValue($name) -ne 1 -or
         (& $stable -Action Restore -Confirm:$false).status -cne 'GameModeRestored' -or $key.GetValue($name) -ne 0 -or
         $key.GetValue('AllowAutoGameMode') -ne 1) { throw 'The explicit Off state or neighboring settings were not preserved.' }
-    [pscustomobject]@{fixture='Verified'; toggledBothDirections=$true; recoveredAfterPackageMoved=$true; staleValuePreserved=$true}
+    [pscustomobject]@{fixture='Verified'; explicitBothDirections=$true; repeatedOn=$true; absentOriginal=$true; recoveredAfterPackageMoved=$true; staleValuePreserved=$true}
 } finally {
     $key.Dispose()
     $hive.DeleteSubKey($fixture)

@@ -1,6 +1,15 @@
 # Barq delivery plan
 
-**Status: awaiting owner approval.** The current deliverable is the audit and these control documents. Each row below is one proposed local Git commit with a single acceptance boundary. Review the owner decisions at the end before starting application work.
+**Status: gaming-tweaks release approved by the owner on 2026-11-30.** Apps remains the first tab. The target matrix is Windows 11 24H2 and 25H2 x64. Preserve the existing archive and current recovery formats.
+
+| Milestone | Release scope | Acceptance |
+| --- | --- | --- |
+| 1 | Fixed tweak IDs and handlers, explicit Game Mode intent, replacement preset, consistent restore consent | Repeated Apply, absent original, stale state and independent restore fixtures |
+| 2 | Competitive preferences, installed power plans, AC/DC PCIe, physical Ethernet, pointer precision and graphics guidance | Each option has its own eligibility, preview, effect, restart and recovery. Ethernet writes require verified local execution routing. |
+| 3 | Scheduling, timer requests and SysMain experiments, display and USB troubleshooting | Use primary documentation, withhold writes for unknown targets, and distinguish stored settings from effective behavior. |
+| 4 | English and Arabic packaged UI, held-handle PresentMon startup and digest-matched qualification | Run packaged regression and full qualification. Keep previous ZIP and document real-device evidence separately. |
+
+The earlier phases below are backlog, including WinGet, cleanup, Xbox services and OBS. The approved gaming release takes precedence over their ordering.
 
 ## Phase 1 — Establish a trustworthy release
 

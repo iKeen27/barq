@@ -9,7 +9,7 @@ $files = @(
     'BackgroundRecording.ps1','FortniteGraphics.ps1','PowerPlan.ps1','Hags.ps1','WindowsColors.ps1','ExplorerOptions.ps1','WingetCatalog.ps1','PortableTools.ps1','ObsRecordingProfile.ps1',
     'ObsSceneCollection.ps1','XboxStartup.ps1','lib/Barq.HagsTracking.psm1','lib/Barq.BackgroundRecording.psm1','lib/Barq.XboxStartup.psm1','lib/Barq.GpuPreference.psm1','lib/Barq.Common.psm1','lib/Barq.Inspect.psm1','lib/Barq.Report.psm1','lib/Barq.Collect.psm1',
     'lib/Barq.Cleanup.psm1','lib/Barq.CleanupNative.cs','lib/Barq.StartupPolicy.psm1','lib/Barq.Links.psm1',
-    'ui/Measure.xaml','ui/en.json','ui/ar.json','ui/app-icons/SOURCES.md',
+    'ui/Measure.xaml','ui/en.json','ui/ar.json','ui/app-icons/SOURCES.md','lib/Barq.Tweaks.psd1',
     'vendor/PresentMon/PresentMon-2.3.1-x64.exe','vendor/PresentMon/LICENSE.txt'
 )
 $files += @(& (Join-Path $PSScriptRoot 'WingetCatalog.ps1') | ForEach-Object { 'ui/app-icons/{0}.png' -f $_.id })

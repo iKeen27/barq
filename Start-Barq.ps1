@@ -108,8 +108,8 @@ $ui.PortableTool.SelectedIndex = 0
 $obsProfilePath = Join-Path $PSScriptRoot 'ObsRecordingProfile.ps1'
 $obsScenesPath = Join-Path $PSScriptRoot 'ObsSceneCollection.ps1'
 $script:obsProfileSource = ''
-$tweakOrder = @('GameMode','BackgroundRecording','XboxStartup','FortniteGraphics','Hags','PowerPlans')
-$gamingPreset = @('GameMode','FortniteGraphics','BackgroundRecording')
+$tweakCatalog = (Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'lib\Barq.Tweaks.psd1')).Entries
+$tweakOrder = @($tweakCatalog.Id)
 $script:tweakSelection = [Collections.Generic.HashSet[string]]::new()
 $script:tweakQueue = [Collections.Generic.Queue[string]]::new()
 $script:tweakCurrent = ''
@@ -784,7 +784,7 @@ function Update-Window {
     $ui.GameModeApply.Visibility = if ($showMode -and $script:gameMode.canApply) {'Visible'} else {'Collapsed'}
     $ui.GameModeRestore.Visibility = if ($showMode -and $script:gameMode.canRestore) {'Visible'} else {'Collapsed'}
     if ($showMode -and $script:gameMode.canApply) {
-        $ui.GameModeApply.Content = Get-Text $(if ($script:gameMode.state -ceq 'On') {'GameModeTurnOff'} else {'GameModeTurnOn'})
+        $ui.GameModeApply.Content = Get-Text 'GameModeTurnOn'
     }
     $showRecording = !$busy -and $script:maintenanceKind -eq 'BackgroundRecording'
     $ui.OpenCaptures.Visibility = if ($showRecording) {'Visible'} else {'Collapsed'}
@@ -1309,7 +1309,7 @@ function Update-GameMode([string]$Action) {
     $engine = Join-Path $PSScriptRoot 'GameMode.ps1'
     try {
         $script:status = if ($Action -eq 'Apply') {
-            (& $engine -Action Apply -Expected $script:gameMode.state -Confirm:$false).status
+            (& $engine -Action Apply -Expected $script:gameMode.state -Desired On -Confirm:$false).status
         } elseif ($Action -eq 'Restore') {
             (& $engine -Action Restore -Confirm:$false).status
         } else { 'GameModeReady' }
@@ -1331,10 +1331,11 @@ $ui.GameModeSettings.Add_Click({
     catch { $script:status = 'GameModeError'; Write-BarqError $DataRoot 'GameModeSettings' $_.Exception; Update-Window }
 })
 $ui.GameModeApply.Add_Click({
-    $question = if ($script:gameMode.state -ceq 'On') {'GameModeConfirmOff'} else {'GameModeConfirmOn'}
-    if (Confirm-BarqAction 'GameMode' $question) { Update-GameMode 'Apply' }
+    if (Confirm-BarqAction 'GameMode' 'GameModeConfirmOn') { Update-GameMode 'Apply' }
 })
-$ui.GameModeRestore.Add_Click({ Update-GameMode 'Restore' })
+$ui.GameModeRestore.Add_Click({
+    if (Confirm-BarqAction 'GameMode' 'TweakConfirmRestore') { Update-GameMode 'Restore' }
+})
 $ui.BackgroundRecording.Add_Click({ Update-GuidedTweak 'BackgroundRecording' })
 $ui.OpenCaptures.Add_Click({
     try { $null = Start-Process 'ms-settings:gaming-gamedvr' }
@@ -1458,7 +1459,16 @@ $ui.FullTweak.Add_Click({
     Update-Window
 })
 $ui.GamingPreset.Add_Click({
-    foreach ($id in $gamingPreset) { $null = $script:tweakSelection.Add($id) }
+    $script:tweakSelection.Clear()
+    foreach ($item in $tweakCatalog.Where({$_.Category -eq 'Competitive' -and $_.Tier -eq 'Direct'})) {
+        try {
+            $probe = & (Join-Path $PSScriptRoot ($item.State + '.ps1'))
+            if (($item.Id -eq 'BackgroundRecording' -and $probe.canDisable) -or
+                ($item.Id -ne 'BackgroundRecording' -and $probe.canApply)) {
+                $null = $script:tweakSelection.Add($item.Id)
+            }
+        } catch { Write-BarqError $DataRoot $item.Id $_.Exception }
+    }
     $ui.FullTweak.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
     $script:status = 'GamingPresetSelected'
     Update-Window
@@ -1505,7 +1515,9 @@ $ui.OpenPowerOptions.Add_Click({
 $ui.ApplyBalanced.Add_Click({
     if (Confirm-BarqAction 'PowerPlans' 'PowerPlanConfirm') { Update-PowerPlan 'ApplyBalanced' }
 })
-$ui.RestorePowerPlan.Add_Click({ Update-PowerPlan 'Restore' })
+$ui.RestorePowerPlan.Add_Click({
+    if (Confirm-BarqAction 'PowerPlans' 'TweakConfirmRestore') { Update-PowerPlan 'Restore' }
+})
 $ui.Hags.Add_Click({ Start-Work 'Hags' })
 $ui.RefreshHags.Add_Click({ Start-Work 'Hags' })
 function Save-HagsReview([string]$Target) {
@@ -1856,12 +1868,18 @@ if ($SmokeDirectory) {
             throw 'A completed inspection must end busy feedback and show the completion mark.'
         }
         $ui.Navigation.SelectedItem = $ui.TweaksTab
-        $null = $script:tweakSelection.Add('XboxStartup')
+        $null = $script:tweakSelection.Add('ExperimentalFixture')
+        $expectedPreset = @(foreach ($id in 'GameMode','BackgroundRecording','FortniteGraphics') {
+            $candidate = & (Join-Path $PSScriptRoot "$id.ps1")
+            $property = if ($id -eq 'BackgroundRecording') {'canDisable'} else {'canApply'}
+            if ($candidate.$property) { $id }
+        })
         $ui.GamingPreset.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
         $marked = @($ui.Findings.Children | Where-Object { $_ -is [Windows.Controls.CheckBox] -and $_.IsChecked })
         if ($script:status -ne 'GamingPresetSelected' -or $script:maintenanceKind -ne 'FullTweak' -or
-            ($marked.Tag -join ',') -cne 'GameMode,BackgroundRecording,XboxStartup,FortniteGraphics' -or
-            !$ui.ReviewTweaks.IsEnabled) { throw 'Gaming preset did not add only its listed selections.' }
+            (($marked | ForEach-Object Tag) -join ',') -cne ($expectedPreset -join ',') -or
+            $script:tweakSelection.Contains('ExperimentalFixture') -or
+            $ui.ReviewTweaks.IsEnabled -ne ($expectedPreset.Count -gt 0)) { throw 'Competitive did not replace the selection with eligible items.' }
         $ui.ClearTweaks.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
         if ($script:tweakSelection.Count -or $ui.ReviewTweaks.IsEnabled) { throw 'Clearing tweak selections failed.' }
         $ui.Navigation.SelectedItem = $ui.TestsTab

@@ -12,7 +12,10 @@ function Get-BarqFullTweakFollowUp([string]$DataRoot,[string]$RecoveryRoot) {
     }
     foreach ($id in $items.Keys) {
         $file = Join-Path (Join-Path $RecoveryRoot $items[$id]) 'Original.bin'
-        if ([IO.File]::Exists($file)) { [pscustomobject]@{target=$id; label='FullTweakReviewRecovery'} }
+        if ([IO.File]::Exists($file) -or ($id -eq 'GameMode' -and
+            [IO.File]::Exists((Join-Path (Split-Path -Parent $file) 'AbsentOriginal.bin')))) {
+            [pscustomobject]@{target=$id; label='FullTweakReviewRecovery'}
+        }
     }
     if ([IO.File]::Exists((Join-Path $DataRoot 'Hags\Baseline.json'))) {
         [pscustomobject]@{target='Hags'; label='FullTweakCheckHags'}
