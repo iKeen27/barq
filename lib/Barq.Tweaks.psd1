@@ -15,5 +15,12 @@
         @{ Id='EthernetGreen'; Category='Advanced'; Tier='Ethernet'; Label='EthernetGreen'; State='Ethernet'; Apply='StageHandoff'; Undo='None'; Target='EthernetGreen'; Scope='TweakDevice'; Warning='EthernetGreenEffect'; Restart='TweakRestartAdapter' }
         @{ Id='EthernetUltraLow'; Category='Advanced'; Tier='Ethernet'; Label='EthernetUltraLow'; State='Ethernet'; Apply='StageHandoff'; Undo='None'; Target='EthernetUltraLow'; Scope='TweakDevice'; Warning='EthernetUltraLowEffect'; Restart='TweakRestartAdapter' }
         @{ Id='EthernetInterrupt'; Category='Advanced'; Tier='Ethernet'; Label='EthernetInterrupt'; State='Ethernet'; Apply='StageHandoff'; Undo='None'; Target='EthernetInterrupt'; Scope='TweakDevice'; Warning='EthernetInterruptEffect'; Restart='TweakRestartAdapter' }
+        @{ Id='Scheduling'; Category='Experimental'; Tier='Information'; Label='Scheduling'; State='Information'; Apply='None'; Undo='None'; Target='Scheduling'; Scope='TweakDevice'; Warning='SchedulingEffect'; Restart='TweakRestartWindows' }
+        @{ Id='TimerRequests'; Category='Experimental'; Tier='Information'; Label='TimerRequests'; State='Information'; Apply='None'; Undo='None'; Target='TimerRequests'; Scope='TweakDevice'; Warning='TimerRequestsEffect'; Restart='TweakRestartWindows' }
+        @{ Id='SysMain'; Category='Experimental'; Tier='Information'; Label='SysMain'; State='Information'; Apply='None'; Undo='None'; Target='SysMain'; Scope='TweakDevice'; Warning='SysMainEffect'; Restart='TweakRestartNone' }
+        @{ Id='Mpo'; Category='Troubleshooting'; Tier='Guided'; Label='Mpo'; State='Guided'; Apply='OpenSettings'; Undo='None'; Target='Mpo'; Scope='TweakDevice'; Warning='MpoEffect'; Restart='TweakRestartWindows' }
+        @{ Id='UsbSuspend'; Category='Troubleshooting'; Tier='Guided'; Label='UsbSuspend'; State='Guided'; Apply='OpenSettings'; Undo='None'; Target='UsbSuspend'; Scope='TweakDevice'; Warning='UsbSuspendEffect'; Restart='TweakRestartNone' }
+        @{ Id='Hvci'; Category='Troubleshooting'; Tier='Information'; Label='Hvci'; State='Information'; Apply='None'; Undo='None'; Target='Hvci'; Scope='TweakDevice'; Warning='HvciEffect'; Restart='TweakRestartWindows' }
+        @{ Id='MsiMode'; Category='Troubleshooting'; Tier='Information'; Label='MsiMode'; State='Information'; Apply='None'; Undo='None'; Target='MsiMode'; Scope='TweakDevice'; Warning='MsiModeEffect'; Restart='TweakRestartNone' }
     )
 }

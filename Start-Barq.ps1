@@ -2096,6 +2096,15 @@ if ($SmokeDirectory) {
         if ($guide.Count -ne 1 -or $guide[0].Content -cne (Get-Text 'TweakOpenSettings')) {
             throw 'The windowed games card must offer a localized Windows Settings action.'
         }
+        Open-TweakById 'Scheduling'
+        $experiment = @(foreach ($block in $ui.Findings.Children) {
+            if ($block -is [Windows.Controls.TextBlock]) {
+                foreach ($run in $block.Inlines) { if ($run -is [Windows.Documents.Run]) { $run.Text } }
+            }
+        })
+        if ((Get-Text 'TweakPerformanceUnproven') -cnotin $experiment -or ($experiment -join ' ') -cnotlike '*42 = 0x2A*') {
+            throw "Scheduling card text was unexpected: $($experiment -join ' | ')."
+        }
         $ui.Navigation.SelectedItem = $ui.TestsTab
         if ($SmokeVisit -or $SmokeCleanup -or $SmokeStartupReview) {
             if (!$CleanupLabCase) { $ui.CleanupAge.SelectedIndex = 1 }
