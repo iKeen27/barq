@@ -17,7 +17,9 @@ The Experimental follow-up adds SysMain runtime Stop and Restore without changin
 
 The Troubleshooting follow-up adds NVIDIA MPO disable and exact absent-value recovery for an identified compatible adapter. USB Selective Suspend remains guided per Microsoft's enablement recommendation.
 
-The follow-up archive passed packaged regression, bilingual WPF checks and isolated recovery qualification on Windows 11 24H2 x64. The promoted ZIP matches the qualification digest and the prior ZIP is retained. Physical Ethernet, actual SysMain execution, effective MPO behavior after restarting and Windows 11 25H2 require separate evidence.
+The follow-up archive passed packaged regression, bilingual WPF checks and isolated recovery qualification on Windows 11 24H2 x64. The promoted ZIP matches the qualification digest and the prior ZIP is retained.
+
+Follow-up device evidence used the promoted archive. A disposable Windows Sandbox guest on 24H2 verified the actual SysMain stop and running-state recovery after moving the application folder. The service startup configuration was preserved. A physical NIC preview and local handoff were verified with the output redirected to local evidence and the observed driver value unchanged. A physical NIC write and reload, a live remote-support session, effective MPO behavior after restart and Windows 11 25H2 remain unverified.
 
 ## Phase 1 — Establish a trustworthy release
 
