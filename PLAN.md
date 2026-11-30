@@ -11,6 +11,14 @@
 
 The earlier phases below are backlog, including WinGet, cleanup, Xbox services and OBS. The approved gaming release takes precedence over their ordering.
 
+The Ethernet follow-up adds local Apply and Restore for the four driver properties. It requires the operator at the PC, an authorized console, a verified wired route and an exact recoverable value. Remote and ambiguous routes retain manual handoff.
+
+The Experimental follow-up adds SysMain runtime Stop and Restore without changing its startup configuration. Scheduling opens the native Performance Options panel. The scheduling DWORD presets and global timer override remain review-only pending evidence for the target Windows builds.
+
+The Troubleshooting follow-up adds NVIDIA MPO disable and exact absent-value recovery for an identified compatible adapter. USB Selective Suspend remains guided per Microsoft's enablement recommendation.
+
+The follow-up archive passed packaged regression, bilingual WPF checks and isolated recovery qualification on Windows 11 24H2 x64. The promoted ZIP matches the qualification digest and the prior ZIP is retained. Physical Ethernet, actual SysMain execution, effective MPO behavior after restarting and Windows 11 25H2 require separate evidence.
+
 ## Phase 1 — Establish a trustworthy release
 
 | Commit | Change | Acceptance |

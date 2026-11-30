@@ -1567,11 +1567,6 @@ function Get-BarqExperimentState([string]$Id) {
     switch ($Id) {
         'Scheduling' { $path='SYSTEM\CurrentControlSet\Control\PriorityControl'; $name='Win32PrioritySeparation' }
         'TimerRequests' { $path='SYSTEM\CurrentControlSet\Control\Session Manager\kernel'; $name='GlobalTimerResolutionRequests' }
-        'SysMain' {
-            $service = Get-Service -Name SysMain -ErrorAction SilentlyContinue
-            if ($service) { return "$($service.Status) / $($service.StartType)" }
-            return
-        }
         default { return }
     }
     $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($path)
@@ -1584,9 +1579,11 @@ function Get-BarqExperimentState([string]$Id) {
 }
 function Invoke-CatalogAction([string]$Id,[string]$Handler,[hashtable]$Arguments,[string]$Subject) {
     $question = switch ($Handler) {
-        'SettingApply' { 'TweakConfirmApply' }
+        'SettingApply' { if ($Id -eq 'Mpo') { 'MpoConfirmDisable' } else { 'TweakConfirmApply' } }
         'SettingRestore' { 'TweakConfirmRestore' }
         'StageHandoff' { 'TweakConfirmHandoff' }
+        'EthernetApply' { 'EthernetConfirmLocalApply' }
+        'EthernetRestore' { 'EthernetConfirmLocalRestore' }
         default { throw 'Unknown catalog action.' }
     }
     if (!(Confirm-BarqAction $Id $question $Subject)) { Set-TweakResult $Id 'TweakCancelled'; Update-Window; return }
@@ -1595,6 +1592,12 @@ function Invoke-CatalogAction([string]$Id,[string]$Handler,[hashtable]$Arguments
             'SettingApply' { & (Join-Path $PSScriptRoot 'GamingSetting.ps1') -Id $Id -Action Apply @Arguments -Confirm:$false }
             'SettingRestore' { & (Join-Path $PSScriptRoot 'GamingSetting.ps1') -Id $Id -Action Restore -Confirm:$false }
             'StageHandoff' { & (Join-Path $PSScriptRoot 'EthernetSettings.ps1') -Id $Id -Action Stage @Arguments }
+            'EthernetApply' {
+                & (Join-Path $PSScriptRoot 'EthernetSettings.ps1') -Id $Id -Action Apply @Arguments -AtPhysicalConsole -Confirm:$false
+            }
+            'EthernetRestore' {
+                & (Join-Path $PSScriptRoot 'EthernetSettings.ps1') -Id $Id -Action Restore @Arguments -AtPhysicalConsole -Confirm:$false
+            }
         }
         $status = $result.status
         if ($status -eq 'EthernetHandoffSaved') { $script:tweakHandoffPaths[$Id] = $result.path }
@@ -1618,9 +1621,21 @@ function Show-CatalogTweak($Entry) {
     switch ($Entry.State) {
         'Setting' {
             if ($Entry.Target -eq 'PointerPrecision') { $labels = @('Off','On') }
+            elseif ($Entry.Target -eq 'SysMain') {
+                $labels = @('SysMainStateStopped','SysMainStateRunning')
+                if ($observed -and $observed.serviceSummary) { Add-Finding (Get-Text 'SysMainServiceSummary') $observed.serviceSummary -Technical }
+            }
+            elseif ($Entry.Target -eq 'Mpo') {
+                $labels = @('MpoOverrideStored','MpoWindowsDefault')
+                Add-Finding (Get-Text 'TweakStoredOnly') ''
+                Add-TweakButton (Get-Text 'TweakVendorGuide') $null {
+                    try { $null = Start-Process -FilePath 'https://nvidia.custhelp.com/app/answers/detail/a_id/5157/' }
+                    catch { Set-TweakResult 'Mpo' 'TweakError'; Update-Window }
+                }
+            }
             else { $labels = @('TweakPcieLevel0','TweakPcieLevel1','TweakPcieLevel2') }
             if ($observed -and $observed.state) {
-                if ($Entry.Target -ne 'PointerPrecision') {
+                if ($Entry.Target -in 'PcieAc','PcieDc') {
                     Add-Finding (Get-Text 'PowerPlans') $observed.state.target -Technical
                     Add-Finding (Get-Text 'TweakStoredOnly') ''
                 }
@@ -1650,7 +1665,7 @@ function Show-CatalogTweak($Entry) {
             elseif ($observed.reason) { Add-Finding (Get-Text $observed.reason) '' }
         }
         'Ethernet' {
-            Add-Finding (Get-Text 'EthernetHandoffOnly') ''
+            Add-Finding (Get-Text 'EthernetLocalWriteRule') ''
             if ($script:tweakHandoffPaths.ContainsKey($Entry.Id)) {
                 Add-Finding '' $script:tweakHandoffPaths[$Entry.Id] -Technical
             }
@@ -1659,14 +1674,29 @@ function Show-CatalogTweak($Entry) {
             foreach ($row in $observed.rows) {
                 Add-Finding $row.adapter "$($row.description) / $($row.driver)" -Technical
                 $current = ($row.values | Where-Object value -CEQ $row.current).label
-                foreach ($option in $row.values | Where-Object value -CNE $row.current) {
-                    $preview = '{0} {1} {2}' -f $current,[char]0x2192,$option.label
-                    Add-TweakButton ((Get-Text 'EthernetStage') -f $preview) @{
-                        id=$Entry.Id; handler=$Entry.Apply; expected=$row.token; desired=$option.value; preview=$preview
+                if ($row.hasRecovery) { Add-Finding (Get-Text 'EthernetRecoveryAvailable') '' }
+                if ($row.canRestore) {
+                    Add-TweakButton (Get-Text 'TweakRestoreChoice') @{
+                        id=$Entry.Id; handler=$Entry.Undo; expected=$row.token; guid=$row.guid; subject=$row.adapter
                     } {
                         param($sender,$eventArgs)
                         $data = $sender.Tag
-                        Invoke-CatalogAction $data.id $data.handler @{Expected=$data.expected; Desired=$data.desired} $data.preview
+                        Invoke-CatalogAction $data.id $data.handler @{Expected=$data.expected; AdapterGuid=$data.guid} $data.subject
+                    }
+                    continue
+                }
+                foreach ($option in $row.values | Where-Object value -CNE $row.current) {
+                    $preview = '{0} {1} {2}' -f $current,[char]0x2192,$option.label
+                    $handler = if ($row.canApply) { $Entry.Apply } else { 'StageHandoff' }
+                    $label = if ($row.canApply) { 'EthernetApplyLocal' } else { 'EthernetStage' }
+                    Add-TweakButton ((Get-Text $label) -f $preview) @{
+                        id=$Entry.Id; handler=$handler; expected=$row.token; desired=$option.value; preview=$preview; guid=$row.guid
+                    } {
+                        param($sender,$eventArgs)
+                        $data = $sender.Tag
+                        $arguments = @{Expected=$data.expected; Desired=$data.desired}
+                        if ($data.handler -eq 'EthernetApply') { $arguments.AdapterGuid = $data.guid }
+                        Invoke-CatalogAction $data.id $data.handler $arguments $data.preview
                     }
                 }
             }
@@ -1675,10 +1705,10 @@ function Show-CatalogTweak($Entry) {
             $destination = switch ($Entry.Target) {
                 'WindowedGames' { 'ms-settings:display-advancedgraphics-default' }
                 'Vrr' { 'ms-settings:display-advanced' }
-                'Mpo' { 'https://nvidia.custhelp.com/app/answers/detail/a_id/5157/' }
+                'UsbSuspend' { 'https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-selective-suspend' }
             }
             if ($destination) {
-                $label = if ($Entry.Target -eq 'Mpo') {'TweakVendorGuide'} else {'TweakOpenSettings'}
+                $label = if ($Entry.Target -eq 'UsbSuspend') {'TweakUsbGuide'} else {'TweakOpenSettings'}
                 Add-TweakButton (Get-Text $label) $destination {
                     param($sender,$eventArgs)
                     try { $null = Start-Process -FilePath ([string]$sender.Tag) }
@@ -1691,6 +1721,13 @@ function Show-CatalogTweak($Entry) {
             if ($Entry.Id -eq 'Scheduling') {
                 $pairs = @(26,38,40,42 | ForEach-Object { '{0} = 0x{0:X2}' -f $_ })
                 Add-Finding '' ($pairs -join '   ') -Technical
+                if ($Entry.Apply -eq 'OpenPerformanceOptions' -and
+                    [IO.File]::Exists((Join-Path ([Environment]::SystemDirectory) 'SystemPropertiesPerformance.exe'))) {
+                    Add-TweakButton (Get-Text 'OpenPerformanceOptions') $null {
+                        try { $null = Start-Process -FilePath (Join-Path ([Environment]::SystemDirectory) 'SystemPropertiesPerformance.exe') }
+                        catch { Set-TweakResult 'Scheduling' 'TweakError'; Update-Window }
+                    }
+                }
             }
         }
     }
@@ -1974,6 +2011,15 @@ function Save-BarqSmokeScreenshot([string]$Name) {
 
 if ($SmokeDirectory) {
     $null = [IO.Directory]::CreateDirectory($SmokeDirectory)
+    function Assert-SmokeTweakActions([string]$Id,$Preview,[string]$Expected) {
+        $script:maintenanceKind = $Id
+        $script:maintenance = $Preview
+        Update-Window
+        $buttons = @($ui.Findings.Children | Where-Object { $_ -is [Windows.Controls.Button] -and $_.Tag -is [hashtable] })
+        if ($buttons.Count -ne 1 -or $buttons[0].Tag.handler -cne $Expected -or !$buttons[0].Content) {
+            throw "Unexpected $Id action in the $($script:language) preview."
+        }
+    }
     $window.Show()
     try {
         if ($ui.Navigation.SelectedItem -ne $ui.AppsTab -or $ui.WingetUninstall.Visibility -ne 'Visible') {
@@ -2374,6 +2420,27 @@ if ($SmokeDirectory) {
                     throw "Compact $($script:language) workspace does not scroll to details for $section."
                 }
                 Save-BarqSmokeScreenshot "$($script:language)-compact-$section.png"
+                if ($section -eq 'Tweaks') {
+                    $observed = @{state=@{display=1}; canApply=$true; canRestore=$false; token='Fixture'; reason=''; serviceSummary='Running / Automatic'}
+                    Assert-SmokeTweakActions 'SysMain' $observed 'SettingApply'
+                    $observed.state.display = 0
+                    $observed.canApply = $false
+                    $observed.canRestore = $true
+                    Assert-SmokeTweakActions 'Mpo' $observed 'SettingRestore'
+                    $adapter = @{adapter='Fixture Ethernet'; description='Fixture adapter'; driver='1.0'; guid=[guid]::Empty
+                        token='Fixture'; current='1'; values=@(@{value='1'; label='Enabled'},@{value='0'; label='Disabled'})
+                        canApply=$true; canRestore=$false; hasRecovery=$false}
+                    $ethernet = @{routeKnown=$true; rows=@($adapter)}
+                    Assert-SmokeTweakActions 'EthernetEee' $ethernet 'EthernetApply'
+                    $adapter.canApply = $false
+                    $adapter.canRestore = $true
+                    $adapter.hasRecovery = $true
+                    Assert-SmokeTweakActions 'EthernetEee' $ethernet 'EthernetRestore'
+                    $adapter.canRestore = $false
+                    $adapter.hasRecovery = $false
+                    $ethernet.routeKnown = $false
+                    Assert-SmokeTweakActions 'EthernetEee' $ethernet 'StageHandoff'
+                }
             }
         }
         if ((Read-BarqLanguage $DataRoot) -ne 'ar') { throw 'Language preference did not persist.' }

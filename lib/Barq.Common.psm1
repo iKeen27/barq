@@ -21,10 +21,17 @@ function Get-BarqFullTweakFollowUp([string]$DataRoot,[string]$RecoveryRoot) {
             [pscustomobject]@{target=$id; label='FullTweakReviewRecovery'}
         }
     }
-    foreach ($id in 'PcieAc','PcieDc','PointerPrecision') {
+    foreach ($id in 'PcieAc','PcieDc','PointerPrecision','SysMain','Mpo') {
         if ([IO.File]::Exists((Join-Path $RecoveryRoot "GamingRecovery\$id\Original.bin"))) {
             [pscustomobject]@{target=$id; label='FullTweakReviewRecovery'}
         }
+    }
+    foreach ($id in 'EthernetEee','EthernetGreen','EthernetUltraLow','EthernetInterrupt') {
+        $folder = Join-Path $RecoveryRoot "EthernetRecovery\$id"
+        $pending = Get-ChildItem -LiteralPath $folder -Directory -ErrorAction SilentlyContinue | Where-Object {
+            $_.Name -match '^[a-f0-9-]{36}$' -and [IO.File]::Exists((Join-Path $_.FullName 'Original.bin'))
+        } | Select-Object -First 1
+        if ($pending) { [pscustomobject]@{target=$id; label='FullTweakReviewRecovery'} }
     }
     if ([IO.File]::Exists((Join-Path $DataRoot 'Hags\Baseline.json'))) {
         [pscustomobject]@{target='Hags'; label='FullTweakCheckHags'}

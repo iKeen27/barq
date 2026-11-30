@@ -34,7 +34,8 @@ $fixtures = [IO.Directory]::CreateDirectory((Join-Path $extract 'Fixtures')).Ful
 $fixtureSource = Join-Path $PSScriptRoot 'lab\full-tweak-fixtures'
 $recovery = [ordered]@{}
 foreach ($name in 'Verify-StandardGameMode','Verify-StandardPowerPlan','Verify-FortniteGraphicsRecovery',
-    'Verify-BackgroundRecordingRecovery','Verify-XboxStartupRecovery','Verify-GamingSettingsRecovery','Verify-EthernetHandoff') {
+    'Verify-BackgroundRecordingRecovery','Verify-XboxStartupRecovery','Verify-GamingSettingsRecovery','Verify-EthernetHandoff',
+    'Verify-EthernetLocalRecovery') {
     Write-Host "Running $name against the extracted candidate."
     $file = "$name.ps1"
     $scriptPath = Join-Path $fixtures $file
@@ -96,8 +97,8 @@ $summary = [ordered]@{
     targetWindows=@('24H2 x64','25H2 x64')
     qualificationHost=[ordered]@{displayVersion=$os.DisplayVersion; build="$($os.CurrentBuild).$($os.UBR)"; architecture=$env:PROCESSOR_ARCHITECTURE}
     automatedScope='Packaged regression, bilingual WPF smoke, isolated recovery and handoff fixtures.'
-    withheldDirectWrites=@('Ethernet driver settings','Win32PrioritySeparation','GlobalTimerResolutionRequests','SysMain','MPO','USB Selective Suspend','HVCI/VBS','GPU/NIC MSI mode')
-    realDeviceChecks='Physical NIC, GPU, reboot, remote-session and Fortnite gameplay require separate evidence.'
+    withheldDirectWrites=@('Remote or ambiguous-route Ethernet driver settings','Win32PrioritySeparation','GlobalTimerResolutionRequests','SysMain startup configuration','USB Selective Suspend','HVCI/VBS','GPU/NIC MSI mode')
+    realDeviceChecks='Physical NIC, GPU, remote-session, SysMain runtime, effective MPO state after restart and Fortnite gameplay require separate evidence.'
 }
 $summaryPath = Join-Path $root 'Qualification.json'
 [IO.File]::WriteAllText($summaryPath,($summary | ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false))
