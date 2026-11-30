@@ -18,11 +18,25 @@ $fixtureState = Join-Path '<DATA>' "$Id.txt"
 function Get-SettingState([string]$Scheme) {
     $value = [IO.File]::ReadAllText($fixtureState)
     if ($value -eq 'Unsupported') { return }
-    $target = if ($Id -eq 'PointerPrecision') { 'Mouse' } else { 'c4b5fed3-beb2-4b3e-a98a-afb798907aed' }
-    $display = if ($Id -eq 'PointerPrecision') { [int]($value.Split(',')[2] -ne '0') } else { [int]$value }
+    $target = switch ($Id) {
+        'PointerPrecision' { 'Mouse' }
+        'SysMain' { 'SysMain:' + ([IO.File]::ReadAllText("$fixtureState.config") * 64) }
+        'Mpo' { 'DwmOverlayTestMode' }
+        default { 'c4b5fed3-beb2-4b3e-a98a-afb798907aed' }
+    }
+    $display = if ($Id -eq 'PointerPrecision') { [int]($value.Split(',')[2] -ne '0') }
+        elseif ($Id -eq 'Mpo') { [int]($value -ceq 'Absent') }
+        else { [int]$value }
     [pscustomobject]@{target=$target; value=$value; display=$display}
 }
 function Test-SettingAccess { $true }
+function Get-Service([string]$Name) {
+    if ($Name -cne 'SysMain') { throw 'Unexpected service lookup.' }
+    $status = if ([IO.File]::ReadAllText($fixtureState) -eq '1') { 'Running' } else { 'Stopped' }
+    $mock = [pscustomobject]@{Status=$status; StartType='Automatic'}
+    $mock | Add-Member -MemberType ScriptMethod -Name Dispose -Value {}
+    return $mock
+}
 function Set-SettingState([string]$Target,[string]$Value) {
     if ([IO.File]::Exists("$fixtureState.denied")) { throw [UnauthorizedAccessException]::new('Fixture: Windows denied the write.') }
     [IO.File]::WriteAllText($fixtureState,$Value)
@@ -45,9 +59,14 @@ function Assert-Status($Result,[string]$Expected) {
 $ac = Join-Path $data 'PcieAc.txt'
 $dc = Join-Path $data 'PcieDc.txt'
 $pointer = Join-Path $data 'PointerPrecision.txt'
+$service = Join-Path $data 'SysMain.txt'
+$mpo = Join-Path $data 'Mpo.txt'
 [IO.File]::WriteAllText($ac,'2')
 [IO.File]::WriteAllText($dc,'Unsupported')
 [IO.File]::WriteAllText($pointer,'9,14,2')
+[IO.File]::WriteAllText($service,'1')
+[IO.File]::WriteAllText("$service.config",'A')
+[IO.File]::WriteAllText($mpo,'Absent')
 if ((& $testEntry -Id PcieDc).canApply) { throw 'Unsupported hardware was eligible.' }
 $acState = & $testEntry -Id PcieAc
 $pointerState = & $testEntry -Id PointerPrecision
@@ -67,6 +86,15 @@ if (!$denied -or [IO.File]::ReadAllText($pointer) -cne '9,14,2' -or [IO.File]::R
 Assert-Status (& $testEntry -Id PointerPrecision -Action Restore -Confirm:$false) 'TweakRestored'
 [IO.File]::Delete("$pointer.denied")
 Assert-Status (& $testEntry -Id PointerPrecision -Action Apply -Expected $pointerState.token -Desired 0 -Confirm:$false) 'TweakStored'
+$running = & $testEntry -Id SysMain
+Assert-Status (& $testEntry -Id SysMain -Action Apply -Expected $running.token -Desired 0 -Confirm:$false) 'SysMainStopped'
+$stopped = & $testEntry -Id SysMain
+if ($stopped.serviceSummary -cne 'Stopped / Automatic' -or !$stopped.canRestore -or $stopped.canApply) {
+    throw 'SysMain pause should preserve startup configuration and expose Restore.'
+}
+$overlay = & $testEntry -Id Mpo
+Assert-Status (& $testEntry -Id Mpo -Action Apply -Expected $overlay.token -Desired 0 -Confirm:$false) 'TweakStored'
+if ([IO.File]::ReadAllText($mpo) -cne '5' -or !(& $testEntry -Id Mpo).canRestore) { throw 'MPO did not store its documented override.' }
 [IO.Directory]::Move($extract,(Join-Path $work 'Moved isolated copy'))
 $stable = Join-Path $recovery 'PcieAc\GamingSetting.ps1'
 [IO.File]::WriteAllText($ac,'1')
@@ -76,7 +104,22 @@ if ([IO.File]::ReadAllText($ac) -cne '1') { throw 'Restore overwrote a later cha
 Assert-Status (& $stable -Id PcieAc -Action Restore -Confirm:$false) 'TweakRestored'
 Assert-Status (& (Join-Path $recovery 'PointerPrecision\GamingSetting.ps1') -Id PointerPrecision -Action Restore -Confirm:$false) 'TweakRestored'
 if ([IO.File]::ReadAllText($ac) -cne '2' -or [IO.File]::ReadAllText($pointer) -cne '9,14,2') { throw 'The exact originals were not recovered.' }
+$serviceRestore = Join-Path $recovery 'SysMain\GamingSetting.ps1'
+[IO.File]::WriteAllText("$service.config",'B')
+Assert-Status (& $serviceRestore -Id SysMain -Action Restore -Confirm:$false) 'TweakExternalChange'
+if ([IO.File]::ReadAllText($service) -cne '0') { throw 'The changed configuration should block Restore.' }
+[IO.File]::WriteAllText("$service.config",'A')
+Assert-Status (& $serviceRestore -Id SysMain -Action Restore -Confirm:$false) 'SysMainRestored'
+if ([IO.File]::ReadAllText($service) -cne '1') { throw 'SysMain Restore should recover the original running state.' }
+$mpoRestore = Join-Path $recovery 'Mpo\GamingSetting.ps1'
+[IO.File]::WriteAllText($mpo,'17')
+Assert-Status (& $mpoRestore -Id Mpo -Action Restore -Confirm:$false) 'TweakExternalChange'
+if ([IO.File]::ReadAllText($mpo) -cne '17') { throw 'An unrelated MPO value was overwritten.' }
+[IO.File]::WriteAllText($mpo,'5')
+Assert-Status (& $mpoRestore -Id Mpo -Action Restore -Confirm:$false) 'TweakRestored'
+if ([IO.File]::ReadAllText($mpo) -cne 'Absent') { throw 'The original absence of the override was not restored.' }
 $pairs = @(26,38,40,42 | ForEach-Object { '{0} = 0x{0:X2}' -f $_ })
 if (($pairs -join ',') -cne '26 = 0x1A,38 = 0x26,40 = 0x28,42 = 0x2A') { throw 'Scheduling selector decimal/hex display is incorrect.' }
 [pscustomobject]@{fixture='Verified'; repeatedApply=$true; deniedWrite=$true; partialFailure=$true
-    unsupportedHardware=$true; conflictPreserved=$true; recoveredAfterMove=$true; schedulingPairs=$pairs}
+    unsupportedHardware=$true; conflictPreserved=$true; recoveredAfterMove=$true; sysMainRuntimeRecovery=$true
+    mpoAbsentOriginal=$true; schedulingPairs=$pairs}

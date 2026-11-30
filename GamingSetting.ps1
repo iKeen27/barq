@@ -1,7 +1,7 @@
 #requires -Version 5.1
 [CmdletBinding(SupportsShouldProcess,ConfirmImpact='High')]
 param(
-    [Parameter(Mandatory)][ValidateSet('PcieAc','PcieDc','PointerPrecision')][string]$Id,
+    [Parameter(Mandatory)][ValidateSet('PcieAc','PcieDc','PointerPrecision','SysMain','Mpo')][string]$Id,
     [ValidateSet('Inspect','Apply','Restore')][string]$Action='Inspect',
     [string]$Expected,
     [Nullable[int]]$Desired
@@ -18,6 +18,10 @@ $powercfg = Join-Path ([Environment]::SystemDirectory) 'powercfg.exe'
 $subgroup = [guid]'501a4d13-42af-4429-9fd1-a8218c268e20'
 $pcie = [guid]'ee12f906-d277-404b-b6da-e5fa1a576df5'
 $battery = $Id -eq 'PcieDc'
+$sysMain = $Id -eq 'SysMain'
+$mpo = $Id -eq 'Mpo'
+$mpoRegistryPath = 'SOFTWARE\Microsoft\Windows\Dwm'
+$mpoValue = 'OverlayTestMode'
 
 if (!('Barq.GamingNative' -as [type])) {
     Add-Type -TypeDefinition @'
@@ -46,6 +50,38 @@ namespace Barq {
         [DllImport("kernel32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool GetSystemPowerStatus(out PowerStatus status);
+
+        [DllImport("advapi32.dll", CharSet=CharSet.Unicode)]
+        private static extern IntPtr OpenSCManager(string machine, string database, uint access);
+        [DllImport("advapi32.dll", CharSet=CharSet.Unicode)]
+        private static extern IntPtr OpenService(IntPtr manager, string name, uint access);
+        [DllImport("advapi32.dll", EntryPoint="QueryServiceConfig2W", SetLastError=true)]
+        private static extern bool QueryServiceConfig2(IntPtr service, uint level, IntPtr buffer, uint size, out uint needed);
+        [DllImport("advapi32.dll")]
+        private static extern bool CloseServiceHandle(IntPtr handle);
+
+        public static bool CanManageSysMain() {
+            const uint ScManagerConnect = 1;
+            const uint ServiceQueryConfigStartStop = 0x31;
+            const uint TriggerInfo = 8;
+            const int InsufficientBuffer = 122;
+            IntPtr manager = OpenSCManager(null, null, ScManagerConnect);
+            if (manager == IntPtr.Zero) return false;
+            try {
+                IntPtr service = OpenService(manager, "SysMain", ServiceQueryConfigStartStop);
+                if (service == IntPtr.Zero) return false;
+                try {
+                    uint size;
+                    if (QueryServiceConfig2(service, TriggerInfo, IntPtr.Zero, 0, out size) ||
+                        Marshal.GetLastWin32Error() != InsufficientBuffer || size < sizeof(int) || size > 65536) return false;
+                    IntPtr buffer = Marshal.AllocHGlobal((int)size);
+                    try {
+                        uint needed;
+                        return QueryServiceConfig2(service, TriggerInfo, buffer, size, out needed) && Marshal.ReadInt32(buffer) == 0;
+                    } finally { Marshal.FreeHGlobal(buffer); }
+                } finally { CloseServiceHandle(service); }
+            } finally { CloseServiceHandle(manager); }
+        }
     }
 }
 '@
@@ -58,7 +94,62 @@ function Get-ActiveScheme {
     return ([guid]$match.Value).ToString()
 }
 
+function Get-SysMainState {
+    $keyPath = 'HKLM:\SYSTEM\CurrentControlSet\Services\SysMain'
+    $service = Get-Service -Name SysMain -ErrorAction SilentlyContinue
+    if (!$service) { return }
+    try {
+        if ($service.Status -notin 'Running','Stopped') { return }
+        if ($service.Status -eq 'Running' -and !$service.CanStop) { return }
+        if (@($service.DependentServices | Where-Object Status -ne 'Stopped').Count -or
+            @($service.ServicesDependedOn | Where-Object Status -ne 'Running').Count) { return }
+        $config = Get-ItemProperty -LiteralPath $keyPath
+        $parameters = Get-ItemProperty -LiteralPath (Join-Path $keyPath 'Parameters')
+        if (@('Type','Start','ObjectName','ImagePath' | Where-Object { !$config.PSObject.Properties[$_] }).Count -or
+            !$parameters.PSObject.Properties['ServiceDll']) { return }
+        $group = $config.PSObject.Properties['DependOnGroup']
+        $delayed = $config.PSObject.Properties['DelayedAutoStart']
+        $system = [Environment]::SystemDirectory
+        $hostPattern = '^"?' + [regex]::Escape((Join-Path $system 'svchost.exe')) + '"? -k LocalSystemNetworkRestricted(?: -p)?$'
+        if ($config.Type -ne 32 -or $config.Start -notin 2,3 -or $config.ObjectName -ine 'LocalSystem' -or
+            [Environment]::ExpandEnvironmentVariables($config.ImagePath) -notmatch $hostPattern -or
+            [Environment]::ExpandEnvironmentVariables($parameters.ServiceDll) -ine (Join-Path $system 'sysmain.dll') -or
+            ![IO.File]::Exists((Join-Path $system 'sysmain.dll')) -or ($group -and $group.Value)) { return }
+        $fingerprint = [ordered]@{
+            start=$config.Start; delayed=$(if ($delayed) { $delayed.Value })
+            image=$config.ImagePath; dll=$parameters.ServiceDll; account=$config.ObjectName
+            depends=@($service.ServicesDependedOn | ForEach-Object ServiceName | Sort-Object)
+            dependents=@($service.DependentServices | ForEach-Object ServiceName | Sort-Object)
+        }
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try {
+            $bytes = [Text.Encoding]::UTF8.GetBytes(($fingerprint | ConvertTo-Json -Compress))
+            $digest = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','')
+        } finally { $sha.Dispose() }
+        $value = [int]($service.Status -eq 'Running')
+        [pscustomobject]@{target="SysMain:$digest"; value=[string]$value; display=$value}
+    } catch [UnauthorizedAccessException] {
+        return
+    } catch [Security.SecurityException] {
+        return
+    } finally { $service.Dispose() }
+}
+
 function Get-SettingState([string]$Scheme) {
+    if ($sysMain) { return Get-SysMainState }
+    if ($mpo) {
+        $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($mpoRegistryPath)
+        if (!$key) { return }
+        try {
+            if ($mpoValue -notin $key.GetValueNames()) {
+                return [pscustomobject]@{target='DwmOverlayTestMode'; value='Absent'; display=1}
+            }
+            if ($key.GetValueKind($mpoValue) -eq 'DWord' -and $key.GetValue($mpoValue) -eq 5) {
+                return [pscustomobject]@{target='DwmOverlayTestMode'; value='5'; display=0}
+            }
+        } finally { $key.Dispose() }
+        return
+    }
     if ($Id -eq 'PointerPrecision') {
         $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Mouse')
         if (!$key) { return }
@@ -94,11 +185,43 @@ function Get-SettingState([string]$Scheme) {
 }
 
 function Test-SettingAccess {
+    if ($sysMain) { return [Barq.GamingNative]::CanManageSysMain() }
+    if ($mpo) {
+        try {
+            $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($mpoRegistryPath,$true)
+            if (!$key) { return $false }
+            $key.Dispose()
+            if ($Action -eq 'Restore' -or $saved) { return $true }
+            $adapters = @(Get-CimInstance -ClassName Win32_VideoController -Filter "Status = 'OK'")
+            return $adapters.Count -eq 1 -and $adapters[0].PNPDeviceID -like 'PCI\VEN_10DE&*' -and
+                $adapters[0].DriverVersion -match '^\d+(?:\.\d+){3}$'
+        } catch { return $false }
+    }
     $Id -eq 'PointerPrecision' -or
         [Barq.GamingNative]::PowerSettingAccessCheck([uint32]$battery,[ref]$pcie) -eq 0
 }
 
 function Set-SettingState([string]$Target,[string]$Value) {
+    if ($mpo) {
+        $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($mpoRegistryPath,$true)
+        if (!$key) { throw 'The Windows DWM setting is unavailable.' }
+        try {
+            if ($Value -ceq 'Absent') { $key.DeleteValue($mpoValue,$true) }
+            else { $key.SetValue($mpoValue,5,[Microsoft.Win32.RegistryValueKind]::DWord) }
+            $key.Flush()
+        } finally { $key.Dispose() }
+        return
+    }
+    if ($sysMain) {
+        $status = if ($Value -eq '0') { 'Stopped' } else { 'Running' }
+        $operation = if ($status -eq 'Stopped') { 'stop' } else { 'start' }
+        & (Join-Path ([Environment]::SystemDirectory) 'sc.exe') $operation SysMain | Out-Null
+        if ($LASTEXITCODE -eq 5) { throw [UnauthorizedAccessException]::new('Windows denied access to SysMain.') }
+        if ($LASTEXITCODE -ne 0) { throw "Windows refused the SysMain action ($LASTEXITCODE)." }
+        $service = Get-Service -Name SysMain
+        try { $service.WaitForStatus($status,[TimeSpan]::FromSeconds(5)) } finally { $service.Dispose() }
+        return
+    }
     if ($Id -eq 'PointerPrecision') {
         if (![Barq.GamingNative]::Mouse(4,0,[int[]]($Value.Split(',')),3)) { throw 'Windows declined the pointer setting.' }
         return
@@ -124,6 +247,10 @@ function Read-Recovery {
     $record = [Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
     $valid = if ($Id -eq 'PointerPrecision') {
         $record.target -ceq 'Mouse' -and $record.original -cmatch '^\d{1,9},\d{1,9},[012]$' -and $record.applied -cin '0,0,0','6,10,1'
+    } elseif ($sysMain) {
+        $record.target -cmatch '^SysMain:[A-F0-9]{64}$' -and $record.original -ceq '1' -and $record.applied -ceq '0'
+    } elseif ($mpo) {
+        $record.target -ceq 'DwmOverlayTestMode' -and $record.original -ceq 'Absent' -and $record.applied -ceq '5'
     } else { [guid]$record.target -ne [guid]::Empty -and $record.original -cin '0','1','2' -and $record.applied -cin '0','1','2' }
     if (!$valid -or $record.schema -ne 1 -or $record.id -cne $Id -or $record.original -ceq $record.applied -or
         $record.machine -cne (Get-ItemPropertyValue -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Cryptography' -Name MachineGuid)) {
@@ -156,15 +283,23 @@ if ($Action -eq 'Inspect') {
     $record = if ($saved) { Read-Recovery }
     $state = if ($approved) { Get-SettingState $(if ($record) {$record.target}) }
     $allowed = $null -ne $state -and (Test-SettingAccess)
-    return [pscustomobject]@{state=$state; hasRecovery=$saved; canApply=($allowed -and !$saved)
-        canRestore=($allowed -and $saved -and $state.value -cin $record.original,$record.applied)
+    $changed = $saved -and $state -and ($state.target -cne $record.target -or $state.value -cnotin $record.original,$record.applied)
+    $serviceSummary = if ($sysMain) {
+        $service = Get-Service -Name SysMain -ErrorAction SilentlyContinue
+        if ($service) { try { "$($service.Status) / $($service.StartType)" } finally { $service.Dispose() } }
+    }
+    return [pscustomobject]@{state=$state; hasRecovery=$saved; canApply=($allowed -and !$saved -and
+            (!($sysMain -or $mpo) -or $state.display -eq 1))
+        canRestore=($allowed -and $saved -and !$changed)
         token=$(if ($state) { "$($state.target):$($state.value)" })
+        serviceSummary=$serviceSummary
         reason=$(if (!$approved) {'TweakUnsupportedWindows'} elseif (!$state) {'TweakUnknownState'}
-            elseif (!$allowed) {'PowerPlanRestricted'} elseif ($saved -and $state.value -cnotin $record.original,$record.applied) {'TweakExternalChange'})}
+            elseif ($changed) {'TweakExternalChange'}
+            elseif (!$allowed) {if ($sysMain) {'SysMainRestricted'} elseif ($mpo) {'MpoRestricted'} else {'PowerPlanRestricted'}})}
 }
 if (!$approved) { throw 'This setting requires a target Windows 11 build.' }
 if ($Action -eq 'Restore' -and !$saved) { return [pscustomobject]@{status='TweakNoRecovery'} }
-if ($Action -eq 'Apply' -and (!$Expected -or $null -eq $Desired -or $Desired -notin $(if ($Id -eq 'PointerPrecision') {0,1} else {0,1,2}))) {
+if ($Action -eq 'Apply' -and (!$Expected -or $null -eq $Desired -or $Desired -notin $(if ($sysMain -or $mpo) {0} elseif ($Id -eq 'PointerPrecision') {0,1} else {0,1,2}))) {
     throw 'An explicit supported value and a fresh preview are required.'
 }
 if (!$PSCmdlet.ShouldProcess($Id,$Action)) { return }
@@ -180,22 +315,26 @@ try {
         if ("$($state.target):$($state.value)" -cne $Expected) { return [pscustomobject]@{status='TweakExternalChange'} }
         if ($state.display -eq $Desired) { return [pscustomobject]@{status='TweakAlreadySet'} }
         if ($saved) { return [pscustomobject]@{status='PowerPlanRestoreFirst'} }
-        $target = if ($Id -ne 'PointerPrecision') { [string]$Desired } elseif ($Desired -eq 1) { '6,10,1' } else { '0,0,0' }
+        $target = if ($mpo) { '5' }
+            elseif ($Id -ne 'PointerPrecision') { [string]$Desired }
+            elseif ($Desired -eq 1) { '6,10,1' } else { '0,0,0' }
         Save-Recovery $state $target
     } else {
-        if ($state.value -cnotin $record.original,$record.applied) { return [pscustomobject]@{status='TweakExternalChange'} }
+        if ($state.target -cne $record.target -or $state.value -cnotin $record.original,$record.applied) {
+            return [pscustomobject]@{status='TweakExternalChange'}
+        }
         $target = $record.original
     }
     $fresh = Get-SettingState $(if ($Action -eq 'Restore') {$state.target})
-    if (!$fresh -or $fresh.target -cne $state.target -or $fresh.value -cne $state.value) {
+    if (!$fresh -or $fresh.target -cne $state.target -or $fresh.value -cne $state.value -or !(Test-SettingAccess)) {
         return [pscustomobject]@{status='TweakExternalChange'}
     }
     if ($state.value -cne $target) { Set-SettingState $state.target $target }
     $verified = Get-SettingState $state.target
-    if (!$verified -or $verified.value -cne $target) { throw 'The setting could not be verified after the write.' }
+    if (!$verified -or $verified.target -cne $state.target -or $verified.value -cne $target) { throw 'The setting could not be verified after the write.' }
     if ($Action -eq 'Restore') {
         [IO.File]::Move($backup,(Join-Path $root "Restored-$([guid]::NewGuid().ToString('N')).bin"))
-        return [pscustomobject]@{status='TweakRestored'}
+        return [pscustomobject]@{status=$(if ($sysMain) {'SysMainRestored'} else {'TweakRestored'})}
     }
-    return [pscustomobject]@{status='TweakStored'}
+    return [pscustomobject]@{status=$(if ($sysMain) {'SysMainStopped'} else {'TweakStored'})}
 } finally { $lock.Dispose() }
