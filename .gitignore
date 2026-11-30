@@ -1,0 +1,9 @@
+/dist/
+/.verification/
+*.tmp
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+/CustomerExports/

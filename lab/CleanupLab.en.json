@@ -1,0 +1,19 @@
+{
+  "Heading": "Cleanup lab",
+  "Scope": "Tests files created for this lab inside an offline Windows 11 Pro virtual machine.",
+  "Preview": "Preview test files",
+  "Apply": "Permanently delete selected",
+  "Ready": "Preview the temporary test files to get started.",
+  "Unsupported": "This lab requires offline Hyper-V with Windows 11 Pro build 26300.",
+  "Review": "Tick the test files you want to delete. The automated check simulates locks and replacements separately.",
+  "Result": "Files removed: {0}. Logical bytes removed: {1}.",
+  "Error": "The operation stopped. Review the local log and preview again.",
+  "PreviewChanged": "The saved preview changed. Preview the files again.",
+  "Removed": "Removed",
+  "Locked": "Kept: file in use",
+  "ChangedSincePreview": "Kept: file changed since preview",
+  "Missing": "File missing",
+  "Unselected": "Kept: not selected",
+  "RemovalUnverified": "Removal could not be verified",
+  "OtherStatus": "Removal not verified ({0})"
+}

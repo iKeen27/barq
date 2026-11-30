@@ -1,0 +1,51 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="630" SizeToContent="Height" MaxHeight="660" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="#F4F6FB" Foreground="#192544"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Margin" Value="0,0,7,6"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#15284C" Padding="22,16">
+            <StackPanel>
+                <TextBlock x:Name="Heading" Foreground="White" FontSize="25" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ScopeNote" Foreground="#D2DEEF" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Background="#E5EDF9" Padding="22,12">
+            <TextBlock x:Name="LabStatus" AutomationProperties.LiveSetting="Polite"/>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,16">
+            <StackPanel x:Name="Actions" IsEnabled="False">
+                <Border Background="White" BorderBrush="#CBD7E8" BorderThickness="1" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="Everything" FontSize="19" FontWeight="SemiBold"/>
+                        <TextBlock Text="HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
+                                   FlowDirection="LeftToRight" FontFamily="Consolas" FontSize="12"
+                                   Foreground="#40567B" Margin="0,4,0,10"/>
+                        <WrapPanel>
+                            <Button x:Name="Preview" Background="#BDD8FF" BorderBrush="#728DBB"/>
+                            <Button x:Name="Apply" IsEnabled="False"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <TextBlock x:Name="RecoveryLabel" FontWeight="SemiBold" Margin="0,16,0,5"/>
+                <WrapPanel>
+                    <ComboBox x:Name="Recovery" Width="280" MinHeight="32" Margin="0,0,7,6"
+                              FlowDirection="LeftToRight"/>
+                    <Button x:Name="Restore" IsEnabled="False"/>
+                </WrapPanel>
+                <TextBlock x:Name="RecoveryHint" Margin="0,4,0,5" Foreground="#40567B" Visibility="Collapsed"/>
+                <TextBox x:Name="RecoveryCommand" IsReadOnly="True" TextWrapping="Wrap" Padding="6"
+                         Visibility="Collapsed" FlowDirection="LeftToRight" FontFamily="Consolas" FontSize="12"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
