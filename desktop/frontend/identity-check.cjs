@@ -1,5 +1,5 @@
 // Desktop UI fixture. Fulfill all requests locally and never attach a native bridge.
-const {chromium}=require('../../barq-preview/node_modules/playwright-core')
+const {chromium}=require('playwright-core')
 const fs=require('node:fs'), assert=require('node:assert/strict'), path=require('node:path')
 const packaged=process.argv.slice(2).find(a=>!a.startsWith('--'))
 const entries=[...fs.readFileSync('../../WingetCatalog.ps1','utf8').matchAll(/name='([^']+)'; id='([^']+)'; source='winget'; category='([^']+)'/g)]
