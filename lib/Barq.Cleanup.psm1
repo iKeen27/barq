@@ -43,7 +43,7 @@ function Assert-BarqCleanupPath([string]$Path, [string]$Root) {
     $full = [IO.Path]::GetFullPath($Path)
     $prefix = $Root + '\'
     if ($Path -ine $full -or !$full.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) -or
-        $full.Substring(2).Contains(':') -or [IO.Path]::GetExtension($full) -ine '.tmp') {
+        $full.Substring(2).Contains(':')) {
         throw 'OutsideApprovedScope'
     }
     $components = $full.Substring($prefix.Length) -split '\\'
@@ -80,7 +80,6 @@ function New-BarqCleanupPlan([string]$Root, [int]$MinimumAgeDays) {
                     $attr = [IO.File]::GetAttributes($entry)
                     if ($attr -band [IO.FileAttributes]::ReparsePoint) { $skipped++; continue }
                     if ($attr -band [IO.FileAttributes]::Directory) { $dirs.Enqueue($entry); continue }
-                    if ([IO.Path]::GetExtension($entry) -ine '.tmp') { continue }
                     $full = Assert-BarqCleanupPath $entry $Root
                     $snapshot = [Barq.CleanupFile]::Inspect($full)
                     if ($snapshot.CreationTicks -ge $cutoff -or $snapshot.WriteTicks -ge $cutoff) { continue }

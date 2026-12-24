@@ -65,6 +65,11 @@ function Get-BarqLatestWinGetRun([string]$DataRoot) {
         Where-Object Name -CMatch '^\d{21}-[a-f0-9]{32}\.json$' | Sort-Object Name -Descending | Select-Object -First 1
 }
 
+# A slow PC can need far longer than a few seconds before the worker claims its receipt.
+function Test-BarqWinGetRunStarting([DateTime]$WrittenUtc) {
+    ([DateTime]::UtcNow - $WrittenUtc).TotalSeconds -lt 120
+}
+
 function Test-BarqWinGetRunActive($Run) {
     if ($Run.status -cne 'Running' -or $Run.workerStarted -isnot [long]) { return $false }
     $id = 0
@@ -82,4 +87,4 @@ function Get-BarqWinGetRetryRows($Run) {
     }
 }
 
-Export-ModuleMember -Function Save-BarqWinGetRun,New-BarqWinGetRun,Read-BarqWinGetRun,Get-BarqLatestWinGetRun,Test-BarqWinGetRunActive,Get-BarqWinGetRetryRows
+Export-ModuleMember -Function Save-BarqWinGetRun,New-BarqWinGetRun,Read-BarqWinGetRun,Get-BarqLatestWinGetRun,Test-BarqWinGetRunActive,Test-BarqWinGetRunStarting,Get-BarqWinGetRetryRows

@@ -31,7 +31,7 @@ function New-OldFixture([string]$Directory,[string]$Name) {
     [IO.File]::SetLastWriteTimeUtc($path,[DateTime]::UtcNow.AddDays(-40))
     return $path
 }
-$victim = New-OldFixture $root 'selected.tmp'
+$victim = New-OldFixture $root 'selected.log'
 $changed = New-OldFixture $root 'changed.tmp'
 $locked = New-OldFixture $root 'locked.tmp'
 $unselected = New-OldFixture $root 'unselected.tmp'
@@ -40,6 +40,10 @@ $cloudFile = New-OldFixture $cloud 'cloud.tmp'
 $sourceLink = New-OldFixture $root 'linked.tmp'
 $hardLink = Join-Path $root 'alias.tmp'
 $null = New-Item -ItemType HardLink -Path $hardLink -Target $sourceLink
+$setup = [IO.Directory]::CreateDirectory((Join-Path $root 'Installer')).FullName
+$excluded = New-OldFixture $setup 'setup.exe'
+$recent = Join-Path $root 'recent.log'
+[IO.File]::WriteAllText($recent,'Recent')
 $review = New-BarqCustomerCleanupReview -MinimumAgeDays 30
 if (!$review.canRemove -or $review.count -ne 4 -or @($review.plan.candidates | Where-Object path -in $sourceLink,$hardLink).Count) {
     throw 'An eligible file or a protected hard link was reported incorrectly.'
@@ -82,7 +86,7 @@ if ($result.removed -ne 1 -or [IO.File]::Exists($victim) -or
     ($result.items | Where-Object relativePath -CEQ 'locked.tmp').status -cne 'Locked') {
     throw 'The partial result removed or misreported a protected fixture.'
 }
-foreach ($path in $changed,$locked,$unselected,$download,$cloudFile,$sourceLink,$hardLink) {
+foreach ($path in $changed,$locked,$unselected,$excluded,$recent,$download,$cloudFile,$sourceLink,$hardLink) {
     if (![IO.File]::Exists($path)) { throw 'A file outside the verified removal was changed.' }
 }
 [pscustomobject]@{fixture='Verified'; exportedModule=$true; linkedFilesExcluded=$true; expiredPreviewBlocked=$true;

@@ -23,7 +23,7 @@ function Get-DesktopRun {
     try { $run = Read-BarqWinGetRun $file.FullName $catalog.id }
     catch { return @{ status = 'WingetRunUnreadable'; run = $null; retryIds = @() } }
     $status = switch ($run.status) {
-        'Queued' { if (([DateTime]::UtcNow - $file.LastWriteTimeUtc).TotalSeconds -lt 10) { 'WingetRunRunning' } else { 'WingetRunIncomplete' } }
+        'Queued' { if (Test-BarqWinGetRunStarting $file.LastWriteTimeUtc) { 'WingetRunRunning' } else { 'WingetRunIncomplete' } }
         'Running' { if (Test-BarqWinGetRunActive $run) { 'WingetRunRunning' } else { 'WingetRunIncomplete' } }
         'Completed' { if (@($run.rows | Where-Object outcome -In 'Pending','Working').Count) { 'WingetRunIncomplete' } else { 'WingetRunCompleted' } }
         'Cancelled' { 'WingetRunCancelled' }

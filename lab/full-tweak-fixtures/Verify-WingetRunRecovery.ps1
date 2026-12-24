@@ -22,6 +22,9 @@ function Invoke-BarqCatalogCommand([string[]]$Arguments) {
             default { return 1 }
         }
     }
+    if ($Arguments[0] -eq 'install' -and (('--silent' -cin $Arguments) -ne ($Action -ceq 'InstallBatch') -or
+        ('--interactive' -cin $Arguments) -eq ($Action -ceq 'InstallBatch') -or
+        ('--accept-package-agreements' -cin $Arguments) -ne ($Action -ceq 'InstallBatch'))) { throw 'Wrong installer mode.' }
     $mutations.Add("$($Arguments[0]):$packageId")
     $code = if ($codes.ContainsKey($packageId)) { $codes[$packageId] } else {0}
     if ($code -eq 0) {
@@ -68,6 +71,9 @@ $rebootRun = Read-BarqWinGetRun $restart $catalogIds
 if ($rebootRun.rows[0].outcome -cne 'RestartRequired' -or @(Get-BarqWinGetRetryRows $rebootRun).Count) {
     throw 'The restart requirement was treated as success or immediately retried.'
 }
+
+if (!(Test-BarqWinGetRunStarting ([DateTime]::UtcNow.AddSeconds(-60))) -or
+    (Test-BarqWinGetRunStarting ([DateTime]::UtcNow.AddSeconds(-180)))) { throw 'A slow worker start was misreported.' }
 
 $closed = New-BarqWinGetRun $root InstallBatch $ids $null
 $incomplete = Read-BarqWinGetRun $closed $catalogIds

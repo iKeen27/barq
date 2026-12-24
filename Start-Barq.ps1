@@ -1396,7 +1396,7 @@ function Update-WingetRun {
     }
     $status = if ($script:wingetRun) {
         switch ($script:wingetRun.status) {
-            'Queued' { if (([DateTime]::UtcNow - $file.LastWriteTimeUtc).TotalSeconds -lt 10) {'WingetRunRunning'} else {'WingetRunIncomplete'} }
+            'Queued' { if (Test-BarqWinGetRunStarting $file.LastWriteTimeUtc) {'WingetRunRunning'} else {'WingetRunIncomplete'} }
             'Running' { if (Test-BarqWinGetRunActive $script:wingetRun) {'WingetRunRunning'} else {'WingetRunIncomplete'} }
             'Completed' { if (@($script:wingetRun.rows | Where-Object outcome -In 'Pending','Working').Count) {'WingetRunIncomplete'} else {'WingetRunCompleted'} }
             'Cancelled' { 'WingetRunCancelled' }

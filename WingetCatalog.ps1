@@ -208,6 +208,11 @@ if ($Action -eq 'SaveList') {
     return
 }
 $sourceName = $packages[0].source
+# A confirmed list installs unattended. A single app keeps its own installer window,
+# which also serves apps whose installer cannot run silently.
+$installMode = if ($Action -eq 'InstallBatch') {
+    '--silent','--accept-package-agreements','--accept-source-agreements','--disable-interactivity'
+} else { @('--interactive') }
 
 function Assert-BarqWinGetSource {
     if (!(Test-BarqWinGetAlias)) {
@@ -252,7 +257,7 @@ function Invoke-BarqTrackedPackage($Row,$Package) {
     $Row.operationCode = if ($Action -eq 'Uninstall') {
         Invoke-BarqCatalogCommand (@('uninstall') + $selection + '--interactive')
     } else {
-        Invoke-BarqCatalogCommand (@('install') + $selection + '--interactive' + '--no-upgrade')
+        Invoke-BarqCatalogCommand (@('install') + $selection + $installMode + '--no-upgrade')
     }
     $Row.outcome = if ($Row.operationCode -in 1641,3010,-1978334967,-1978334966,-1978334965) {'RestartRequired'}
         elseif ($Row.operationCode -in 1602,-1978334964,-1978335126) {'Cancelled'}
@@ -314,7 +319,7 @@ function Invoke-CatalogPackage($Package) {
     $installCode = 0
     $uninstallCode = $null
     if ($Action -in 'Install','InstallBatch') {
-        & $winget install @selection --interactive --no-upgrade
+        & $winget install @selection @installMode --no-upgrade
         $installCode = $LASTEXITCODE
         Write-Host "`nWinGet install exit code: $installCode"
     }

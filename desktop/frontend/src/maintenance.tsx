@@ -87,8 +87,8 @@ const copy = {
   intro: ['Review temporary files, storage and Windows health.', 'راجع الملفات المؤقتة والتخزين وصحة Windows.'],
   tempTitle: ['Temporary files', 'الملفات المؤقتة'],
   tempDesc: [
-    'Scan your account’s Temp folder for old .tmp files. Scanning saves a local report and deletes nothing.',
-    'يفحص مجلد Temp لحسابك بحثًا عن ملفات ‎.tmp القديمة ويحفظ تقريرًا محليًا بدون حذف أي ملف.',
+    'Scan your account’s Temp folder for old files. Scanning saves a local report and deletes nothing.',
+    'يفحص مجلد Temp لحسابك بحثًا عن الملفات القديمة ويحفظ تقريرًا محليًا بدون حذف أي ملف.',
   ],
   reviewNote: ['The helper scans again. Select files there before confirming permanent deletion.', 'تعيد الأداة الفحص. حدّد فيها الملفات اللي تبي تحذفها قبل تأكيد الحذف النهائي.'],
   rescan: ['Scan again','إعادة الفحص'],
@@ -100,7 +100,7 @@ const copy = {
   openHelper: ['Open cleanup helper', 'فتح أداة التنظيف'],
   exportHelper: ['Export cleanup ZIP', 'تصدير أداة التنظيف ZIP'],
   showReport: ['Show report', 'فتح مكان التقرير'],
-  eligibleFiles: ['Eligible .tmp files', 'ملفات .tmp المؤهلة'],
+  eligibleFiles: ['Eligible files', 'الملفات المؤهلة'],
   totalSize: ['Candidate size', 'حجم الملفات المرشحة'],
   scannedItems: ['Scanned items', 'العناصر المفحوصة'],
   scanLimitNote: [
@@ -108,7 +108,7 @@ const copy = {
     'توقف الفحص عند حد الأمان (10,000 عنصر)؛ قد توجد ملفات إضافية.',
   ],
   skippedNote: ['skipped protected/reparse items', 'عنصر تم تجاوزه للحماية'],
-  noCandidates: ['No eligible .tmp files matched this age range.', 'لا توجد ملفات .tmp مطابقة لهذه المدة.'],
+  noCandidates: ['No eligible files matched this age range.', 'لا توجد ملفات مطابقة لهذه المدة.'],
   largestCandidates: ['Largest candidates', 'أكبر الملفات المرشحة'],
   storageTitle: ['Windows Storage & Shader Cache', 'تخزين Windows وذاكرة التظليل'],
   storageDesc: [
