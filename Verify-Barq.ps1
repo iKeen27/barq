@@ -109,7 +109,7 @@ $catalog = @(& $wingetControl)
 $appIconDirectory = Join-Path $extract 'ui\app-icons'
 $expectedIconIds = @($catalog.id)
 $expectedIcons = @($expectedIconIds | ForEach-Object { Join-Path $appIconDirectory ($_ + '.png') })
-$expectedFiles = 49 + $expectedIcons.Count
+$expectedFiles = 53 + $expectedIcons.Count
 $tweakCatalogFile = Join-Path $extract 'lib\Barq.Tweaks.psd1'
 $bundledFiles = @(Get-ChildItem -LiteralPath $extract -File -Recurse)
 Assert-Check 'Extracted bundle has only allowlisted sections and files' (

@@ -6,7 +6,7 @@ Barq is a portable Windows utility for technicians setting up a customer's PC. A
 
 - Use Windows PowerShell 5.1, WPF and the Windows APIs already in use. The x64 launcher selects native Windows PowerShell. WinGet/App Installer is an optional account-level dependency for package operations. PresentMon 2.3.1 x64 is bundled with its license. The cleanup module loads its small native interop helper from C#.
 - `Start-Barq.cmd` launches `Start-Barq.ps1`. The latter binds controls, dispatches actions and runs WPF smoke checks. `ui/Measure.xaml` defines the desktop window. Edit `ui/en.json` and `ui/ar.json` together. Preserve keyboard navigation, compact layout and RTL. Use publisher artwork documented in `ui/app-icons/SOURCES.md`.
-- Root feature scripts expose the user operations. Shared collection, validation and recovery logic lives in `lib/`. `lab/` contains qualification tools and fixtures. `nova-utility/` is a separate browser prototype with sample readings.
+- Root feature scripts expose the user operations. Shared collection, validation and recovery logic lives in `lib/`. `lab/` contains qualification tools and fixtures. `desktop/` holds the React and WebView2 application. Its notes are in `desktop/README.md`. Older plans and audits are in `docs/history/`.
 - `Build-Barq.ps1` explicitly selects customer and lab ZIP contents. `dist/` is build output. `.verification/` is local evidence. Per-user state normally lives in `%LOCALAPPDATA%\Barq`. Recovery and local inspection files can contain device-specific information.
 
 ## Commands
@@ -27,7 +27,7 @@ Full qualification builds its own ZIP. Use the exact archive named in its passin
 
 ## Change rules
 
-1. Inspect Git status, the actual caller, feature entry point, recovery path and package membership before editing. Preserve local work. Implement one approved milestone per commit. Wait for explicit approval of the current `PLAN.md` before editing application code.
+1. Inspect Git status, the actual caller, feature entry point, recovery path and package membership before editing. Preserve local work. Implement one approved milestone per commit. Wait for explicit approval of the current plan before editing application code.
 2. Preserve existing public script actions and recovery formats. Test recovery from the independent copy after moving the portable package. A change must preview the observed value, capture the original before writing, verify its result, and refuse a conflicting external change. Preserve absent values and types.
 3. Keep optional changes independent. Show scope, expected effect, restart requirements and recovery. Keep elevation operation-specific. Never elevate a helper sourced from a user-writable directory. Respect service dependencies, policy, and the difference between runtime state and startup mode.
 4. Keep lab-only actions inside their existing guards. Obtain explicit approval for customer deletion, machine changes during testing, file deletion, publication, external messages, spending, schema changes and heavy dependencies. Do not commit customer logs, recovery records, credentials, private keys or test media.

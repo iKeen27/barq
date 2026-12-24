@@ -1,0 +1,63 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: powershell
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: desktop/frontend/package-lock.json }
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - name: Build the desktop package
+        run: .\desktop\Build-Desktop.ps1 -OutputDirectory .\.verification\ci
+      - name: Run synthetic fixtures
+        if: ${{ !cancelled() }}
+        run: .\lab\Verify-Fixtures.ps1
+      - name: Check the packaged interface
+        if: ${{ !cancelled() }}
+        working-directory: desktop/frontend
+        run: |
+          $lines = @(& node ..\..\lab\Verify-DesktopHandoff.mjs)
+          $lines | Out-Host
+          $failed = @()
+          if ($LASTEXITCODE) { $failed += 'handoff' } else { $env:BARQ_REPORT_SAMPLES = $lines[-1] }
+          foreach ($flag in '','--readiness','--tweaks','--config','--maintenance','--updates','--presets','--tests','--links','--preferences','--overview','--report') {
+              Write-Host "== identity-check $flag"
+              $options = @('identity-check.cjs','..\..\.verification\ci\Barq-Desktop\frontend') + @($flag | Where-Object { $_ })
+              & node @options
+              if ($LASTEXITCODE) { $failed += "ui$flag" }
+          }
+          if ($failed.Count) { throw ('Failed: ' + ($failed -join ', ')) }
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: Barq-Desktop
+          path: .verification/ci/Barq-Desktop-candidate.zip
+          include-hidden-files: true
+          if-no-files-found: error
+  classic:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run regression, window and recovery checks
+        run: .\Verify-FullTweakRelease.ps1
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: classic-logs
+          path: .verification/full-tweak-release-*/*.log
+          include-hidden-files: true

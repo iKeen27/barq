@@ -28,7 +28,7 @@ Run `node lab/Verify-DesktopHandoff.mjs` at the repository root. Set BARQ_REPORT
 
 ## Links migration, 2026-12-15
 
-The desktop Links tab follows the two owner-selected shortcuts in barq-preview/main.jsx. Change the ownerLink switch in host/AppsOperations.cs and the visible labels in frontend/src/handoff.tsx together. The WebView sends a short ID only. The native switch rejects unknown IDs. Legacy PowerShell link actions and saved account data remain available to the classic workflow. Desktop receipt export still uses DesktopHandoff.ps1.
+The desktop Links tab shows two owner-selected shortcuts. Change the ownerLink switch in host/AppsOperations.cs and the visible labels in frontend/src/handoff.tsx together. The WebView sends a short ID only. The native switch rejects unknown IDs. Legacy PowerShell link actions and saved account data remain available to the classic workflow. Desktop receipt export still uses DesktopHandoff.ps1.
 
 From desktop/frontend run `node identity-check.cjs <staged-frontend-folder> --links`. This offline fixture checks keyboard access, two ID requests, simulated failure and retry, tab changes and Arabic and English alignment. Verify browser dispatch in an isolated guest during final qualification.
 
@@ -46,7 +46,7 @@ Run `node identity-check.cjs <staged-frontend-folder> --presets` from desktop/fr
 
 ## Tests migration, 2026-12-15
 
-Run `node identity-check.cjs <staged-frontend-folder> --tests` from desktop/frontend for the offline fixture. Capture and file dialogs are simulated. Keep the existing host visit tokens and comparison status authoritative. Bars share a millisecond scale and exclude spike counts. Published examples use the references in PLAN.md and never enter the visit or receipt. Only six fixed source IDs are mapped to external destinations by the host. Check native navigation and existing visit reopening separately inside the guest. Skip live Fortnite testing per owner request.
+Run `node identity-check.cjs <staged-frontend-folder> --tests` from desktop/frontend for the offline fixture. Capture and file dialogs are simulated. Keep the existing host visit tokens and comparison status authoritative. Bars share a millisecond scale and exclude spike counts. Published examples use the references in docs/history/PLAN.md and never enter the visit or receipt. Only six fixed source IDs are mapped to external destinations by the host. Check native navigation and existing visit reopening separately inside the guest. Skip live Fortnite testing per owner request.
 
 ## Maintenance migration, 2026-12-15
 
@@ -62,7 +62,7 @@ Run `node identity-check.cjs <staged-frontend-folder> --config` from desktop/fro
 
 ## Tweaks migration, 2026-12-15
 
-The desktop uses the staged DesktopTweaks.ps1 Catalog action. Selection stays independent of the observed Windows value. The review sheet and batch confirmation own all operations. Removing an app is never a batch checkbox. The delayed tooltip reads only local content, including published examples in src/tweak-impact.tsx. The same information is available in an expandable section of the review sheet. Keep missing measurements explicit and keep estimates out of receipts. Sources and their limits are in PLAN.md. The Game Mode example now uses off to on to match the offered action. HAGS remains on to off.
+The desktop uses the staged DesktopTweaks.ps1 Catalog action. Selection stays independent of the observed Windows value. The review sheet and batch confirmation own all operations. Removing an app is never a batch checkbox. The delayed tooltip reads only local content, including published examples in src/tweak-impact.tsx. The same information is available in an expandable section of the review sheet. Keep missing measurements explicit and keep estimates out of receipts. Sources and their limits are in docs/history/PLAN.md. The Game Mode example now uses off to on to match the offered action. HAGS remains on to off.
 
 From desktop/frontend run `node identity-check.cjs <staged-frontend-folder> --tweaks` with the actual staging path in place of the placeholder. The fixture calls only the packaged catalog action after comparing its script to the source. It checks both dictionaries and uses simulated inspection values, including a mock batch review. It does not validate a Windows write or recovery. Keep these tests out of customer archives.
 
@@ -78,19 +78,21 @@ From desktop/frontend run `node identity-check.cjs --overview` after a build. Pa
 
 The approved preview now supplies the sidebar mark, Windows icon and local typefaces for the first desktop redesign batch. Keep the OFL license files with the fonts in frontend/public/fonts. The WebView policy permits local fonts only. Navigation stays on the existing Radix tabs. The default card view and alternate table share one queue, search and details sheet. Ctrl+K focuses search. The queue has its own space below the scrolling catalog. Display choices are local to the WebView profile. No package commands or recovery formats were changed.
 
-From desktop/frontend run `npm.cmd run build`, then `node identity-check.cjs` with the preview Playwright dependency available. An optional first argument names a staged frontend folder with locales and icons. All web requests are fulfilled from local files. This test substitutes the Windows bridge and does not run the desktop executable or installers. Keep native Windows checks in the designated guest. Review startup, icon rendering, WinGet status, dialogs, portable lists, result history and recovery there before qualification.
+From desktop/frontend run `npm.cmd run build`, then `node identity-check.cjs` after `npm.cmd ci`. It drives the installed Google Chrome. An optional first argument names a staged frontend folder with locales and icons. All web requests are fulfilled from local files. This test substitutes the Windows bridge and does not run the desktop executable or installers. Keep native Windows checks in the designated guest. Review startup, icon rendering, WinGet status, dialogs, portable lists, result history and recovery there before qualification.
 
 This candidate moves Apps and Tweaks into the React desktop experience and adds Device Overview. Classic Barq remains available for guided settings, Ethernet operations and other workflows during migration. The classic package remains the release and recovery reference.
 
 ## Build on Windows 11 x64
 
-Use the .NET 10 SDK, Node.js 24 and PowerShell. Download the pinned x64 [Microsoft WebView2 Fixed Version](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) CAB. The build checks its SHA-256 against the reviewed Microsoft-signed download. Use a new output directory.
+Use the .NET 10 SDK, Node.js 24 and PowerShell. Choose a new output directory.
 
 ```powershell
-.\desktop\Build-Desktop.ps1 -RuntimeCab 'C:\Downloads\Microsoft.WebView2.FixedVersionRuntime.158.0.4370.45.x64.cab' -OutputDirectory .\.verification\desktop-candidate
+.\desktop\Build-Desktop.ps1 -OutputDirectory .\.verification\desktop-candidate
 ```
 
-Extract `Barq-Desktop-candidate.zip` to a local folder and open `Barq.exe` as a standard user. The package includes its own WebView2 runtime and .NET runtime. WinGet/App Installer and a reachable source may still be needed for package operations. Catalog browsing and saved list import use local files.
+This package uses the WebView2 runtime that ships with Windows 11. If it is missing, Barq offers Microsoft's download page. For PCs without it or without internet, such as LTSC editions, download the pinned x64 [WebView2 Fixed Version](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) CAB and add `-RuntimeCab <path>`. The build checks its SHA-256 and bundles it, which makes the ZIP far larger.
+
+Extract `Barq-Desktop-candidate.zip` to a local folder and open `Barq.exe` as a standard user. The .NET runtime is included. WinGet/App Installer and a reachable source may still be needed for package operations. Catalog browsing and saved list import use local files.
 
 The build reuses the standard package allowlist and verifies PresentMon. It does not replace `dist/Barq-Measure.zip` or include lab controls. WinGet list and receipt formats are shared with classic Barq. To service WebView2, acquire the new CAB from Microsoft, verify the signer and SHA-256, update the version and hash in `Build-Desktop.ps1`, and repeat offline package verification.
 
@@ -104,4 +106,4 @@ Tweaks reads the existing Barq catalog and uses the official [Sheet](https://ui.
 
 ## Qualification before customer use
 
-Check the extracted archive in a standard Windows 11 x64 user session with networking disabled and no system WebView2. Check bilingual keyboard workflows and verify WinGet installation and recovery on a disposable guest. Keep fixture results separate from real installation results. Qualify the exact archive before promotion.
+Check the extracted archive in a standard Windows 11 x64 user session with networking disabled. Check the offline package without a system WebView2 too. Check bilingual keyboard workflows and verify WinGet installation and recovery on a disposable guest. Keep fixture results separate from real installation results. Qualify the exact archive before promotion.
