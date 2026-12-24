@@ -1,0 +1,416 @@
+// Desktop UI fixture. Fulfill all requests locally and never attach a native bridge.
+const {chromium}=require('../../barq-preview/node_modules/playwright-core')
+const fs=require('node:fs'), assert=require('node:assert/strict'), path=require('node:path')
+const packaged=process.argv.slice(2).find(a=>!a.startsWith('--'))
+const entries=[...fs.readFileSync('../../WingetCatalog.ps1','utf8').matchAll(/name='([^']+)'; id='([^']+)'; source='winget'; category='([^']+)'/g)]
+const apps=entries.map(([,name,id,category])=>({name,id,category,source:'winget',
+ hasIcon:fs.existsSync(path.join(packaged||'../../ui','app-icons',id+'.png'))}))
+assert(apps.length>5)
+const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
+ try{
+ const p=await browser.newPage({viewport:{width:1200,height:820},offline:true})
+ p.setDefaultTimeout(4000)
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('console',m=>{if(m.type()==='error') errors.push(m.text())})
+ await p.route('**/*',route=>{
+  const url=new URL(route.request().url())
+  if(url.host!=='fixture.invalid')return route.abort()
+  const f=decodeURIComponent(url.pathname.slice(1))||'index.html'
+  const file=packaged?path.join(packaged,f):/^locale\/(ar|en).json$/.test(f)?'../../ui/'+path.basename(f):f.startsWith('app-icons/')?'../../ui/app-icons/'+path.basename(f):'dist/'+f
+  if(packaged)assert(path.resolve(file).startsWith(path.resolve(packaged)+path.sep))
+  return route.fulfill({path:file})
+ })
+ const visual=process.argv.includes('--visual')
+ const tweaks=visual||process.argv.includes('--tweaks')?require('./tweaks-check.cjs').catalog(packaged):[]
+ const reports={}
+ if(visual||process.argv.includes('--report')){
+   const stage=process.env.BARQ_REPORT_SAMPLES
+   for(const language of ['en','ar'])for(const mode of ['Barq','Frames'])
+     reports[mode+language]=fs.readFileSync(path.join(stage,mode+'-'+language+'.html'),'utf8')
+ }
+ await p.addInitScript(({apps,tweaks,reports})=>{
+  const calls=window.calls=[]
+  let receive
+  window.chrome.webview={
+   addEventListener:(_,handler)=>receive=handler,
+   postMessage:({id,action,value,ids})=>{
+    calls.push(action)
+    if(action==='readiness' && window.probeResults?.length){
+      const result=window.probeResults.shift()
+      queueMicrotask(()=>receive({data:{id,result}}))
+      return
+    }
+    if(action==='reportPreview'||action==='reportSave'){
+      const key=(value==='frames'?'Frames':'Barq')+document.documentElement.lang
+      const result=action==='reportPreview'?{token:key,html:window.invalid?'<script></script>':reports[key],available:true}:window.saved||'Cancelled'
+      if(action==='reportSave')window.sent=value
+      queueMicrotask(()=>receive({data:{id,result}}))
+      return
+    }
+    if(action==='ownerLink'){
+      ;(window.linkRequests??=[]).push([value,ids??null])
+      queueMicrotask(()=>receive({data:{id,error:window.failOpen?'failed':undefined}}))
+      return
+    }
+    if(action==='systemHistory'){
+      const result={profileState:window.profile??'None',restartRequired:window.unavailable?null:true,
+       historyStatus:window.unavailable?'Unavailable':'Observed',history:[
+        {title:'Windows 11 · Cumulative Update',dateUtc:'2026-12-10T08:00:00Z',result:2},
+        {title:'Microsoft Defender Antivirus · Security Intelligence Update',dateUtc:'2026-12-09T08:00:00Z',result:4}]}
+      queueMicrotask(()=>receive({data:{id,result}}))
+      return
+    }
+    if(action.startsWith('obs')){
+      const scene=value==='Scenes',prepared=action==='obsPrepare'
+      const token=value+(prepared?'Prepared':'Preview')
+      const file=scene?'Streaming.json':'basic.ini'
+      const data=scene?{status:prepared?'ObsScenePrepared':'ObsScenePreviewed',sceneCount:4,assetCount:7,requiredBytes:83211718,availableBytes:18293711100}
+        :{status:prepared?'ObsPrepared':'ObsPreviewed',format:'mkv',quality:'HQ',encoder:'nvenc'}
+      if(prepared)Object.assign(data,{name:'Barq '+value,path:'C:/Fixture/OBS/'+value+(scene?'/set.json':'')})
+      if(window.unsupported)Object.assign(data,scene?{status:'ObsSceneBlocked',issues:[{code:'ObsSceneMissing',detail:'clip.mp4'}]}:{status:'ObsUnsupported',format:null,quality:null,encoder:null})
+      ;(window.obsCalls??=[]).push([action,value,ids?.[0]])
+      queueMicrotask(()=>receive({data:{id,result:window.cancelPick?null:{token,file,data}}}))
+      return
+    }
+    if(action==='benchmarkSource'||['visitCapture','visitOpen','visitCompare'].includes(action)){
+      if(action==='benchmarkSource')window.sourceId=value
+      const capture=(p99Ms)=>({conditions:{scenario:'PrivateCreative',durationSeconds:30,rendering:'Performance',displayMode:'Fullscreen',fpsCap:240,width:1920,height:1080,matchedSetup:!blocked},capturedUtc:'2026-12-10T12:00:00Z',
+        frames:{status:'Observed',sampleCount:8000,p50Ms:4,p95Ms:6,p99Ms,maxMs:18,spikeCount:3,spikeThresholdMs:16}})
+      const before=value==='Before',blocked=window.blocked
+      const data={before:capture(11),after:before?undefined:capture(9),comparison:{status:before?'BeforeOnly':blocked?'Incompatible':'ObservedDifference',
+        blockers:blocked?['MatchNotConfirmed']:[],gainStatus:'NotEstablished',frameDeltas:{p99Ms:-2,p50Ms:0,p95Ms:0,maxMs:0,spikeCount:0}}}
+      queueMicrotask(()=>receive({data:{id,result:{token:'fixture',data}}}))
+      return
+    }
+    if(action.startsWith('maint')){
+      const empty=value==='90'
+      const result=action==='maintCleanupPreview'?{
+       planPath:'fixture',minimumAgeDays:Number(value),count:empty?0:32,logicalBytes:empty?0:812345678,
+       scannedEntries:empty?91:10000,scanLimitReached:!empty,skippedEntries:empty?0:7,
+       sample:empty?[]:[{relativePath:'installer/preview.tmp',logicalBytes:550000000},{relativePath:'Cache/'+'a'.repeat(150)+'.tmp',logicalBytes:155000000}]
+      }:action==='maintStartupReview'?{sections:[{key:'Services',count:1,entries:[{name:'Example',state:'Running',workingSetMiB:7}]}]}:{services:[]}
+      if(action==='maintOpenHelper') window.helperAge=value
+      setTimeout(()=>receive({data:{id,result}}),150)
+      return
+    }
+    if(action.startsWith('overview')||action==='resourceSample'){
+     const values={
+      hardware:{model:'Barq test PC',cpu:'AMD Ryzen 7 7800X3D',memoryBytes:34359738368,memorySpeed:'6000 MHz'},
+      windows:{build:'26100.1234',architecture:'AMD64',powerPlan:'381b4222-f694-41f0-9685-ff5bb260df2e'},
+      registry:{gameMode:1,extensions:0},firmware:{secureBoot:true,memoryProfile:null,biosVersion:'1.2'}
+     }
+     const findings=Object.entries(values[value]??{}).map(([key,v])=>({id:key,status:v===null?'unavailable':'read',source:'Fixture.'+key,value:v,type:'DWord',scope:'device',unit:'',at:new Date().toISOString()}))
+     const n=calls.filter(c=>c==='resourceSample').length
+     const result=action==='resourceSample'?(window.failSample?null:{cpu:[22,46,34,18,32,28,44][n%7],gpu:window.noGpu?null:[14,8,26,28][n%4],ram:37,down:n%3,up:.32,free:351*2**30,capacity:1024*2**30}):
+      action==='overviewRead'?{status:'complete',findings}:
+      {canSave:true,at:new Date().toISOString(),comparisons:action==='overviewSave'?{}:{gameMode:{changed:true,at:new Date().toISOString(),value:0,status:'read'}}}
+     queueMicrotask(()=>receive({data:{id,result}}))
+     return
+    }
+    if(action==='language'&&(window.persistLang||sessionStorage.getItem('fixtureLanguage')))sessionStorage.setItem('fixtureLanguage',value)
+    const result={systemRecords:window.records??[],systemInspect:{token:'fixture'},tweaksCatalog:tweaks,tweakRecoverySelection:['GameMode'],tweakInspect:{token:'A'.repeat(64),current:'Value:Off',options:[{value:'On',label:'Value:On'}],hasRecovery:false,canRestore:false,recovery:null,context:null},bootstrap:{language:sessionStorage.getItem('fixtureLanguage')||'ar',catalog:{apps,tools:[]}},runStatus:{status:'',run:null,retryIds:[]},readiness:{client:'WingetClientResponded',source:'WingetSourceResponded'},language:true,openList:{apps:[apps[1]]}}[action]
+    queueMicrotask(()=>receive({data:{id,result}}))
+   }
+  }
+ },{apps,tweaks,reports})
+ if(process.argv.includes('--readiness')){
+  await p.clock.install()
+  await p.goto('https://fixture.invalid/')
+  await p.locator('.readiness-pill-ok').waitFor()
+  await p.locator('.barq-intro').waitFor({state:'detached'})
+  await p.locator('.pick-program [role=checkbox]').first().click()
+  const review=p.locator('.queue-panel .primary')
+  const count=()=>p.evaluate(()=>window.calls.filter(c=>c==='readiness').length)
+  const client={client:'WingetClientUnavailable',source:'WingetSourceNotChecked'}
+  const source={client:'WingetClientResponded',source:'WingetSourceUnavailable'}
+  async function simulate(results){
+    await p.evaluate(values=>{
+      window.calls.length=0
+      window.probeResults=values
+      window.dispatchEvent(new Event('online'))
+    },results)
+    await p.clock.fastForward(2100)
+    await p.locator('.readiness-pill-warn').waitFor()
+    assert.equal(await count(),1)
+  }
+  await simulate([client,source])
+  assert(await review.isDisabled())
+  await p.clock.fastForward(2100)
+  await p.waitForFunction(()=>window.probeResults.length===0)
+  await p.clock.fastForward(5100)
+  await p.locator('.readiness-pill-ok').waitFor()
+  assert(await review.isEnabled())
+  assert.equal(await count(),3)
+  await simulate([source])
+  await review.click()
+  await p.locator('[role="alertdialog"]').waitFor()
+  await p.clock.fastForward(30000)
+  assert.equal(await count(),1)
+  await p.keyboard.press('Escape')
+  await p.clock.fastForward(500)
+  await p.locator('.readiness-pill-ok').waitFor()
+  assert.equal(await count(),2)
+  await simulate(Array(4).fill(client))
+  for(const [index,ms] of [2000,5000,10000].entries()){
+    await p.clock.fastForward(ms-500)
+    assert.equal(await count(),index+1,'no early retry')
+    await p.clock.fastForward(600)
+    assert.equal(await count(),index+2,'retry within expected window')
+  }
+  await p.clock.fastForward(90000)
+  assert.equal(await count(),4)
+  assert(await review.isDisabled())
+  await simulate([{...source,source:'WingetSourceUnexpected'}])
+  await p.clock.fastForward(90000)
+  assert.equal(await count(),1)
+  assert(await review.isDisabled())
+  assert(!(await p.evaluate(()=>window.calls.includes('package'))))
+  assert.deepEqual(errors,[])
+  console.log('Readiness fixture passed: recovery, confirmation pause, bounded retries, unexpected source')
+  return
+ }
+ await p.goto('https://fixture.invalid/')
+ await p.locator('.readiness-pill-ok').first().waitFor()
+ await p.locator('.barq-intro').waitFor({state:'detached'})
+ const el=s=>p.locator(s).first(),click=s=>el(s).click()
+ async function shot(name){
+  await p.evaluate(()=>document.fonts.ready)
+  await p.waitForTimeout(330)
+  await p.screenshot({path:out+name+'.png'})
+  const overflow=await p.evaluate(()=>[...document.querySelectorAll('.app-main,.apps-workspace,.program-card,.app-sidebar,.queue-panel,.app-nav')].filter(e=>e.scrollWidth>e.clientWidth+1||e.matches('.app-nav')&&e.scrollHeight>e.clientHeight+1).map(e=>[e.className,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]))
+  assert.deepEqual(overflow,[],name+' overflow')
+ }
+ if(visual){
+  await require('./visual-check.cjs').check(p,out)
+  assert.deepEqual(errors,[])
+  return
+ }
+ if(process.argv.includes('--preferences')){
+  await el('.readiness-pill-ok').waitFor()
+  await require('./preferences-check.cjs').check(p,shot)
+  assert.deepEqual(errors,[])
+  return
+ }
+ if(process.argv.includes('--report')){
+  await el('.readiness-pill-ok').waitFor()
+  await click('.report-trigger')
+  const paper=el('.visit-paper'),save=p.locator('.report-tools button').filter({hasText:'HTML'})
+  await paper.waitFor()
+  assert.equal(await paper.locator('section b').count(),3)
+  await shot('DesktopReport')
+  await save.click()
+  assert.equal(await p.evaluate(()=>window.sent),'Barqar')
+  await p.evaluate(()=>window.saved='VisitReceiptSaved')
+  await click('.client-report input')
+  await paper.getByText('-3.25').waitFor()
+  await save.click()
+  assert.equal(await p.evaluate(()=>window.sent),'Framesar')
+  await p.emulateMedia({media:'print'})
+  assert.equal(await el('.app-sidebar').isVisible(),false)
+  assert.equal(await save.isVisible(),false)
+  await p.pdf({path:out+'DesktopReport.pdf',preferCSSPageSize:true,displayHeaderFooter:false})
+  await p.emulateMedia({media:'screen'})
+  await p.setViewportSize({width:720,height:500})
+  for(const lang of ['ar','en']){
+    if(lang==='en')await click('.sidebar-footer button:last-child')
+    await paper.locator('h1').filter({hasText:lang==='ar'?'نموذج':'Sample'}).waitFor()
+    await shot('DesktopReport-'+lang)
+    assert(await paper.evaluate(e=>e.scrollWidth<=e.clientWidth+1))
+  }
+  await p.evaluate(()=>window.invalid=true)
+  await click('.report-tools .secondary')
+  await paper.waitFor({state:'detached'})
+  assert(await save.isDisabled())
+  await p.evaluate(()=>window.invalid=false)
+  await click('.report-tools .secondary')
+  await paper.waitFor()
+  await click('.app-nav button')
+  assert.deepEqual(errors,[])
+  console.log('Client report passed: real generated samples, private and attached, print, save tokens, invalid preview, retry, AR/EN')
+  return
+ }
+ if(process.argv.includes('--links')){
+  await el('.readiness-pill-ok').waitFor()
+  const nav=p.locator('.app-nav button'), page=p.locator('.owner-links'), rows=page.locator('button')
+  await nav.nth(8).click()
+  await page.waitFor()
+  assert.equal(await rows.count(),2)
+  assert.equal(await page.locator('input,textarea,a,[contenteditable]').count(),0)
+  async function aligned(){
+    assert(await rows.evaluateAll(els=>els.every(e=>{
+      const [title,description]=[...e.querySelectorAll('bdi')].map(x=>x.getBoundingClientRect())
+      const edge=document.documentElement.lang==='ar'?'right':'left'
+      return Math.abs(title[edge]-description[edge])<2
+    })))
+  }
+  await aligned()
+  await shot('DesktopLinks')
+  await rows.first().focus()
+  await p.keyboard.press('Enter')
+  await p.keyboard.press('Tab')
+  assert(await rows.last().evaluate(e=>e===document.activeElement))
+  await p.evaluate(()=>window.failOpen=true)
+  await p.keyboard.press('Space')
+  await page.locator('[role=alert]').filter({hasText:'Massgrave'}).waitFor()
+  await p.evaluate(()=>window.failOpen=false)
+  await rows.last().click()
+  assert.equal(await page.locator('[role=alert]').innerText(),'')
+  assert.deepEqual(await p.evaluate(()=>linkRequests),[['winutil',null],['massgrave',null],['massgrave',null]])
+  await nav.first().click()
+  await nav.nth(8).click()
+  await p.setViewportSize({width:720,height:500})
+  for(const lang of ['ar','en']){
+    if(lang==='en')await p.locator('.lang-toggle').last().click()
+    await shot('DesktopLinks-'+lang)
+    await aligned()
+    assert.equal(await p.evaluate(()=>document.documentElement.lang),lang)
+    assert(await rows.evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)))
+  }
+  assert.deepEqual(await p.evaluate(()=>calls.filter(a=>a.startsWith('links'))),[])
+  assert.deepEqual(errors,[])
+  console.log('Links passed: fixed shortcuts, keyboard, failed launch, retry, AR/EN, no legacy calls')
+  return
+ }
+ if(process.argv.includes('--updates')){
+  await el('.readiness-pill-ok').waitFor()
+  await require('./updates-check.cjs').check(p,shot)
+  assert.deepEqual(errors,[])
+  return
+ }
+ if(process.argv.includes('--presets')){
+  await el('.readiness-pill-ok').waitFor()
+  await require('./presets-check.cjs').check(p,shot)
+  assert.deepEqual(errors,[])
+  return
+ }
+ if(process.argv.includes('--tests')){
+  await el('.readiness-pill-ok').waitFor()
+  await require('./tests-check.cjs').check(p,shot)
+  assert.deepEqual(errors,[])
+  return
+ }
+ if(process.argv.includes('--maintenance')){
+  await el('.readiness-pill-ok').waitFor()
+  await require('./maintenance-check.cjs').check(p,shot)
+  assert.deepEqual(errors,[])
+  return
+ }
+ if(process.argv.includes('--config')){
+  await el('.readiness-pill-ok').waitFor()
+  await require('./config-check.cjs').check(p,shot)
+  assert.deepEqual(errors,[])
+  return
+ }
+ if(tweaks.length){
+  await el('.readiness-pill-ok').waitFor()
+  await require('./tweaks-check.cjs').check(p,shot,tweaks)
+  assert.deepEqual(errors,[])
+  return
+ }
+ if(process.argv.includes('--overview')){
+  const {check}=require('./overview-check.cjs')
+  await el('.readiness-pill-ok').waitFor()
+  await check(p,shot)
+  assert.deepEqual(errors,[])
+  return
+ }
+ await el('.readiness-pill-ok').waitFor()
+ await shot('DesktopApps')
+ const filters=p.locator('.apps-frame .catalog-panel .filter-pill:visible')
+ const groups=[...new Set(apps.map(app=>app.category))]
+ assert.equal(await filters.count(),groups.length+1)
+ assert.equal(await p.locator('.program-card').count(),apps.length)
+ async function verifyArtwork(container){
+  const images=p.locator(container+' .catalog-app img')
+  assert.equal(await images.count(),apps.length)
+  const files=await images.evaluateAll(async list=>Promise.all(list.map(async img=>{
+   await img.decode()
+   if(img.naturalWidth!==64 || img.naturalHeight!==64) throw Error(img.src)
+   return decodeURIComponent(new URL(img.src).pathname)
+  })))
+  assert.deepEqual(files,apps.map(app=>'/app-icons/'+app.id+'.png'))
+ }
+ await verifyArtwork('.program-card')
+ const seen=new Set()
+ for(let i=1;i<=groups.length;i++){
+  await filters.nth(i).click()
+  const ids=await p.locator('.program-card code').allTextContents()
+  const group=apps.find(app=>app.id===ids[0])?.category
+  assert(group && !seen.has(group))
+  seen.add(group)
+  assert.deepEqual(ids,apps.filter(app=>app.category===group).map(app=>app.id))
+  if(group==='AppHardware')await shot('DesktopHardware')
+  if(group==='AppGaming')await shot('DesktopGaming')
+ }
+ await filters.first().click()
+ await click('.program-card .catalog-app')
+ await click('.program-sheet .actions button:nth-child(2)')
+ await el('[role=alertdialog]').waitFor()
+ await p.keyboard.press('Escape')
+ await el('.program-sheet').waitFor()
+ await p.keyboard.press('Escape')
+ await el('.program-sheet').waitFor({state:'detached'})
+ await p.waitForFunction(()=>document.activeElement.matches('.catalog-app'))
+ await p.keyboard.press('Control+k')
+ const search=el('.catalog-controls input')
+ assert(await search.evaluate(e=>document.activeElement===e))
+ for(const q of ['Mozilla.Firefox','VLC']){
+  await search.fill(q)
+  await click('.pick-program button')
+ }
+ await search.fill('')
+ await shot('DesktopQueue')
+ await p.locator('.app-nav button').nth(1).click()
+ await p.locator('.app-nav button').first().click()
+ assert.equal(await p.locator('.program-card[data-queued=true]').count(),2)
+ await el('.readiness-pill-ok').waitFor()
+ await click('.queue-panel .primary')
+ assert.equal(await p.locator('.confirmation-list li').count(),2)
+ await p.keyboard.press('Escape')
+ await click('.collapse-menu')
+ await click('.view-switch button:last-child')
+ await verifyArtwork('.catalog-scroll')
+ assert.equal(await p.locator('.catalog-scroll [data-queued=true]').count(),2)
+ await click('.sidebar-footer button:last-child')
+ await p.locator('html[lang=en]').waitFor()
+ await p.setViewportSize({width:720,height:500})
+ await shot('DesktopList')
+ await click('.view-switch button')
+ await shot('DesktopCompact')
+ await p.locator('.pick-program button').last().focus()
+ await p.keyboard.press('Shift+Tab')
+ await p.keyboard.press('Tab')
+ assert(await p.evaluate(()=>document.activeElement.getBoundingClientRect().bottom<=document.querySelector('.queue-panel').getBoundingClientRect().top))
+ await p.evaluate(()=>document.querySelector('.apps-body').scrollTop=0)
+ await click('.sidebar-footer button:last-child')
+ await p.locator('html[lang=ar]').waitFor()
+ await shot('DesktopCompactArabic')
+ await click('.catalog-controls .quiet')
+ await click('.queue-toggle')
+ assert.equal(await p.locator('.queue-list li').count(),3)
+ assert(!(await p.evaluate(()=>window.calls.includes('package'))))
+ await p.reload()
+ await el('.folded .program-card').waitFor()
+ await p.setViewportSize({width:1200,height:820})
+ await click('.collapse-menu')
+ await click('.sidebar-footer button:last-child')
+ await p.locator('html[lang=en]').waitFor()
+ await shot('DesktopEnglish')
+ await p.evaluate(()=>localStorage.setItem('barq.display.preferences',JSON.stringify({theme:'light',scale:'normal',splash:'skip'})))
+ await p.reload()
+ await el('.readiness-pill-ok').waitFor()
+ await verifyArtwork('.program-card')
+ await shot('DesktopAppsLight')
+ await p.evaluate(()=>window.dispatchEvent(new Event('online')))
+ await p.locator('.program-card').first().hover()
+ await p.waitForFunction(()=>document.querySelector('.program-card').style.getPropertyValue('--shine'))
+ await p.emulateMedia({reducedMotion:'reduce'})
+ await p.waitForFunction(()=>!document.querySelector('.program-card').style.getPropertyValue('--shine'))
+ assert(!(await p.evaluate(()=>window.calls.includes('package'))))
+ assert.deepEqual(errors,[])
+ console.log('Desktop fixture passed')
+ }finally{await browser.close()}
+})()

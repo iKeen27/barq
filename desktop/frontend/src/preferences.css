@@ -1,0 +1,43 @@
+@import './theme.css';
+.preferences{padding:clamp(16px,2.5vw,40px);max-width:1100px;width:100%;margin-inline:auto;container-type:inline-size}
+.preferences header,.preferences footer,.pref-row,.pref-row>span,.pref-choices,.preferences button{display:flex;align-items:center;gap:12px}
+.preferences header,.pref-row{justify-content:space-between}
+.preferences h1{font-size:clamp(24px,2.4vw,35px);font-weight:700}
+.preferences header,.preferences footer{flex-wrap:wrap}
+.preferences button{border-radius:12px;gap:7px}
+.preferences footer{margin-block:18px}
+.preferences footer .quiet{margin-inline-start:auto}
+.pref-list{margin:20px 0 14px;border-radius:20px;overflow:hidden;background:var(--glass);border:1px solid var(--edge);box-shadow:var(--rim);backdrop-filter:blur(22px)}
+.pref-row{padding:clamp(10px,1.8vh,21px) 20px;background-image:var(--shine,none);font-size:15px;font-weight:550}
+.pref-row+.pref-row{border-top:1px solid var(--edge)}
+.pref-row svg{color:var(--sun)}
+.pref-choices{gap:3px;padding:3px;border-radius:13px;background:#0002;border:1px solid var(--edge)}
+.pref-choices label{position:relative;cursor:pointer;flex:1}
+.pref-choices input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.pref-choices span{display:block;text-align:center;font-size:14px;padding:6px 12px;min-width:clamp(84px,11cqw,118px);border:1px solid transparent;border-radius:10px;white-space:nowrap}
+.pref-choices label:hover span{background:#8882}
+.pref-choices input:checked+span,.sidebar-footer .pref-trigger[aria-pressed=true]{color:var(--sun);background-color:#ffda451a;border-color:#ffda4560;box-shadow:inset 0 1px 2px #fff3}
+.pref-choices input:focus-visible+span{outline:2px solid var(--sun);outline-offset:1px}
+@container(max-width:490px){
+ .pref-row{flex-direction:column;align-items:stretch;gap:7px;padding:10px}
+ .pref-choices span{min-width:0;padding-inline:5px}
+}
+.barq-intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 45%,#ffce3622,transparent 50%),var(--color-background);color:var(--color-foreground);z-index:9999;font:720 54px Geist,sans-serif;letter-spacing:-.06em}
+.barq-intro img{filter:drop-shadow(0 0 25px #ffcd3266)}
+html[data-motion=full] .barq-intro{animation:intro-fade 1s ease both}
+html[data-motion=full] .barq-intro img{animation:intro-mark .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes intro-fade{0%,74%{opacity:1}100%{opacity:0}}
+@keyframes intro-mark{from{opacity:0;transform:translateX(-18px) scale(.86)}}
+html:is([data-motion=reduced],[data-motion=none]) :is(*,*::before,*::after){animation:none!important;transition-duration:0s!important;scroll-behavior:auto!important}
+html[data-motion=reduced] :is(button,.pref-choices span){transition:background-color .1s,color .1s!important}
+@media print{.barq-intro{display:none}}
+@media screen{
+ html[data-scale=small]{--scale:.92}
+ html[data-scale=large]{--scale:1.1}
+ html:is([data-scale=small],[data-scale=large]) .app-shell{zoom:var(--scale);height:calc(100dvh / var(--scale))}
+ html[data-scale=large] .app-sidebar{gap:4px;padding-block:6px}
+ html[data-scale=large] .sidebar-top{gap:6px}
+ html[data-scale=large] .sidebar-footer{padding-top:4px}
+ html[data-scale=large] .app-sidebar :is(.lang-toggle,[data-slot=tabs-trigger]){height:clamp(25px,5.3vh,46px)!important}
+ html[data-scale=large] .app-nav [data-slot=tabs-trigger]:nth-child(7){margin-block-start:2px}
+}

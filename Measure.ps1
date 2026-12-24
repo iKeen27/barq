@@ -6,7 +6,8 @@ param(
     [string]$ConditionsPath,
     [psobject]$Conditions,
     [string]$EvidencePath,
-    [string]$DataRoot
+    [string]$DataRoot,
+    [ValidatePattern('^[A-Fa-f0-9]{64}$')][string]$ExpectedVisitHash
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,10 +17,16 @@ Import-Module (Join-Path $PSScriptRoot 'lib\Barq.Inspect.psm1')
 Import-Module (Join-Path $PSScriptRoot 'lib\Barq.Collect.psm1')
 Import-Module (Join-Path $PSScriptRoot 'lib\Barq.Report.psm1')
 if (!$DataRoot) { $DataRoot = Get-BarqDataRoot }
+function Assert-VisitUnchanged {
+    if ($ExpectedVisitHash -and (Get-FileHash -LiteralPath $VisitPath -Algorithm SHA256).Hash -ne $ExpectedVisitHash) {
+        throw 'Visit changed since preview. Reopen the report.'
+    }
+}
 
 if ($Action -ne 'Before' -and !$VisitPath) { throw 'Select an existing visit.' }
 if ($Action -eq 'Before' -and $VisitPath) { throw 'Before creates a new visit.' }
 if ($Action -eq 'Compare') {
+    Assert-VisitUnchanged
     $visit = Read-BarqVisit $VisitPath
     $visit.comparison = Compare-BarqCapture $visit.before $visit.after
     return [pscustomobject]@{path=$VisitPath; visit=$visit}
@@ -37,6 +44,7 @@ try {
         $VisitPath = [IO.Path]::GetFullPath($VisitPath)
         $lockPath = Join-Path ([IO.Path]::GetDirectoryName($VisitPath)) '.barq-visit.lock'
         $lock = [IO.File]::Open($lockPath,[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+        Assert-VisitUnchanged
         $visit = Read-BarqVisit $VisitPath
         if ($null -ne $visit.after) { throw 'This visit already has an After capture.' }
         $intendedTweak = Get-BarqProperty $visit.before.conditions 'intendedTweak'
@@ -79,7 +87,8 @@ try {
         $null = [IO.Directory]::CreateDirectory($directory)
     } else { $visit.after = $capture }
     $visit.comparison = Compare-BarqCapture $visit.before $visit.after
-    Write-BarqVisit $visit $VisitPath -Replace:($Action -eq 'After')
+    $guard = if ($ExpectedVisitHash -and $Action -eq 'After') { { Assert-VisitUnchanged } }
+    Write-BarqVisit $visit $VisitPath -Replace:($Action -eq 'After') -BeforeCommit $guard
     [pscustomobject]@{path=$VisitPath; visit=$visit}
 } catch {
     Write-BarqError $DataRoot $Action $_.Exception

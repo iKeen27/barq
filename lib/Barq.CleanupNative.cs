@@ -13,7 +13,40 @@ namespace Barq
         private const uint Delete = 0x10000;
         private const uint OpenExisting = 3;
         private const uint OpenReparsePoint = 0x00200000;
-        private const uint ExcludedAttributes = 0x1 | 0x2 | 0x4 | 0x10 | 0x400 | 0x1000;
+        private const uint ExcludedAttributes = 0x1 | 0x2 | 0x4 | 0x10 | 0x400 | 0x1000 | 0x40000 | 0x80000 | 0x100000 | 0x400000;
+
+        [DllImport("shell32.dll")]
+        private static extern int SHGetKnownFolderPath(ref Guid folder, uint flags, IntPtr token, out IntPtr path);
+
+        public static string GetDownloadsPath()
+        {
+            var downloads = new Guid("374DE290-123F-4565-9164-39C4925E467B");
+            const uint DoNotVerify = 0x4000;
+            IntPtr path;
+            int result = SHGetKnownFolderPath(ref downloads, DoNotVerify, IntPtr.Zero, out path);
+            try
+            {
+                Marshal.ThrowExceptionForHR(result);
+                return Marshal.PtrToStringUni(path);
+            }
+            finally { if (path != IntPtr.Zero) Marshal.FreeCoTaskMem(path); }
+        }
+
+        public static string ResolveFolderPath(string path)
+        {
+            const uint BackupSemantics = 0x02000000;
+            using (var folder = CreateFile(path, ReadAttributes, 7, IntPtr.Zero, OpenExisting, BackupSemantics, IntPtr.Zero))
+            {
+                if (folder.IsInvalid) throw new Win32Exception();
+                var final = new StringBuilder(32768);
+                uint length = GetFinalPathNameByHandle(folder, final, (uint)final.Capacity, 0);
+                if (length == 0 || length >= final.Capacity) throw new Win32Exception();
+                var resolved = final.ToString();
+                if (!resolved.StartsWith(@"\\?\", StringComparison.Ordinal) || resolved.StartsWith(@"\\?\UNC\", StringComparison.Ordinal))
+                    throw new InvalidOperationException("Protected folder has no local canonical path");
+                return resolved.Substring(4);
+            }
+        }
 
         [StructLayout(LayoutKind.Sequential)]
         private struct FileInfo

@@ -1,0 +1,60 @@
+.visit-paper,.visit-paper *{box-sizing:border-box}
+.visit-paper{max-width:1050px;margin:auto;color:#f6f6f6;background:#191a1d;border:1px solid #ffffff1a;border-radius:20px;padding:0 32px 32px;line-height:1.6;overflow-wrap:anywhere}
+.visit-paper header{margin:0 -32px 22px;border-radius:20px 20px 0 0;padding:24px 32px;background:radial-gradient(ellipse at 90% 0%,#ffcf3329,transparent 68%),#222326;border-bottom:1px solid #ffffff12}
+.visit-paper header div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.visit-paper strong{color:#ffda45;font:bold 23px 'Segoe UI',sans-serif;letter-spacing:-1px}
+.visit-paper strong:before{content:"";display:inline-block;background:currentColor;width:18px;height:22px;clip-path:polygon(40% 0,100% 0,58% 40%,95% 40%,0 100%,33% 54%,0 54%);vertical-align:middle;margin-right:5px}
+.visit-paper time,.visit-paper code{font:13px/1.6 Consolas,monospace;color:#dedede}
+.visit-paper h1{font-size:26px;font-weight:700;margin:13px 0 4px}
+.visit-paper h2{display:flex;align-items:baseline;gap:10px;font-size:18px;font-weight:650;margin:24px 0 10px}
+.visit-paper small{font-size:14px;color:#ffda45}
+.visit-paper p{margin:0 0 10px;color:#bbbcc1}
+.visit-paper header p{margin:0}
+.visit-paper section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.visit-paper section div{background:#ffffff08;padding:12px 16px;border-radius:12px;border:1px solid #ffffff12;color:#cacbce}
+.visit-paper section b{display:block;font-size:24px;color:#ffda45}
+.visit-paper aside,.visit-paper .incomplete td:last-child{color:#ffe7a7;background:#ffbb1612}
+.visit-paper aside{padding:12px 16px;border-inline-start:3px solid #ffda45;margin-top:18px}
+.visit-paper aside b{display:block}
+.visit-paper table{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed}
+.visit-paper td,.visit-paper th{padding:10px;text-align:start;border-bottom:1px solid #ffffff17;vertical-align:top}
+.visit-paper th{font-weight:600;color:#dcdee0;background:#ffffff0c}
+.visit-paper td:first-child{font-weight:600}
+.visit-paper td div{text-align:left}
+.visit-paper table:has(code){table-layout:auto}
+.visit-paper td:has(code){width:75%;word-break:break-word}
+.visit-paper code{white-space:pre-wrap;overflow-wrap:anywhere}
+.visit-paper table:last-child:has(th:nth-child(4)) td:not(:first-child){unicode-bidi:plaintext}
+html[dir=rtl] .visit-paper td{text-align:right}
+@media screen and (max-width:850px){
+ .visit-paper{padding:0 14px 20px}
+ .visit-paper header{margin:0 -14px 16px;padding:16px}
+ .visit-paper section div{padding:9px;font-size:13px}
+ .visit-paper table,.visit-paper tbody,.visit-paper tr,.visit-paper td{display:block;width:100%!important}
+ .visit-paper thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .visit-paper td:first-child{background:#ffffff0b}
+ .visit-paper td{padding:6px 8px;border:0}
+ .visit-paper td:not(:first-child):before{content:attr(data-label);display:block;color:#b2b4bb;font-size:12px}
+}
+@media print{
+ @page{
+  size:A4;margin:14mm 13mm 18mm;
+  @bottom-left{content:"Barq";font:bold 10pt "Segoe UI";color:#494949}
+  @bottom-right{content:counter(page) " / " counter(pages);font:9pt "Segoe UI";direction:ltr;color:#494949}
+ }
+ body,.visit-paper,.visit-paper *{background:white!important;color:black!important;border-color:#bbb!important;box-shadow:none!important}
+ .visit-paper,.visit-paper header{margin:0;padding:0;border:0}
+ .visit-paper{font:10pt/1.5 "Segoe UI",sans-serif;max-width:none}
+ .visit-paper thead{display:table-header-group;break-inside:avoid;break-after:avoid}
+ .visit-paper th{border-block:1pt solid #555!important}
+ .visit-paper h2{font-size:13pt;margin:14pt 0 5pt}
+ .visit-paper h1{font-size:18pt}
+ .visit-paper tr{page-break-inside:avoid}
+ .visit-paper header{margin-bottom:12px}
+ .visit-paper tr,.visit-paper section,.visit-paper aside{break-inside:avoid}
+ .visit-paper table:not(:has(tbody tr:nth-child(4))){break-inside:avoid}
+ .visit-paper h2,.visit-paper p,.visit-paper header{break-after:avoid}
+ .visit-paper td,.visit-paper th{font-size:10pt;padding:5px}
+ .visit-paper code{font-size:9pt}
+ .visit-paper strong:before{display:none}
+}

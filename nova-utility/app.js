@@ -13,7 +13,6 @@ const icons = {
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
-  bolt: '<path d="m13 2-9 12h7l-1 8 10-12h-8z"/>',
   cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/>',
   memory: '<rect x="2" y="6" width="20" height="11" rx="2"/><path d="M6 10h3m3 0h3m3 0h1M6 17v3m4-3v3m4-3v3m4-3v3"/>',
   storage: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14h18m-4 3h.01m-4 0h.01"/>',
@@ -82,22 +81,24 @@ function drawChart(canvas, period) {
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   const ctx = canvas.getContext('2d');
-  ctx.scale(ratio, ratio);
-  ctx.font = '11px "Segoe UI", system-ui, sans-serif';
-  ctx.fillStyle = '#a0acc0';
-  const left = 37;
-  const right = width - 8;
-  const top = 9;
-  const bottom = height - 24;
+  ctx.scale(canvas.width / width, canvas.height / height);
+  ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = '#b2adb9';
+  const percentLabel = ctx.measureText('100%');
+  const labelOffset = Math.ceil((percentLabel.actualBoundingBoxAscent - percentLabel.actualBoundingBoxDescent) / 2);
+  const left = Math.ceil(percentLabel.width) + 10;
+  const right = width - 5;
+  const top = Math.ceil(percentLabel.actualBoundingBoxAscent) - labelOffset + 2;
+  const bottom = height - 25;
   const y = value => bottom - value * (bottom - top) / 100;
 
   [100, 75, 50, 25, 0].forEach(value => {
     const row = y(value);
-    ctx.fillText(`${value}%`, 0, row + 4);
+    ctx.fillText(`${value}%`, 1, row + labelOffset);
     ctx.beginPath();
     ctx.moveTo(left, row);
     ctx.lineTo(right, row);
-    ctx.strokeStyle = '#303849';
+    ctx.strokeStyle = '#3b3943';
     ctx.stroke();
   });
 
@@ -176,6 +177,7 @@ function showRoute(focus) {
     else link.removeAttribute('aria-current');
   });
   document.querySelector('#location').textContent = routes[route];
+  appBar.querySelector('.route-mode').hidden = route === 'overview';
   document.title = `${routes[route]} | NOVA Utility`;
   toggleMenu(false);
   if (focus) document.querySelector(`#${route} h1`).focus({ preventScroll: true });
@@ -217,7 +219,7 @@ function bindSettings() {
 }
 
 const tools = {
-  optimize: { title: 'Optimize Now', description: 'Preview a maintenance scan using the demo device readings.', action: 'Run demo scan', results: [['Temporary files', '1.4 GB available to reclaim'], ['Startup apps', '2 apps to review'], ['Device health', 'No issues detected']] },
+  optimize: { title: 'Preview scan', description: 'Preview a maintenance scan using the demo device readings.', action: 'Run demo scan', results: [['Temporary files', '1.4 GB available to reclaim'], ['Startup apps', '2 apps to review'], ['Device health', 'No issues detected']] },
   diagnostics: { title: 'System diagnostics', description: 'Check the sample status of key Windows services.', action: 'Run demo diagnostics', results: [['Security', 'Microsoft Defender active'], ['System drive', 'Healthy'], ['Connectivity', 'Gateway reachable']] },
   cleanup: { title: 'Storage cleanup', description: 'Review sample files that would be eligible for cleanup.', action: 'Preview demo files', results: [['Temporary files', '870 MB'], ['Delivery Optimization cache', '420 MB'], ['Thumbnails', '110 MB']] },
   device: { title: 'Device profile', description: 'NOVA-LAPTOP', results: [['Operating system', 'Windows 11 Pro, 64-bit'], ['Processor', 'Intel Core i7-13700H'], ['Installed memory', '16 GB'], ['System drive', '512 GB NVMe SSD']] }

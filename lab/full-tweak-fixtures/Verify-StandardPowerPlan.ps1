@@ -16,8 +16,12 @@ $source = [IO.File]::ReadAllText((Join-Path $project 'PowerPlan.ps1'))
 $scopePower = '$powercfg = Join-Path ([Environment]::SystemDirectory) ''powercfg.exe'''
 $scopeRoot = '$root = Join-Path ([Environment]::GetFolderPath(''LocalApplicationData'')) ''Barq\PowerPlanRecovery'''
 if (!$source.Contains($scopePower) -or !$source.Contains($scopeRoot)) { throw 'The test cannot isolate powercfg.' }
-$source = $source.Replace($scopePower,('$powercfg = ''{0}''' -f $shim)).Replace($scopeRoot,('$root = ''{0}''' -f $recovery))
-$source = $source.Replace('function Test-PowerPlanAccess([string[]]$Plans) {',('function Test-PowerPlanAccess([string[]]$Plans) {{ if ([IO.File]::Exists(''{0}'')) {{ return $false }}' -f $restrict))
+$source = $source.Replace($scopePower,('$powercfg = ''{0}''' -f $shim.Replace("'","''"))).Replace($scopeRoot,('$root = ''{0}''' -f $recovery.Replace("'","''")))
+$policyStart = $source.IndexOf('function Test-PowerPlanAccess(')
+$policyEnd = if ($policyStart -ge 0) { $source.IndexOf('$approved = $false',$policyStart) } else { -1 }
+if ($policyEnd -le $policyStart) { throw 'The test cannot isolate the system power policy probe.' }
+$policyProbe = 'function Test-PowerPlanAccess([string[]]$Plans) {{ ![IO.File]::Exists(''{0}'') }}' -f $restrict.Replace("'","''")
+$source = $source.Substring(0,$policyStart) + $policyProbe + [Environment]::NewLine + $source.Substring($policyEnd)
 [IO.File]::WriteAllText($active,$source)
 [IO.File]::WriteAllText($state,$original)
 [IO.File]::WriteAllText($shim,(@'

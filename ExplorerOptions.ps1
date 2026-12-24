@@ -34,24 +34,24 @@ function Read-ExplorerOption($Option) {
     } finally { if ($key) { $key.Dispose() } }
 }
 
-$approved = $false
+$approved = @()
 if ([IO.File]::Exists($guard)) {
-    try { . $guard; Assert-BarqExplorerOptionsQualification; $approved = $true } catch { if ($Action -ne 'Inspect') { throw } }
+    try { . $guard; $approved = @(Get-BarqExplorerOptionsQualification) } catch { if ($Action -ne 'Inspect') { throw } }
 }
 if ($Action -eq 'Inspect') {
     foreach ($name in $options.Keys) {
         $option = $options[$name]
         if ($option.area -ne $Area) { continue }
         $state = try { Read-ExplorerOption $option } catch [UnauthorizedAccessException] { 'Unavailable' } catch [Security.SecurityException] { 'Unavailable' }
-        [pscustomobject]@{setting=$name; state=$state; canApply=($approved -and ($state -ceq 'Default' -or $state -in $option.values.Keys));
+        [pscustomobject]@{setting=$name; state=$state; canApply=($name -cin $approved -and ($state -ceq 'Default' -or $state -in $option.values.Keys));
             hasRecovery=[IO.File]::Exists((Join-Path $root "$name.bin"))}
     }
     return
 }
-if (!$approved) { throw 'File Explorer Apply is unavailable on this device.' }
 if (!$Setting) { throw 'Select a Windows shell preference.' }
 
 $Setting = $options.Keys | Where-Object { $_ -ieq $Setting } | Select-Object -First 1
+if ($Setting -cnotin $approved) { throw 'This File Explorer change is unavailable on this device.' }
 $option = $options[$Setting]
 if ($Action -eq 'Apply' -and (!$Expected -or $Value -notin $option.values.Keys -or
     ($Expected -ine 'Default' -and $Expected -notin $option.values.Keys))) { throw 'Preview the selected preference and choose a valid value.' }

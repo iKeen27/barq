@@ -13,7 +13,7 @@
   <header class="app-bar">
     <button class="icon-button mobile-menu" id="menu" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" data-icon="menu"></button>
     <a class="brand" href="#overview"><span class="brand-mark" data-icon="nova" aria-hidden="true"></span><span>NOVA <span>Utility</span></span></a>
-    <div class="mode"><span></span> Demo device</div>
+    <div class="mode route-mode" hidden><span></span> Demo device</div>
   </header>
 
   <div class="app-layout">
@@ -40,10 +40,13 @@
     <main id="main" tabindex="-1">
       <div class="content">
         <div class="location"><span>Workspace</span><span data-icon="chevron" aria-hidden="true"></span><strong id="location">Overview</strong></div>
-        <section class="view" id="overview" aria-labelledby="welcome">
-          <header class="welcome">
-            <div><h1 id="welcome" tabindex="-1">Welcome back, Keen</h1><p>Here’s what’s happening on your PC today.</p></div>
-            <button type="button" class="primary" data-tool="optimize"><span data-icon="bolt" aria-hidden="true"></span>Optimize Now</button>
+        <section class="view" id="overview" aria-labelledby="overview-heading">
+          <header class="device-header">
+            <div>
+              <h1 id="overview-heading" tabindex="-1">NOVA-LAPTOP</h1>
+              <div class="device-meta"><span>Windows 11 Pro</span><span class="mode"><span></span> Demo device</span></div>
+            </div>
+            <button type="button" class="primary" data-tool="optimize"><span data-icon="scan" aria-hidden="true"></span>Preview scan</button>
           </header>
 
           <section class="status-section" aria-labelledby="status-heading">

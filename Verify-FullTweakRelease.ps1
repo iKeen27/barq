@@ -35,7 +35,8 @@ $fixtureSource = Join-Path $PSScriptRoot 'lab\full-tweak-fixtures'
 $recovery = [ordered]@{}
 foreach ($name in 'Verify-StandardGameMode','Verify-StandardPowerPlan','Verify-FortniteGraphicsRecovery',
     'Verify-BackgroundRecordingRecovery','Verify-XboxStartupRecovery','Verify-GamingSettingsRecovery','Verify-EthernetHandoff',
-    'Verify-EthernetLocalRecovery') {
+    'Verify-EthernetLocalRecovery','Verify-WingetReadiness','Verify-WingetRunRecovery','Verify-CleanupHelperExport',
+    'Verify-CustomerCleanupSelection','Verify-XboxServices','Verify-VisitReceipt','Verify-ObsSceneDiskBudget') {
     Write-Host "Running $name against the extracted candidate."
     $file = "$name.ps1"
     $scriptPath = Join-Path $fixtures $file
@@ -44,6 +45,18 @@ foreach ($name in 'Verify-StandardGameMode','Verify-StandardPowerPlan','Verify-F
     Invoke-Verification $scriptPath $logPath @()
     $recovery[$name] = $logPath
 }
+
+$xboxLabFixture = 'Verify-XboxAccessoryServiceRecovery'
+$xboxLabLog = Join-Path $root "$xboxLabFixture.log"
+Write-Host 'Checking Xbox lab recovery with simulated service transitions.'
+Invoke-Verification (Join-Path $PSScriptRoot "lab\$xboxLabFixture.ps1") $xboxLabLog @('-OutputDirectory',$root)
+$recovery[$xboxLabFixture] = $xboxLabLog
+
+$explorerLabFixture = 'Verify-ExplorerExtensionsScope'
+$explorerLabLog = Join-Path $root "$explorerLabFixture.log"
+Write-Host 'Checking the File Explorer lab scope with simulated Windows configurations.'
+Invoke-Verification (Join-Path $PSScriptRoot "lab\$explorerLabFixture.ps1") $explorerLabLog @()
+$recovery[$explorerLabFixture] = $explorerLabLog
 
 $live = $null
 if ($LiveReadChecks) {
@@ -96,9 +109,9 @@ $summary = [ordered]@{
     liveReadChecks=$live
     targetWindows=@('24H2 x64','25H2 x64')
     qualificationHost=[ordered]@{displayVersion=$os.DisplayVersion; build="$($os.CurrentBuild).$($os.UBR)"; architecture=$env:PROCESSOR_ARCHITECTURE}
-    automatedScope='Packaged regression, bilingual WPF smoke, isolated recovery and handoff fixtures.'
-    withheldDirectWrites=@('Remote or ambiguous-route Ethernet driver settings','Win32PrioritySeparation','GlobalTimerResolutionRequests','SysMain startup configuration','USB Selective Suspend','HVCI/VBS','GPU/NIC MSI mode')
-    realDeviceChecks='Physical NIC, GPU, remote-session, SysMain runtime, effective MPO state after restart and Fortnite gameplay require separate evidence.'
+    automatedScope='Packaged regression, bilingual WPF smoke, isolated recovery and handoff fixtures, and simulated Xbox lab recovery.'
+    withheldDirectWrites=@('Remote or ambiguous-route Ethernet driver settings','Win32PrioritySeparation','GlobalTimerResolutionRequests','SysMain startup configuration','USB Selective Suspend','HVCI/VBS','GPU/NIC MSI mode','Xbox service controls and File Explorer option changes in the standard package')
+    realDeviceChecks='Physical NIC, GPU, remote-session, SysMain runtime, Xbox controller behavior with XboxGipSvc, live File Explorer extension visibility, AC and battery display idle timeout behavior, effective MPO state after restart and Fortnite gameplay require separate evidence.'
 }
 $summaryPath = Join-Path $root 'Qualification.json'
 [IO.File]::WriteAllText($summaryPath,($summary | ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false))

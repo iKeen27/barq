@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [string]$DataRoot, [string]$SmokeDirectory, [string]$SmokeVisit, [switch]$SmokeCleanup, [switch]$SmokeStartupReview,
-    [ValidatePattern('^[a-f0-9]{32}$')][string]$CleanupLabCase
+    [ValidatePattern('^[a-f0-9]{32}$')][string]$CleanupLabCase,
+    [ValidatePattern('^[A-Za-z][A-Za-z0-9]{0,31}$')][string]$InitialTweak
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,23 +12,26 @@ Import-Module (Join-Path $PSScriptRoot 'lib\Barq.Common.psm1')
 Import-Module (Join-Path $PSScriptRoot 'lib\Barq.Report.psm1')
 Import-Module (Join-Path $PSScriptRoot 'lib\Barq.HagsTracking.psm1')
 Import-Module (Join-Path $PSScriptRoot 'lib\Barq.Links.psm1')
+Import-Module (Join-Path $PSScriptRoot 'lib\Barq.WinGetRuns.psm1')
+Import-Module (Join-Path $PSScriptRoot 'lib\Barq.VisitReceipt.psm1')
 if (!$DataRoot) { $DataRoot = Get-BarqDataRoot }
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 $reader = [Xml.XmlReader]::Create((Join-Path $PSScriptRoot 'ui\Measure.xaml'))
 try { $window = [Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Dispose() }
 $window.SetResourceReference([Windows.FrameworkElement]::TagProperty,[Windows.SystemParameters]::ClientAreaAnimationKey)
 $ui = @{}
-foreach ($name in 'Layout','Language','TitleText','Lead','Status','Inputs','ConditionsTitle','Hint','Before','After','Compare','Inspect',
+foreach ($name in 'Layout','Language','TitleText','Lead','Status','ToastCard','ToastIcon','ToastMessage','ToastDismiss','Inputs','ConditionsTitle','Hint','Before','After','Compare','Inspect',
     'ConditionFields','Numbers','Confirmations','Evidence','Clear','EvidenceName','ResultsTitle','Open','Folder','ReportPath','Findings',
-    'CleanupPreview','WindowsStorage','ShaderCache','WindowsIntegrity','StartupReview','StartupLab','CleanupLab','CleanupReviewSelection','StartupReviewSelection',
+    'CleanupPreview','CleanupHelperOpen','CleanupHelperExport','WindowsStorage','ShaderCache','WindowsIntegrity','StartupReview','StartupLab','CleanupLab','CleanupReviewSelection','StartupReviewSelection',
     'GameMode','GameModeSettings','GameModeApply','GameModeRestore','BackgroundRecording','OpenCaptures','DisableRecording','RestoreRecording','FortniteGraphics','OpenGraphics',
     'PowerPlans','OpenPowerOptions','ApplyBalanced','RestorePowerPlan','Hags','OpenHagsSettings','SaveHagsBaseline','PrepareHagsTest','RefreshHags',
     'WindowsColors','OpenWindowsColors','ColorsSetLight','ColorsSetDark','ColorsSetWindowsDark','ColorsSetAppsDark','ColorsRestore',
     'ExplorerOptions','OpenExplorer','ExplorerToggleExtensions','ExplorerToggleHiddenItems','ExplorerRestoreExtensions','ExplorerRestoreHiddenItems',
     'TaskbarOptions','OpenTaskbar','ExplorerToggleTaskbarAlignment','ExplorerToggleTaskView','ExplorerRestoreTaskbarAlignment','ExplorerRestoreTaskView',
     'WingetCatalog','WingetPackage','WingetCheck','WingetInstall','WingetUninstall','PortableTools','PortableTool','PortablePage','PortableRun','PortableGuide',
-    'WingetFilters','WingetSearch','WingetSearchLabel','WingetCategory','WingetQueueToggle','WingetQueueClear','WingetBatchInstall',
-    'WingetQueueOpen','WingetQueueSave',
+    'WingetFilters','WingetSearch','WingetSearchLabel','WingetCategory','WingetQueueToggle','WingetQueueClear','WingetBatchInstall','WingetRetry',
+    'WingetQueueOpen','WingetQueueSave','WingetReadinessPanel','WingetClientState','WingetSourceGuidance','WingetReadinessCheck','WingetInstallerHelp','WingetCopyId',
+    'GamingToolGrid','XboxToolGrid','WindowsToolGrid',
     'ObsProfiles','ObsScenes','ObsChoose','ObsPrepare','ObsOpenFolder',
     'Navigation','NavigationShell','NavigationSearch','NavigationPlaceholder','NavigationEmpty',
     'WorkspaceScroll','WorkspaceContent','WorkspaceHeading','PageIcon','WorkspacePanels','InputsScroll','DetailsPanel','DetailsScroll',
@@ -39,7 +43,7 @@ foreach ($name in 'Layout','Language','TitleText','Lead','Status','Inputs','Cond
     'GamingPreset','ClearTweaks','TweaksGamingGroup','TweaksXboxGroup','TweaksWindowsGroup',
     'InspectUpdate','OpenUpdateHistory','OpenUpdateAdvanced',
     'LinkNameLabel','LinkAddressLabel','LinkName','LinkAddress','LinkList','LinkSave','LinkNew','LinkOpen','LinkRemove',
-    'FullTweak','XboxStartup','OpenXboxStartup','DisableXboxStartup','RestoreXboxStartup','CopyFortnitePath','ApplyGraphics','RestoreGraphics','RefreshTweak','ReviewTweaks','NextTweak',
+    'FullTweak','ExportVisitReceipt','XboxStartup','XboxServices','OpenXboxStartup','DisableXboxStartup','RestoreXboxStartup','CopyFortnitePath','ApplyGraphics','RestoreGraphics','RefreshTweak','ReviewTweaks','NextTweak',
     'AppsToolbar','WingetMatchCount','WingetEmpty','CompactDetails','PortableCatalogHint','AppSelection','AppIcon','AppName','AppIdentity','AppQueue','QueueHeading','QueueCount','QueueItems','QueueEmpty',
     'TweaksPlanHeading','TweaksPlanNote','TweakChecklistActions','TweakRecovery','TweakRecoveryHeading','TweakRecoveryEmpty','TweakRecoveryItems',
     'RoutineCleanupNote','PeriodicCleanupNote','SystemRepairNote',
@@ -99,6 +103,10 @@ foreach ($package in $wingetCatalog) {
 $wingetQueue = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $wingetListFilter = 'Barq (*.barq-apps.json)|*.barq-apps.json|JSON (*.json)|*.json'
 $script:wingetWindow = $null
+$script:wingetRun = $null
+$script:wingetRunStatus = ''
+$script:wingetRunStamp = ''
+$script:wingetReadiness = [pscustomobject]@{client='WingetClientNotChecked'; source='WingetSourceNotChecked'}
 $ui.WingetCategory.SelectedIndex = 0
 $ui.WingetPackage.ItemsSource = $wingetCatalog
 $ui.WingetPackage.SelectedIndex = 0
@@ -112,6 +120,8 @@ $tweakCatalog = (Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot
 $tweakOrder = @($tweakCatalog.Id)
 $script:tweakSelection = [Collections.Generic.HashSet[string]]::new()
 $script:tweakResults = @{}
+$script:visitVerifiedTweaks = @{}
+$script:visitWinGetAttempts = [Collections.Generic.List[object]]::new()
 $script:tweakHandoffPaths = @{}
 $script:tweakQueue = [Collections.Generic.Queue[string]]::new()
 $script:tweakCurrent = ''
@@ -176,6 +186,66 @@ function Get-Text([string]$Key) {
     return $Key
 }
 
+$toastTimer = [Windows.Threading.DispatcherTimer]::new()
+$toastVisuals = @{
+    Info = @{ brush='MutedBrush'; icon='M 8,1 A 7,7 0 1 1 7.99,1 Z M 8,5 L 8,5.1 M 8,8 L 8,11'; seconds=5 }
+    Success = @{ brush='AccentBrush'; icon='M 8,1 A 7,7 0 1 1 7.99,1 Z M 4.5,8 L 7,10.5 L 11.5,5.5'; seconds=4 }
+    Warning = @{ brush='WarningBrush'; icon='M 8,1 L 15,14 L 1,14 Z M 8,6 L 8,9 M 8,11.5 L 8,11.6'; seconds=8 }
+    Error = @{ brush='FailureBrush'; icon='M 8,1 A 7,7 0 1 1 7.99,1 Z M 8,4.5 L 8,8.5 M 8,11 L 8,11.1'; seconds=8 }
+}
+$script:lastToastStatus = ''
+$script:toastReturnFocus = $null
+
+function Hide-BarqToast {
+    $toastTimer.Stop()
+    $restoreFocus = $ui.ToastCard.IsKeyboardFocusWithin
+    $ui.ToastCard.Visibility = 'Collapsed'
+    if ($restoreFocus -and $script:toastReturnFocus -is [Windows.UIElement] -and
+        $script:toastReturnFocus.IsVisible -and $script:toastReturnFocus.IsEnabled) {
+        $null = $script:toastReturnFocus.Focus()
+    }
+    $script:toastReturnFocus = $null
+}
+
+function Show-BarqToast([string]$Tone,[string]$Message) {
+    if (!$window.IsVisible) { return }
+    if (!$ui.ToastCard.IsKeyboardFocusWithin) {
+        $script:toastReturnFocus = [Windows.Input.Keyboard]::FocusedElement
+    }
+    $visual = $toastVisuals[$Tone]
+    $ui.ToastIcon.Stroke = $window.FindResource($visual.brush)
+    $ui.ToastIcon.Data = [Windows.Media.Geometry]::Parse($visual.icon)
+    $ui.ToastMessage.Text = $Message
+    $ui.ToastCard.Visibility = 'Visible'
+    if ([Windows.Automation.Peers.AutomationPeer]::ListenerExists([Windows.Automation.Peers.AutomationEvents]::LiveRegionChanged)) {
+        $peer = [Windows.Automation.Peers.FrameworkElementAutomationPeer]::CreatePeerForElement($ui.ToastMessage)
+        if ($peer) { $peer.RaiseAutomationEvent([Windows.Automation.Peers.AutomationEvents]::LiveRegionChanged) }
+    }
+    $toastTimer.Stop()
+    $toastTimer.Interval = [TimeSpan]::FromSeconds($visual.seconds)
+    if (!$ui.ToastCard.IsMouseOver -and !$ui.ToastCard.IsKeyboardFocusWithin) { $toastTimer.Start() }
+}
+
+function Update-BarqStatusToast {
+    if ($script:lastToastStatus -eq $script:status) { return }
+    $script:lastToastStatus = $script:status
+    $tone = switch -Regex ($script:status) {
+        '^(WingetIdCopyFailed|Error|.+Error)$' { 'Error'; break }
+        '^(LinkInvalid|TweakExternalChange|TweakDenied|TweakNoRecovery)$' { 'Warning'; break }
+        '^(LinkSaved|LinkRemoved|WingetListOpened|WingetListSaved|VisitReceiptSaved|HagsBaselineSaved|ObsPrepared|ObsScenePrepared|TweakStored|TweakRestored|(?:GameMode|Graphics|PowerPlan|Colors|Explorer)(?:Applied|Restored)|RecordingRestored)$' { 'Success'; break }
+    }
+    if ($tone) { Show-BarqToast $tone (Get-Text $script:status) }
+}
+
+$ui.ToastDismiss.Add_Click({ Hide-BarqToast })
+$toastTimer.Add_Tick({ Hide-BarqToast })
+$ui.ToastCard.Add_MouseEnter({ $toastTimer.Stop() })
+$ui.ToastCard.Add_MouseLeave({ if (!$ui.ToastCard.IsKeyboardFocusWithin -and $ui.ToastCard.IsVisible) { $toastTimer.Start() } })
+$ui.ToastCard.Add_IsKeyboardFocusWithinChanged({
+    if ($ui.ToastCard.IsKeyboardFocusWithin) { $toastTimer.Stop() }
+    elseif (!$ui.ToastCard.IsMouseOver -and $ui.ToastCard.IsVisible) { $toastTimer.Start() }
+})
+
 function Update-NavigationFilter {
     $query = $ui.NavigationSearch.Text.Trim()
     $matchCount = 0
@@ -198,6 +268,13 @@ function Update-WorkspaceLayout([double]$Width, [double]$Height) {
     $stacked = $Width -lt 755
     $scrollPage = $compact -or $Height -lt 655
     $script:scrollPage = $scrollPage
+    $ui.ToastCard.VerticalAlignment = if ($compact) {'Top'} else {'Bottom'}
+    $ui.ToastCard.Margin = if ($compact) {'18,61,18,0'} else {'18,0,18,47'}
+    $ui.ToastCard.Width = if ($compact) {390} else {342}
+    $ui.ToastCard.Padding = if ($compact) {'10,4'} else {'12,10'}
+    foreach ($grid in $ui.GamingToolGrid,$ui.XboxToolGrid,$ui.WindowsToolGrid) {
+        $grid.Columns = if ($compact) {1} else {2}
+    }
     $dock = if ($compact) {'Top'} else {'Left'}
     [Windows.Controls.DockPanel]::SetDock($ui.NavigationShell, $dock)
     $ui.Navigation.TabStripPlacement = $dock
@@ -246,8 +323,8 @@ function Show-QueueFeedback {
 
 function Update-StatusMark([bool]$Busy) {
     $mark = if ($Busy) { 'Busy' }
-        elseif ($script:status -in 'Saved','Observed','CleanupReady','StartupReady','HagsReady','UpdateInspectionReady','LinkSaved') { 'Success' }
-        elseif ($script:status -eq 'Error') { 'Error' }
+        elseif ($script:status -in 'Saved','Observed','CleanupReady','StartupReady','HagsReady','UpdateInspectionReady','LinkSaved','VisitReceiptSaved','WingetIdCopied') { 'Success' }
+        elseif ($script:status -in 'Error','VisitReceiptError','WingetIdCopyFailed') { 'Error' }
         else { 'Idle' }
     if ($mark -eq $script:statusMark) { return }
     $ui[$script:statusMark + 'StatusMark'].Visibility = 'Collapsed'
@@ -259,15 +336,22 @@ function Update-StatusMark([bool]$Busy) {
     }
 }
 
-function Add-Finding([string]$Label, [string]$Value, [switch]$Technical, [switch]$Heading) {
+function Add-Finding([string]$Label, [string]$Value, [switch]$Technical, [switch]$Heading, [switch]$LabelLeftToRight,
+    [ValidateSet('Warning','Failure')][string]$Tone) {
     $line = [Windows.Controls.TextBlock]::new()
     $line.TextWrapping = 'Wrap'
     $line.Margin = '0,3,0,3'
     if ($Heading) { $line.FontSize = 16; $line.FontWeight = 'SemiBold'; $line.Margin = '0,9,0,4' }
-    $null = $line.Inlines.Add([Windows.Documents.Run]::new($Label))
+    if ($Tone) { $line.Foreground = $window.FindResource($Tone + 'Brush') }
+    if ($Label) {
+        $labelRun = [Windows.Documents.Run]::new($Label)
+        if ($LabelLeftToRight) { $labelRun.FlowDirection = 'LeftToRight' }
+        $null = $line.Inlines.Add($labelRun)
+    }
     if ($Value) {
-        $null = $line.Inlines.Add([Windows.Documents.Run]::new('  '))
+        if ($Label) { $null = $line.Inlines.Add([Windows.Documents.Run]::new('  ')) }
         $run = [Windows.Documents.Run]::new($Value)
+        if ($Label -and !$Heading -and !$Tone) { $run.Foreground = $window.FindResource('MutedBrush') }
         if ($Technical) { $run.FlowDirection = 'LeftToRight'; $run.FontFamily = 'Consolas' }
         $null = $line.Inlines.Add($run)
     }
@@ -310,7 +394,9 @@ function Show-Results {
         $restartKey = if ($snapshot.restartStatus -ne 'Observed') { $snapshot.restartStatus }
                       elseif ($snapshot.restartRequired) { 'UpdateRestartYes' }
                       else { 'UpdateRestartNo' }
-        Add-Finding (Get-Text 'UpdateRestart') (Get-Text $restartKey)
+        if ($snapshot.restartStatus -eq 'Observed' -and $snapshot.restartRequired) {
+            Add-Finding (Get-Text 'UpdateRestart') (Get-Text $restartKey) -Heading -Tone Warning
+        } else { Add-Finding (Get-Text 'UpdateRestart') (Get-Text $restartKey) -Heading }
         Add-Finding (Get-Text 'UpdateRecent') '' -Heading
         if ($snapshot.historyStatus -ne 'Observed') {
             Add-Finding (Get-Text $snapshot.historyStatus) ''
@@ -324,7 +410,11 @@ function Show-Results {
                     0 {'UpdateNotStarted'} 1 {'UpdateInProgress'} 2 {'UpdateSucceeded'}
                     3 {'UpdatePartial'} 4 {'UpdateFailed'} 5 {'UpdateAborted'} default {'Unknown'}
                 }
-                Add-Finding ("{0} · {1}" -f (Get-Text $operationKey),(Get-Text $resultKey)) ($entry.dateUtc.ToLocalTime().ToString('yyyy-MM-dd HH:mm')) -Technical
+                $result = "{0} · {1}" -f (Get-Text $operationKey),(Get-Text $resultKey)
+                $date = $entry.dateUtc.ToLocalTime().ToString('yyyy-MM-dd HH:mm')
+                if ($entry.result -eq 4) { Add-Finding $result $date -Technical -Tone Failure }
+                elseif ($entry.result -eq 3) { Add-Finding $result $date -Technical -Tone Warning }
+                else { Add-Finding $result $date -Technical }
             }
         }
         return
@@ -376,6 +466,33 @@ function Show-Results {
         }
         return
     }
+    if ($script:maintenanceKind -eq 'XboxServices') {
+        Add-Finding (Get-Text 'XboxSvcReadOnly') ''
+        foreach ($row in $script:maintenance.services) {
+            Add-Finding '' $row.name -Heading -Technical
+            Add-Finding (Get-Text $row.feature) ''
+            if ($row.presence -eq 'Missing') { Add-Finding (Get-Text 'XboxSvcMissing') ''; continue }
+            if ($row.presence -eq 'Unknown') { Add-Finding (Get-Text 'XboxSvcPresenceUnknown') '' }
+            Add-Finding (Get-Text 'XboxSvcRuntime') (Get-Text "XboxSvcState$($row.runtime)")
+            Add-Finding (Get-Text 'XboxSvcStartup') (Get-Text "XboxSvcMode$($row.startMode)")
+            Add-Finding (Get-Text 'XboxSvcDelayed') (Get-Text "XboxSvcValue$($row.delayed)")
+            $triggerText = if ($null -eq $row.startTriggers -or $null -eq $row.stopTriggers) {
+                Get-Text 'XboxSvcValueUnknown'
+            } else { (Get-Text 'XboxSvcTriggerCounts') -f $row.startTriggers,$row.stopTriggers }
+            Add-Finding (Get-Text 'XboxSvcTriggers') $triggerText
+            foreach ($field in 'requires','dependents') {
+                $list = $row.$field
+                $description = if ($null -eq $list) { Get-Text 'XboxSvcValueUnknown' }
+                    elseif (!$list.Count) { Get-Text 'XboxSvcValueNone' }
+                    else { $list -join ', ' }
+                Add-Finding (Get-Text "XboxSvc$field") $description -Technical:($null -ne $list -and $list.Count -gt 0)
+            }
+            $policy = if ($row.groupPolicy -eq 'Observed') { Get-Text "XboxSvcMode$($row.policyMode)" }
+                else { Get-Text "XboxSvcPolicy$($row.groupPolicy)" }
+            Add-Finding (Get-Text 'XboxSvcGroupPolicy') $policy
+        }
+        return
+    }
     if ($script:maintenanceKind -eq 'XboxStartup') {
         Add-Finding (Get-Text 'XboxStartup') (Get-Text $script:maintenance.state) -Heading
         if ($script:maintenance.version) { Add-Finding 'Microsoft.GamingApp' $script:maintenance.version -Technical }
@@ -389,6 +506,12 @@ function Show-Results {
         if (!$script:maintenance) { Add-Finding (Get-Text 'ObsSceneInput') ''; return }
         Add-Finding (Get-Text 'ObsSceneCount') $script:maintenance.sceneCount -Technical
         Add-Finding (Get-Text 'ObsSceneAssetCount') $script:maintenance.assetCount -Technical
+        if ($null -ne $script:maintenance.requiredBytes) {
+            Add-Finding (Get-Text 'ObsSceneRequiredBytes') ('{0:N0}' -f $script:maintenance.requiredBytes) -Technical
+            if ($null -ne $script:maintenance.availableBytes) {
+                Add-Finding (Get-Text 'ObsSceneAvailableBytes') ('{0:N0}' -f $script:maintenance.availableBytes) -Technical
+            }
+        }
         foreach ($issue in $script:maintenance.issues) { Add-Finding (Get-Text $issue.code) $issue.detail -Technical }
         if ($script:status -eq 'ObsScenePrepared') {
             Add-Finding (Get-Text 'ObsNewName') $script:maintenance.name -Technical
@@ -427,7 +550,24 @@ function Show-Results {
         return
     }
     if ($script:maintenanceKind -eq 'WingetCatalog') {
-        if ($ui.WingetPackage.SelectedItem) { Add-Finding (Get-Text 'WingetInfo') '' }
+        if ($script:wingetRunStatus) {
+            $summary = Get-Text $script:wingetRunStatus
+            if ($script:wingetRun) { $summary = '{0} / {1}' -f (Get-Text "WingetRunAction$($script:wingetRun.action)"),$summary }
+            Add-Finding (Get-Text 'WingetRunHeading') $summary -Heading
+            if ($script:wingetRun) {
+                foreach ($row in $script:wingetRun.rows) {
+                    $app = $wingetCatalog | Where-Object id -CEQ $row.id
+                    $outcome = if ($script:wingetRunStatus -ne 'WingetRunRunning' -and $row.outcome -in 'Pending','Working') {
+                        'Incomplete'
+                    } else { $row.outcome }
+                    $detail = '{0} / {1}' -f (Get-Text ("WingetOutcome$outcome")),(Get-Text ("WingetInstalled$($row.installed)"))
+                    if ($outcome -eq 'Failed') { Add-Finding $app.name $detail -LabelLeftToRight -Tone Failure }
+                    elseif ($outcome -in 'Unknown','Incomplete','RestartRequired') { Add-Finding $app.name $detail -LabelLeftToRight -Tone Warning }
+                    else { Add-Finding $app.name $detail -LabelLeftToRight }
+                }
+            }
+        }
+        elseif ($ui.WingetPackage.SelectedItem) { Add-Finding (Get-Text 'WingetInfo') '' }
         else { Add-Finding (Get-Text 'WingetSelectPackage') '' }
         return
     }
@@ -535,7 +675,7 @@ function Show-Results {
         Add-Finding (Get-Text 'LocalReview') ''
         if ($script:maintenanceKind -eq 'CleanupPreview') {
             $size = $script:maintenance.logicalBytes
-            Add-Finding (Get-Text 'CleanupCandidates') "$($script:maintenance.count) | $size B" -Technical
+            Add-Finding (Get-Text 'CleanupCandidates') "$($script:maintenance.count) | $size B" -Heading -Technical
             Add-Finding ((Get-Text 'CleanupAgeSummary') -f $script:maintenance.minimumAgeDays) ''
             if ($script:maintenance.scanLimitReached) {
                 Add-Finding ((Get-Text 'CleanupScanLimit') -f $script:maintenance.scannedEntries) ''
@@ -655,7 +795,7 @@ function Show-Results {
 }
 
 function Get-ActiveReportPath {
-    if ($script:maintenanceKind -in 'ObsProfiles','ObsScenes','FullTweak','XboxStartup','Section','InspectUpdate') { return '' }
+    if ($script:maintenanceKind -in 'ObsProfiles','ObsScenes','FullTweak','XboxStartup','XboxServices','Section','InspectUpdate') { return '' }
     if ($script:maintenanceKind -in 'GameMode','BackgroundRecording','FortniteGraphics','PowerPlans','Hags','WindowsColors','ExplorerOptions','TaskbarOptions','WingetCatalog','PortableTools') { return '' }
     if ($script:maintenanceKind -eq 'CleanupPreview') { return $script:maintenance.planPath }
     if ($script:maintenanceKind -eq 'StartupReview') { return $script:maintenance.reportPath }
@@ -665,6 +805,10 @@ function Get-ActiveReportPath {
 
 function Update-Window {
     $ui.Layout.FlowDirection = if ($script:language -eq 'ar') {'RightToLeft'} else {'LeftToRight'}
+    $ui.ToastCard.HorizontalAlignment = if ($script:language -eq 'ar') {'Left'} else {'Right'}
+    $dismissLabel = Get-Text 'ToastDismiss'
+    $ui.ToastDismiss.ToolTip = $dismissLabel
+    [Windows.Automation.AutomationProperties]::SetName($ui.ToastDismiss,$dismissLabel)
     $window.Title = Get-Text 'Title'
     $ui.TitleText.Text = $window.Title
     foreach ($name in 'Lead','Numbers','RoutineCleanup','PeriodicCleanup','SystemRepair','TweaksGamingGroup','TweaksXboxGroup','TweaksWindowsGroup',
@@ -704,7 +848,7 @@ function Update-Window {
     $ui.NavigationEmpty.Text = Get-Text 'NavigationEmpty'
     [Windows.Automation.AutomationProperties]::SetName($ui.NavigationSearch, $ui.NavigationPlaceholder.Text)
     Update-NavigationFilter
-    foreach ($key in 'Before','After','Compare','Inspect','Evidence','Clear','Open','Folder','CleanupPreview','WindowsStorage','ShaderCache','WindowsIntegrity','StartupReview','StartupLab','CleanupLab',
+    foreach ($key in 'Before','After','Compare','Inspect','Evidence','Clear','Open','Folder','CleanupPreview','CleanupHelperOpen','CleanupHelperExport','WindowsStorage','ShaderCache','WindowsIntegrity','StartupReview','StartupLab','CleanupLab',
         'GameMode','GameModeSettings','GameModeApply','GameModeRestore','BackgroundRecording','OpenCaptures','DisableRecording','RestoreRecording','FortniteGraphics','OpenGraphics',
         'PowerPlans','OpenPowerOptions','ApplyBalanced','RestorePowerPlan','Hags','OpenHagsSettings','SaveHagsBaseline','RefreshHags',
         'WindowsColors','OpenWindowsColors','ColorsSetLight','ColorsSetDark','ColorsSetWindowsDark','ColorsSetAppsDark','ColorsRestore',
@@ -712,8 +856,9 @@ function Update-Window {
         'TaskbarOptions','OpenTaskbar','ExplorerRestoreTaskbarAlignment','ExplorerRestoreTaskView','WingetCatalog','WingetCheck','WingetInstall',
         'PortableTools','PortablePage','ObsProfiles','ObsScenes','ObsOpenFolder','WingetUninstall',
         'InstalledApps','StorageSense','RepairWindows','ScanWindowsImage','OpenWindowsUpdate','InspectUpdate','OpenUpdateHistory','OpenUpdateAdvanced',
-        'WingetQueueClear','WingetBatchInstall','WingetQueueOpen','WingetQueueSave','GamingPreset','ClearTweaks','LinkSave','LinkNew','LinkOpen','LinkRemove',
-        'FullTweak','XboxStartup','OpenXboxStartup','DisableXboxStartup','RestoreXboxStartup','CopyFortnitePath','ApplyGraphics','RestoreGraphics','RefreshTweak','ReviewTweaks','NextTweak','CompactDetails') {
+        'WingetQueueClear','WingetBatchInstall','WingetRetry','WingetQueueOpen','WingetQueueSave','WingetReadinessCheck','WingetInstallerHelp','WingetCopyId',
+        'GamingPreset','ClearTweaks','LinkSave','LinkNew','LinkOpen','LinkRemove',
+        'FullTweak','ExportVisitReceipt','XboxStartup','XboxServices','OpenXboxStartup','DisableXboxStartup','RestoreXboxStartup','CopyFortnitePath','ApplyGraphics','RestoreGraphics','RefreshTweak','ReviewTweaks','NextTweak','CompactDetails') {
         $ui[$key].Content = Get-Text $key
     }
     foreach ($key in $choices.Keys) {
@@ -731,14 +876,16 @@ function Update-Window {
     $ui.NavigationSearch.IsEnabled = !$busy
     $ui.CleanupAgeLabel.Content = Get-Text 'CleanupAgeLabel'
     foreach ($item in $ui.CleanupAge.Items) { $item.Content = (Get-Text 'CleanupAgeChoice') -f $item.Tag }
-    foreach ($name in 'CleanupAge','StorageSense','ScanWindowsImage','RepairWindows','OpenWindowsUpdate','InspectUpdate','OpenUpdateHistory','OpenUpdateAdvanced') { $ui[$name].IsEnabled = !$busy }
+    foreach ($name in 'CleanupAge','CleanupHelperOpen','CleanupHelperExport','StorageSense','ScanWindowsImage','RepairWindows','OpenWindowsUpdate','InspectUpdate','OpenUpdateHistory','OpenUpdateAdvanced') { $ui[$name].IsEnabled = !$busy }
     $ui.CleanupAge.IsEnabled = $ui.CleanupAge.IsEnabled -and !$CleanupLabCase
     $showTweak = !$busy -and $script:maintenanceKind -eq 'FullTweak'
     $showGraphics = !$busy -and $script:maintenanceKind -eq 'FortniteGraphics'
     $showXbox = !$busy -and $script:maintenanceKind -eq 'XboxStartup'
     $ui.FullTweak.IsEnabled = !$busy
+    $ui.ExportVisitReceipt.IsEnabled = !$busy
     $ui.GamingPreset.IsEnabled = !$busy
     $ui.XboxStartup.IsEnabled = !$busy
+    $ui.XboxServices.IsEnabled = !$busy
     $ui.ReviewTweaks.Visibility = if ($showTweak) {'Visible'} else {'Collapsed'}
     $ui.ClearTweaks.Visibility = $ui.ReviewTweaks.Visibility
     $ui.TweakChecklistActions.Visibility = $ui.ReviewTweaks.Visibility
@@ -764,24 +911,52 @@ function Update-Window {
     $ui.ObsChoose.Visibility = if ($showObs) {'Visible'} else {'Collapsed'}
     $ui.ObsPrepare.Visibility = if ($showObs -and $script:status -in 'ObsPreviewed','ObsScenePreviewed') {'Visible'} else {'Collapsed'}
     $ui.ObsOpenFolder.Visibility = if ($showObs -and $script:status -in 'ObsPrepared','ObsScenePrepared') {'Visible'} else {'Collapsed'}
-    $showWinget = !$busy -and $script:maintenanceKind -eq 'WingetCatalog'
-    foreach ($name in 'WingetFilters','WingetCheck','WingetInstall','WingetUninstall','WingetQueueToggle','WingetQueueOpen','AppQueue') {
+    $checkingWinget = $busy -and $script:workAction -eq 'WingetReadiness'
+    $showWinget = (!$busy -or $checkingWinget) -and $script:maintenanceKind -eq 'WingetCatalog'
+    $ui.ResultsTitle.Visibility = if ($showWinget) {'Collapsed'} else {'Visible'}
+    foreach ($name in 'WingetReadinessPanel','WingetFilters','WingetCheck','WingetInstall','WingetUninstall','WingetQueueToggle','WingetQueueOpen','AppQueue') {
         $ui[$name].Visibility = if ($showWinget) {'Visible'} else {'Collapsed'}
     }
-    foreach ($name in 'WingetCheck','WingetInstall','WingetUninstall','WingetQueueToggle') {
-        $ui[$name].IsEnabled = $showWinget -and $null -ne $ui.WingetPackage.SelectedItem
+    foreach ($name in 'WingetCheck','WingetInstall','WingetUninstall') {
+        $ui[$name].IsEnabled = $showWinget -and !$busy -and $null -ne $ui.WingetPackage.SelectedItem
     }
+    $ui.WingetQueueToggle.IsEnabled = $showWinget -and $null -ne $ui.WingetPackage.SelectedItem
+    $ui.WingetBatchInstall.IsEnabled = $showWinget -and !$busy
+    $canRetry = $showWinget -and !$busy -and $script:wingetRun -and $script:wingetRunStatus -ne 'WingetRunRunning' -and
+        @(Get-BarqWinGetRetryRows $script:wingetRun).Count -gt 0
+    $ui.WingetRetry.Visibility = if ($canRetry) {'Visible'} else {'Collapsed'}
+    $ui.WingetReadinessCheck.IsEnabled = $showWinget -and !$busy
+    if ($showWinget) { $ui.CompactDetails.Content = Get-Text 'QueueHeading' }
+    $clientState = $script:wingetReadiness.client
+    $sourceState = $script:wingetReadiness.source
+    $clientIssue = !$checkingWinget -and $clientState -notin 'WingetClientNotChecked','WingetClientResponded'
+    $sourceIssue = !$checkingWinget -and $clientState -eq 'WingetClientResponded' -and $sourceState -notin 'WingetSourceNotChecked','WingetSourceResponded'
+    $readinessText = if ($checkingWinget) { 'WingetReadinessRunning' }
+        elseif ($sourceIssue) { $sourceState }
+        elseif ($clientState -eq 'WingetClientResponded' -and $sourceState -eq 'WingetSourceResponded') { 'WingetReadinessResponded' }
+        else { $clientState }
+    $ui.WingetClientState.Text = Get-Text $readinessText
+    $ui.WingetClientState.Tag = if ($clientIssue -or $sourceIssue) {'Attention'} else {$null}
+    $ui.WingetClientState.ToolTip = if ($readinessText -eq 'WingetReadinessResponded') { Get-Text 'WingetSourceResponded' } else { $null }
+    $ui.WingetSourceGuidance.Text = if ($sourceIssue) { Get-Text ("${sourceState}Guidance") } else { '' }
+    $ui.WingetSourceGuidance.Visibility = if ($sourceIssue) {'Visible'} else {'Collapsed'}
+    $ui.WingetInstallerHelp.Visibility = if ($showWinget -and $clientIssue) {'Visible'} else {'Collapsed'}
     $package = $ui.WingetPackage.SelectedItem
     $ui.AppSelection.Visibility = if ($showWinget -and $package) {'Visible'} else {'Collapsed'}
     $ui.AppIcon.Source = if ($package) { $package.icon } else { $null }
     $ui.AppName.Text = if ($package) {[char]0x200E + $package.name + [char]0x200E} else {''}
     $ui.AppIdentity.Text = if ($package) {[char]0x200E + $package.id + [char]0x200E} else {''}
+    $ui.WingetCopyId.IsEnabled = $showWinget -and $null -ne $package
+    [Windows.Automation.AutomationProperties]::SetName($ui.WingetCopyId, (Get-Text 'WingetCopyIdLabel'))
     $ui.WingetCatalog.Tag = if ($showWinget) {'Active'} else {$null}
     $ui.WingetPackage.Visibility = if ($showWinget -and $ui.WingetPackage.Items.Count) {'Visible'} else {'Collapsed'}
     $ui.WingetMatchCount.Text = (Get-Text 'WingetMatchCount') -f $ui.WingetPackage.Items.Count
     $ui.WingetEmpty.Text = Get-Text 'WingetNoMatch'
     $ui.WingetEmpty.Visibility = if ($showWinget -and !$ui.WingetPackage.Items.Count) {'Visible'} else {'Collapsed'}
-    $ui.WingetQueueToggle.Content = Get-Text $(if ($package -and $wingetQueue.Contains($package.id)) {'WingetQueueRemove'} else {'WingetQueueAdd'})
+    $packageQueued = $package -and $wingetQueue.Contains($package.id)
+    $ui.WingetQueueToggle.Content = Get-Text $(if ($packageQueued) {'WingetQueueRemove'} else {'WingetQueueAdd'})
+    $ui.WingetQueueToggle.Tag = if ($packageQueued) {'Queued'} else {$null}
+    $ui.WingetInstall.Tag = if (!$wingetQueue.Count) {'Primary'} else {$null}
     foreach ($name in 'WingetBatchInstall','WingetQueueClear','WingetQueueSave') {
         $ui[$name].Visibility = if ($showWinget -and $wingetQueue.Count) {'Visible'} else {'Collapsed'}
     }
@@ -864,6 +1039,8 @@ function Update-Window {
     }
     foreach ($key in 'Before','Inspect','Open','Evidence','Clear','CleanupPreview','WindowsStorage','ShaderCache','WindowsIntegrity','StartupReview','StartupLab','CleanupLab','GameMode','BackgroundRecording','FortniteGraphics','PowerPlans','Hags','WindowsColors','ExplorerOptions','TaskbarOptions','WingetCatalog') { $ui[$key].IsEnabled = !$busy }
     $ui.After.IsEnabled = !$busy -and $null -ne $script:result -and $null -eq $script:result.visit.after
+    $ui.Before.Tag = if (!$ui.After.IsEnabled) {'Primary'} else {$null}
+    $ui.After.Tag = if ($ui.After.IsEnabled) {'Primary'} else {$null}
     $ui.Compare.IsEnabled = !$busy -and $null -ne $script:result
     $activePath = Get-ActiveReportPath
     $ui.Open.Visibility = if ($script:section -eq 'Tests') {'Visible'} else {'Collapsed'}
@@ -877,6 +1054,7 @@ function Update-Window {
         $script:renderedDetails = $script:maintenanceKind
     }
     Show-Results
+    Update-BarqStatusToast
 }
 
 function Set-ConditionFields($Conditions) {
@@ -916,10 +1094,15 @@ $timer.Add_Tick({
             throw 'Background operation failed.'
         }
         $value = $output[0]
+        if ($script:workAction -eq 'WingetReadiness') {
+            $script:wingetReadiness = $value
+            $script:status = 'WingetReadinessChecked'
+            return
+        }
         $script:maintenance = $null
         $script:maintenanceKind = ''
         $script:startupReviewTarget = $null
-        if ($script:workAction -in 'CleanupPreview','StartupReview','Hags','InspectUpdate') {
+        if ($script:workAction -in 'CleanupPreview','StartupReview','Hags','InspectUpdate','XboxServices') {
             $script:maintenance = $value
             $script:maintenanceKind = $script:workAction
             $script:status = switch ($script:workAction) {
@@ -927,6 +1110,7 @@ $timer.Add_Tick({
                 'StartupReview' { 'StartupReady' }
                 'Hags' { 'HagsReady' }
                 'InspectUpdate' { 'UpdateInspectionReady' }
+                'XboxServices' { 'XboxServicesReady' }
             }
             if ($script:workAction -eq 'StartupReview' -and [IO.File]::Exists($startupTargetPath)) {
                 try { $script:startupReviewTarget = & $startupTargetPath -Report $value }
@@ -943,16 +1127,26 @@ $timer.Add_Tick({
         }
     } catch {
         Write-BarqError $DataRoot $script:workAction $_.Exception
+        if ($script:workAction -eq 'WingetReadiness') {
+            $script:wingetReadiness = [pscustomobject]@{client='WingetClientUnknown'; source='WingetSourceNotChecked'}
+        }
         $script:status = 'Error'
     } finally {
         $script:work.Dispose()
         $script:work = $null
         $script:async = $null
         Update-Window
+        if ($script:status -eq 'Saved') {
+            Show-BarqToast 'Success' (Get-Text 'Saved')
+        } elseif ($script:status -eq 'WingetReadinessChecked') {
+            $tone = if ($ui.WingetClientState.Tag -eq 'Attention') {'Warning'} else {'Success'}
+            Show-BarqToast $tone $ui.WingetClientState.Text
+        }
     }
 })
 
 function Start-Work([string]$Action) {
+    if ($script:work) { return }
     try {
         $script:workAction = $Action
         if ($Action -in 'Before','After') { $conditions = Get-ConditionFields }
@@ -970,6 +1164,10 @@ function Start-Work([string]$Action) {
             $null = $script:work.AddCommand((Join-Path $PSScriptRoot 'Hags.ps1')).AddParameter('DataRoot',$DataRoot)
         } elseif ($Action -eq 'InspectUpdate') {
             $null = $script:work.AddCommand((Join-Path $PSScriptRoot 'WindowsUpdate.ps1'))
+        } elseif ($Action -eq 'XboxServices') {
+            $null = $script:work.AddCommand((Join-Path $PSScriptRoot 'XboxServices.ps1'))
+        } elseif ($Action -eq 'WingetReadiness') {
+            $null = $script:work.AddCommand($wingetCatalogPath).AddParameter('Action','Readiness')
         } else {
             $null = $script:work.AddCommand((Join-Path $PSScriptRoot 'Measure.ps1')).AddParameter('Action',$Action).
                 AddParameter('Conditions',$conditions).AddParameter('EvidencePath',$script:evidencePath).AddParameter('DataRoot',$DataRoot)
@@ -1010,6 +1208,7 @@ function Show-Visit([string]$Path, [switch]$RestoreConditions) {
 
 $ui.Language.SelectedIndex = if ($script:language -eq 'ar') {1} else {0}
 $ui.Language.Add_SelectionChanged({
+    Hide-BarqToast
     $script:language = $ui.Language.SelectedItem.Tag
     try { Write-BarqLanguage $DataRoot $script:language }
     catch { $script:status = 'PreferenceError'; Write-BarqError $DataRoot 'Language' $_.Exception }
@@ -1019,6 +1218,42 @@ $ui.Before.Add_Click({ Start-Work 'Before' })
 $ui.After.Add_Click({ Start-Work 'After' })
 $ui.Inspect.Add_Click({ Start-Work 'Inspect' })
 $ui.CleanupPreview.Add_Click({ Start-Work 'CleanupPreview' })
+$ui.CleanupHelperOpen.Add_Click({
+    if ($script:work) { return }
+    try {
+        $helper = Join-Path $PSScriptRoot 'cleanup-preview\Start-CleanupPreview.ps1'
+        $shell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
+        # The operator clicked to open a separate interactive window.
+        $launch = [Diagnostics.ProcessStartInfo]::new($shell)
+        $launch.Arguments = '-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File "{0}" -Language {1}' -f $helper,$script:language
+        $launch.UseShellExecute = $true
+        $process = [Diagnostics.Process]::Start($launch)
+        if ($process) { $process.Dispose() }
+        $script:status = 'CleanupHelperOpened'
+    } catch {
+        $script:status = 'CleanupHelperOpenError'
+        Write-BarqError $DataRoot 'OpenCleanupHelper' $_.Exception
+    }
+    Update-Window
+})
+$ui.CleanupHelperExport.Add_Click({
+    if ($script:work) { return }
+    $dialog = [Microsoft.Win32.SaveFileDialog]::new()
+    $dialog.Title = Get-Text 'CleanupHelperExport'
+    $dialog.Filter = 'ZIP (*.zip)|*.zip'
+    $dialog.DefaultExt = '.zip'
+    $dialog.FileName = 'Barq-CleanupPreview.zip'
+    $dialog.OverwritePrompt = $false
+    if (!$dialog.ShowDialog($window)) { return }
+    try {
+        $result = & (Join-Path $PSScriptRoot 'Export-CleanupPreview.ps1') -Path $dialog.FileName
+        $script:status = $result.status
+    } catch {
+        $script:status = 'CleanupHelperExportError'
+        Write-BarqError $DataRoot 'ExportCleanupPreview' $_.Exception
+    }
+    Update-Window
+})
 function Open-BarqSettings([string]$Destination,[string]$Operation) {
     try {
         $launch = [Diagnostics.ProcessStartInfo]::new($Destination)
@@ -1040,6 +1275,7 @@ $ui.InstalledApps.Add_Click({ Open-BarqSettings 'ms-settings:appsfeatures' 'Inst
 $ui.StorageSense.Add_Click({ Open-BarqSettings 'ms-settings:storagesense' 'StorageSense' })
 $ui.OpenWindowsUpdate.Add_Click({ Open-BarqSettings 'ms-settings:windowsupdate' 'OpenWindowsUpdate' })
 $ui.InspectUpdate.Add_Click({ Start-Work 'InspectUpdate' })
+$ui.XboxServices.Add_Click({ Start-Work 'XboxServices' })
 $ui.OpenUpdateHistory.Add_Click({ Open-BarqSettings 'ms-settings:windowsupdate-history' 'OpenUpdateHistory' })
 $ui.OpenUpdateAdvanced.Add_Click({ Open-BarqSettings 'ms-settings:windowsupdate-options' 'OpenUpdateAdvanced' })
 function Confirm-BarqAction([string]$Title,[string]$Question,[string]$Subject,[string]$Details) {
@@ -1120,6 +1356,7 @@ $ui.LinkOpen.Add_Click({
 $ui.WingetCatalog.Add_Click({
     $script:maintenanceKind = 'WingetCatalog'
     $script:status = 'WingetReady'
+    $null = Update-WingetRun
     Update-Window
 })
 $ui.WingetPackage.Add_SelectionChanged({
@@ -1145,13 +1382,66 @@ function Filter-WingetCatalog {
 }
 $ui.WingetSearch.Add_TextChanged({ Filter-WingetCatalog })
 $ui.WingetCategory.Add_SelectionChanged({ Filter-WingetCatalog })
-function Open-BarqWinget([string]$Action) {
-    if ($script:wingetWindow -and !$script:wingetWindow.HasExited) {
+function Update-WingetRun {
+    $file = Get-BarqLatestWinGetRun $DataRoot
+    $stamp = if ($file) { "$($file.FullName)|$($file.LastWriteTimeUtc.Ticks)|$($file.Length)" } else { '' }
+    $changed = $stamp -cne $script:wingetRunStamp
+    if ($changed) {
+        $script:wingetRunStamp = $stamp
+        $script:wingetRun = $null
+        if ($file) {
+            try { $script:wingetRun = Read-BarqWinGetRun $file.FullName $wingetCatalog.id }
+            catch { Write-BarqError $DataRoot 'WingetRun' $_.Exception }
+        }
+    }
+    $status = if ($script:wingetRun) {
+        switch ($script:wingetRun.status) {
+            'Queued' { if (([DateTime]::UtcNow - $file.LastWriteTimeUtc).TotalSeconds -lt 10) {'WingetRunRunning'} else {'WingetRunIncomplete'} }
+            'Running' { if (Test-BarqWinGetRunActive $script:wingetRun) {'WingetRunRunning'} else {'WingetRunIncomplete'} }
+            'Completed' { if (@($script:wingetRun.rows | Where-Object outcome -In 'Pending','Working').Count) {'WingetRunIncomplete'} else {'WingetRunCompleted'} }
+            'Cancelled' { 'WingetRunCancelled' }
+            'Blocked' { 'WingetRunBlocked' }
+        }
+    } elseif ($file) { 'WingetRunUnreadable' } else { '' }
+    if ($status -cne $script:wingetRunStatus) { $changed = $true; $script:wingetRunStatus = $status }
+    return $changed
+}
+$wingetRunTimer = [Windows.Threading.DispatcherTimer]::new()
+$wingetRunTimer.Interval = [TimeSpan]::FromSeconds(1)
+$wingetRunTimer.Add_Tick({
+    if ($script:maintenanceKind -ne 'WingetCatalog') { return }
+    $previous = $script:wingetRunStatus
+    if (Update-WingetRun) { Update-Window }
+    if ($previous -ne 'WingetRunRunning' -or !$script:wingetRunStatus -or $script:wingetRunStatus -eq $previous) { return }
+    $tone = switch ($script:wingetRunStatus) {
+        'WingetRunBlocked' {'Error'}
+        'WingetRunUnreadable' {'Error'}
+        'WingetRunIncomplete' {'Warning'}
+        default {'Info'}
+    }
+    Show-BarqToast $tone (Get-Text $script:wingetRunStatus)
+})
+$wingetRunTimer.Start()
+
+function Open-BarqWinget([string]$Action,[switch]$Retry) {
+    if ($script:work -and $script:workAction -eq 'WingetReadiness') { return }
+    $null = Update-WingetRun
+    if (($script:wingetWindow -and !$script:wingetWindow.HasExited) -or $script:wingetRunStatus -eq 'WingetRunRunning') {
         $script:status = 'WingetWindowActive'
         Update-Window
         return
     }
-    if ($Action -eq 'InstallBatch') {
+    $previous = $null
+    if ($Retry) {
+        $previous = $script:wingetRun
+        if (!$previous) { return }
+        $packages = @(Get-BarqWinGetRetryRows $previous)
+        if (!$packages.Count) { return }
+        $Action = $previous.action
+        $names = @($wingetCatalog | Where-Object { $_.id -cin $packages.id } | ForEach-Object name)
+        if (!(Confirm-BarqAction 'WingetRetry' 'WingetRetryConfirm' (Get-Text "WingetRunAction$Action") ($names -join "`n"))) { return }
+        $selection = if ($Action -eq 'InstallBatch') { '-BatchIds "{0}"' -f ($packages.id -join ',') } else { '-Id "{0}"' -f $packages[0].id }
+    } elseif ($Action -eq 'InstallBatch') {
         $packages = @($wingetCatalog | Where-Object { $wingetQueue.Contains($_.id) })
         if (!$packages.Count) { return }
         $confirmed = Confirm-BarqAction 'WingetBatchInstall' 'WingetBatchQuestion' '' ($packages.name -join "`n")
@@ -1161,36 +1451,85 @@ function Open-BarqWinget([string]$Action) {
         $package = $ui.WingetPackage.SelectedItem
         if (!$package) { return }
         if ($Action -in 'Install','Uninstall' -and !(Confirm-BarqAction ('Winget' + $Action) ('Winget' + $Action + 'Question') $package.name)) { return }
+        $packages = @($package)
         $selection = '-Id "{0}"' -f $package.id
     }
+    $receiptPath = $null
+    $targets = @($packages.id)
     try {
+        $receiptPath = New-BarqWinGetRun $DataRoot $Action $targets $previous
+        $script:visitWinGetAttempts.Add(@{path=$receiptPath; action=$Action; targets=$targets})
         $system = [Environment]::SystemDirectory
         $shell = Join-Path $system 'WindowsPowerShell\v1.0\powershell.exe'
         $launch = [Diagnostics.ProcessStartInfo]::new($shell)
-        $launch.Arguments = '-NoProfile -NoExit -ExecutionPolicy Bypass -File "{0}" -Action {1} {2}' -f $wingetCatalogPath,$Action,$selection
+        $launch.Arguments = '-NoProfile -NoExit -ExecutionPolicy Bypass -File "{0}" -Action {1} {2} -ReceiptPath "{3}"' -f
+            $wingetCatalogPath,$Action,$selection,$receiptPath
         $launch.WorkingDirectory = $system
         $launch.UseShellExecute = $true
         if ($script:wingetWindow) { $script:wingetWindow.Dispose() }
         $script:wingetWindow = [Diagnostics.Process]::Start($launch)
         $script:status = 'WingetOpened'
     } catch {
+        if (!$receiptPath) { $script:visitWinGetAttempts.Add(@{path=''; action=$Action; targets=$targets}) }
         $script:status = 'WingetError'
         Write-BarqError $DataRoot 'WingetCatalog' $_.Exception
+        if ($receiptPath) {
+            try {
+                $run = Read-BarqWinGetRun $receiptPath $wingetCatalog.id
+                if ($run.status -eq 'Queued') { $run.status = 'Blocked'; Save-BarqWinGetRun $receiptPath $run }
+            } catch { Write-BarqError $DataRoot 'WingetRun' $_.Exception }
+        }
     }
+    $null = Update-WingetRun
     Update-Window
 }
 $ui.WingetCheck.Add_Click({ Open-BarqWinget 'Check' })
+function Set-BarqClipboardText([string]$Text) {
+    [Windows.Clipboard]::SetText($Text)
+}
+$ui.WingetCopyId.Add_Click({
+    $package = $ui.WingetPackage.SelectedItem
+    if (!$ui.WingetCopyId.IsEnabled -or !$package) { return }
+    try {
+        Set-BarqClipboardText $package.id
+        $script:status = 'WingetIdCopied'
+    } catch {
+        $script:status = 'WingetIdCopyFailed'
+        Write-BarqError $DataRoot 'CopyWingetId' $_.Exception
+    }
+    Update-Window
+    if ($script:status -eq 'WingetIdCopied') { Show-BarqToast 'Success' (Get-Text 'WingetIdCopied') }
+})
+$ui.WingetReadinessCheck.Add_Click({ Start-Work 'WingetReadiness' })
+$ui.WingetInstallerHelp.Add_Click({
+    try { $null = Start-Process -FilePath 'https://learn.microsoft.com/en-us/windows/msix/app-installer/install-update-app-installer' }
+    catch {
+        $script:status = 'WingetError'
+        Write-BarqError $DataRoot 'WingetInstallerHelp' $_.Exception
+        Update-Window
+    }
+})
 $ui.WingetInstall.Add_Click({ Open-BarqWinget 'Install' })
 $ui.WingetUninstall.Add_Click({ Open-BarqWinget 'Uninstall' })
 $ui.WingetQueueToggle.Add_Click({
     $package = $ui.WingetPackage.SelectedItem
     if (!$package) { return }
-    if (!$wingetQueue.Add($package.id)) { $null = $wingetQueue.Remove($package.id) }
+    $added = $wingetQueue.Add($package.id)
+    if (!$added) { $null = $wingetQueue.Remove($package.id) }
     Update-Window
     Show-QueueFeedback
+    $key = if ($added) {'ToastQueueAdded'} else {'ToastQueueRemoved'}
+    $name = [char]0x200E + $package.name + [char]0x200E
+    Show-BarqToast 'Success' ((Get-Text $key) -f $name)
 })
-$ui.WingetQueueClear.Add_Click({ $wingetQueue.Clear(); Update-Window; Show-QueueFeedback })
+$ui.WingetQueueClear.Add_Click({
+    $wingetQueue.Clear()
+    Update-Window
+    Show-QueueFeedback
+    Show-BarqToast 'Success' (Get-Text 'ToastQueueCleared')
+})
 $ui.WingetBatchInstall.Add_Click({ Open-BarqWinget 'InstallBatch' })
+$ui.WingetRetry.Add_Click({ Open-BarqWinget -Retry })
 function Import-WingetQueue([string]$Path) {
     try {
         $packages = @(& $wingetCatalogPath -Action ReadList -ListPath $Path)
@@ -1280,7 +1619,7 @@ function Update-ObsProfile([string]$Source,[switch]$Prepare) {
             $script:maintenance = & $worker -Action Prepare -Source $Source -Expected $script:maintenance.selection -DataRoot $DataRoot
         } else {
             $script:obsProfileSource = $Source
-            $script:maintenance = & $worker -Source $Source
+            $script:maintenance = & $worker -Source $Source -DataRoot $DataRoot
         }
         $script:status = $script:maintenance.status
     } catch {
@@ -1486,7 +1825,7 @@ $ui.DisableRecording.Add_Click({
 $ui.RestoreRecording.Add_Click({ Invoke-TweakAction 'BackgroundRecording' 'RecordingConfirmRestore' @{Action='Restore'} })
 $ui.CopyFortnitePath.Add_Click({
     try {
-        [Windows.Clipboard]::SetText([string]$script:maintenance.executable)
+        Set-BarqClipboardText $script:maintenance.executable
         $script:status = 'GraphicsPathCopied'
     } catch { $script:status = 'GraphicsError'; Write-BarqError $DataRoot 'CopyFortnitePath' $_.Exception }
     Update-Window
@@ -1534,8 +1873,46 @@ $ui.ReviewTweaks.Add_Click({
 $ui.NextTweak.Add_Click({ Open-NextTweak })
 function Set-TweakResult([string]$Id,[string]$Status) {
     $script:tweakResults[$Id] = $Status
+    if (Test-BarqVisitVerifiedTweak $Status) { $script:visitVerifiedTweaks[$Id] = $Status }
     $script:status = $Status
 }
+
+$ui.ExportVisitReceipt.Add_Click({
+    if ($script:work) { return }
+    $dialog = [Microsoft.Win32.SaveFileDialog]::new()
+    $dialog.Filter = 'HTML (*.html)|*.html'
+    $dialog.DefaultExt = '.html'
+    $dialog.FileName = 'Barq Visit.html'
+    $dialog.OverwritePrompt = $false
+    if (!$dialog.ShowDialog($window)) { return }
+    $temporary = ''
+    try {
+        if ([IO.Path]::GetExtension($dialog.FileName) -ine '.html') { throw 'Choose an HTML filename.' }
+        $inputs = @{
+            Language=$script:language; Resources=$resources[$script:language]
+            PackageCatalog=$wingetCatalog; TweakCatalog=$tweakCatalog
+            WinGetAttempts=$script:visitWinGetAttempts.ToArray()
+            TweakResults=$script:tweakResults; VerifiedTweaks=$script:visitVerifiedTweaks
+            SelectedTweaks=@($tweakOrder | Where-Object { $script:tweakSelection.Contains($_) })
+            FollowUp=@(Get-BarqFullTweakFollowUp $fullTweakFollowUpDataRoot $fullTweakRecoveryRoot)
+        }
+        $html = New-BarqVisitReceiptHtml @inputs
+        $temporary = Join-Path ([IO.Path]::GetDirectoryName($dialog.FileName)) ('.Barq-Visit-' + [guid]::NewGuid().ToString('N') + '.tmp')
+        $bytes = [Text.UTF8Encoding]::new($false).GetBytes($html)
+        $stream = [IO.File]::Open($temporary,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try { $stream.Write($bytes,0,$bytes.Length); $stream.Flush($true) } finally { $stream.Dispose() }
+        [IO.File]::Move($temporary,$dialog.FileName)
+        $script:status = 'VisitReceiptSaved'
+    } catch {
+        $script:status = 'VisitReceiptError'
+        Write-BarqError $DataRoot 'ExportVisitReceipt' $_.Exception
+    } finally {
+        if ($temporary -and [IO.File]::Exists($temporary)) {
+            try { [IO.File]::Delete($temporary) } catch { Write-BarqError $DataRoot 'ExportVisitReceipt' $_.Exception }
+        }
+        Update-Window
+    }
+})
 function Add-LegacyTweakPreview([string]$Id,[string]$Current) {
     $entry = $tweakCatalog | Where-Object {$_.Id -ceq $Id}
     $transition = '{0} {1} {2}' -f (Get-Text $Current),[char]0x2192,(Get-Text $entry.Target)
@@ -1612,6 +1989,12 @@ function Invoke-CatalogAction([string]$Id,[string]$Handler,[hashtable]$Arguments
     Set-TweakResult $Id $status
     Update-Window
 }
+function Get-DisplayTimeoutLabel([uint32]$Seconds) {
+    if ($Seconds -eq 0) { return Get-Text 'DisplayTimeoutNever' }
+    if ($Seconds % 60 -eq 0) { return (Get-Text 'DisplayTimeoutMinutes') -f ($Seconds / 60) }
+    (Get-Text 'DisplayTimeoutSeconds') -f $Seconds
+}
+
 function Show-CatalogTweak($Entry) {
     Add-Finding (Get-Text $Entry.Label) '' -Heading
     Add-Finding (Get-Text $Entry.Warning) ''
@@ -1620,7 +2003,9 @@ function Show-CatalogTweak($Entry) {
     $observed = $script:maintenance
     switch ($Entry.State) {
         'Setting' {
-            if ($Entry.Target -eq 'PointerPrecision') { $labels = @('Off','On') }
+            $displayTimeout = $Entry.Target -in 'DisplayTimeoutAc','DisplayTimeoutDc'
+            if ($displayTimeout) { $labels = @() }
+            elseif ($Entry.Target -eq 'PointerPrecision') { $labels = @('Off','On') }
             elseif ($Entry.Target -eq 'SysMain') {
                 $labels = @('SysMainStateStopped','SysMainStateRunning')
                 if ($observed -and $observed.serviceSummary) { Add-Finding (Get-Text 'SysMainServiceSummary') $observed.serviceSummary -Technical }
@@ -1635,18 +2020,27 @@ function Show-CatalogTweak($Entry) {
             }
             else { $labels = @('TweakPcieLevel0','TweakPcieLevel1','TweakPcieLevel2') }
             if ($observed -and $observed.state) {
-                if ($Entry.Target -in 'PcieAc','PcieDc') {
+                if ($displayTimeout -or $Entry.Target -in 'PcieAc','PcieDc') {
                     Add-Finding (Get-Text 'PowerPlans') $observed.state.target -Technical
                     Add-Finding (Get-Text 'TweakStoredOnly') ''
                 }
-                $currentLabel = Get-Text $labels[$observed.state.display]
+                $currentLabel = if ($displayTimeout) { Get-DisplayTimeoutLabel $observed.state.display }
+                    else { Get-Text $labels[$observed.state.display] }
                 Add-Finding $currentLabel ''
+                $restorePreview = ''
+                if ($displayTimeout -and $null -ne $observed.originalSeconds) {
+                    $originalLabel = Get-DisplayTimeoutLabel $observed.originalSeconds
+                    Add-Finding (Get-Text 'DisplayTimeoutOriginal') $originalLabel
+                    $restorePreview = '{0} {1} {2}' -f $currentLabel,[char]0x2192,$originalLabel
+                }
                 if ($observed.canApply) {
-                    for ($index = 0; $index -lt $labels.Count; $index++) {
-                        if ($index -eq $observed.state.display) { continue }
-                        $preview = '{0} {1} {2}' -f $currentLabel,[char]0x2192,(Get-Text $labels[$index])
+                    $choices = if ($displayTimeout) { $observed.choices } else { 0..($labels.Count - 1) }
+                    foreach ($choice in $choices) {
+                        if ($choice -eq $observed.state.display) { continue }
+                        $choiceLabel = if ($displayTimeout) { Get-DisplayTimeoutLabel $choice } else { Get-Text $labels[$choice] }
+                        $preview = '{0} {1} {2}' -f $currentLabel,[char]0x2192,$choiceLabel
                         Add-TweakButton ((Get-Text 'TweakApplyChoice') -f $preview) @{
-                            id=$Entry.Id; handler=$Entry.Apply; expected=$observed.token; desired=$index; preview=$preview
+                            id=$Entry.Id; handler=$Entry.Apply; expected=$observed.token; desired=$choice; preview=$preview
                         } {
                             param($sender,$eventArgs)
                             $data = $sender.Tag
@@ -1655,9 +2049,9 @@ function Show-CatalogTweak($Entry) {
                     }
                 }
                 if ($observed.canRestore) {
-                    Add-TweakButton (Get-Text 'TweakRestoreChoice') @{id=$Entry.Id; handler=$Entry.Undo} {
+                    Add-TweakButton (Get-Text 'TweakRestoreChoice') @{id=$Entry.Id; handler=$Entry.Undo; preview=$restorePreview} {
                         param($sender,$eventArgs)
-                        Invoke-CatalogAction $sender.Tag.id $sender.Tag.handler @{} ''
+                        Invoke-CatalogAction $sender.Tag.id $sender.Tag.handler @{} $sender.Tag.preview
                     }
                 }
             }
@@ -1823,9 +2217,19 @@ function Update-ExplorerOptions([string]$Action,[string]$Setting,[string]$Area) 
     try {
         $script:status = if ($Action -eq 'Apply') {
             $option = $script:maintenance | Where-Object setting -CEQ $Setting
+            if ($Setting -ceq 'Extensions' -and (!$option -or !$option.canApply -or $option.hasRecovery)) { return }
             $target = Get-ExplorerOptionTarget $option
+            if ($Setting -ceq 'Extensions') {
+                $details = (Get-Text 'ExplorerExtensionsTransition') -f (Get-Text "Explorer$($option.state)"),(Get-Text "Explorer$target")
+                if (!(Confirm-BarqAction 'ExplorerOptions' 'ExplorerExtensionsConfirmApply' '' $details)) { return }
+            }
             (& $engine -Action Apply -Setting $Setting -Value $target -Expected $option.state -Confirm:$false).status
         } elseif ($Action -eq 'Restore') {
+            if ($Setting -ceq 'Extensions') {
+                $option = $script:maintenance | Where-Object setting -CEQ $Setting
+                if (!$option -or !$option.canApply -or !$option.hasRecovery -or
+                    !(Confirm-BarqAction 'ExplorerRestoreExtensions' 'ExplorerExtensionsConfirmRestore')) { return }
+            }
             (& $engine -Action Restore -Setting $Setting -Confirm:$false).status
         } elseif ($Area -eq 'Taskbar') { 'TaskbarReady' } else { 'ExplorerReady' }
         $script:maintenance = @(& $engine -Area $Area)
@@ -1916,7 +2320,11 @@ $ui.Folder.Add_Click({
     } catch { Write-BarqError $DataRoot 'ShowReport' $_.Exception; $script:status = 'Error'; Update-Window }
 })
 $window.Add_Closing({ param($sender,$eventArgs) if ($script:work) { $eventArgs.Cancel = $true } })
-$window.Add_Closed({ if ($script:wingetWindow) { $script:wingetWindow.Dispose() } })
+$window.Add_Closed({
+    $toastTimer.Stop()
+    $wingetRunTimer.Stop()
+    if ($script:wingetWindow) { $script:wingetWindow.Dispose() }
+})
 function Select-BarqSection([string]$Section) {
     $script:section = $Section
     $ui.WorkspaceScroll.ScrollToTop()
@@ -1945,7 +2353,7 @@ function Select-BarqSection([string]$Section) {
     }
     Update-Window
 }
-$ui.Navigation.SelectedItem = $ui.AppsTab
+$ui.Navigation.SelectedItem = if ($InitialTweak -and !$SmokeDirectory) { $ui.TweaksTab } else { $ui.AppsTab }
 $ui.Navigation.Add_SelectionChanged({
     param($sender,$eventArgs)
     if ($eventArgs.Source -eq $sender -and $sender.SelectedItem) {
@@ -1971,8 +2379,14 @@ $ui.NavigationSearch.Add_PreviewKeyDown({
     }
 })
 $ui.CompactDetails.Add_Click({
-    $ui.ResultsTitle.BringIntoView()
-    $null = $ui.ResultsTitle.Focus()
+    $target = if ($ui.AppQueue.IsVisible) { $ui.QueueHeading }
+        elseif ($ui.WingetReadinessPanel.IsVisible) { $ui.WingetReadinessCheck }
+        else { $ui.ResultsTitle }
+    $null = $target.Focus()
+    if ($target -eq $ui.QueueHeading) {
+        $height = [Math]::Min($ui.AppQueue.ActualHeight, $ui.WorkspaceScroll.ViewportHeight)
+        $ui.AppQueue.BringIntoView([Windows.Rect]::new(0,0,$ui.AppQueue.ActualWidth,$height))
+    } else { $target.BringIntoView() }
 })
 $fields.scenario.Add_SelectionChanged({
     if ($fields.scenario.SelectedItem -and $fields.scenario.SelectedItem.Tag -ceq 'PrivateCreative') {
@@ -1981,7 +2395,10 @@ $fields.scenario.Add_SelectionChanged({
 })
 $window.Add_PreviewKeyDown({
     param($sender,$eventArgs)
-    if ($eventArgs.Key -in 'F','K' -and [Windows.Input.Keyboard]::Modifiers -eq 'Control' -and $ui.NavigationSearch.IsEnabled) {
+    if ($eventArgs.Key -eq 'Escape' -and $ui.ToastCard.IsKeyboardFocusWithin) {
+        Hide-BarqToast
+        $eventArgs.Handled = $true
+    } elseif ($eventArgs.Key -in 'F','K' -and [Windows.Input.Keyboard]::Modifiers -eq 'Control' -and $ui.NavigationSearch.IsEnabled) {
         $search = if ($eventArgs.Key -eq 'F' -and $ui.WingetSearch.IsVisible) { $ui.WingetSearch } else { $ui.NavigationSearch }
         $null = $search.Focus()
         $search.SelectAll()
@@ -1996,458 +2413,15 @@ $ui.AppsToolbar.Add_SizeChanged({ Update-CatalogViewport })
 $ui.WingetFilters.Add_SizeChanged({ Update-CatalogViewport })
 $window.Add_SizeChanged({ param($sender,$eventArgs) Update-WorkspaceLayout $eventArgs.NewSize.Width $eventArgs.NewSize.Height })
 Update-WorkspaceLayout $window.Width $window.Height
-Select-BarqSection 'Apps'
-
-function Save-BarqSmokeScreenshot([string]$Name) {
-    $window.UpdateLayout()
-    $bitmap = [Windows.Media.Imaging.RenderTargetBitmap]::new(
-        [int]$window.Content.ActualWidth,[int]$window.Content.ActualHeight,96,96,[Windows.Media.PixelFormats]::Pbgra32)
-    $bitmap.Render($window.Content)
-    $png = [Windows.Media.Imaging.PngBitmapEncoder]::new()
-    $png.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
-    $image = [IO.File]::Create((Join-Path $SmokeDirectory $Name))
-    try { $png.Save($image) } finally { $image.Dispose() }
-}
+if ($InitialTweak -and !$SmokeDirectory) {
+    Select-BarqSection 'Tweaks'
+    Open-TweakById $InitialTweak
+} else { Select-BarqSection 'Apps' }
 
 if ($SmokeDirectory) {
-    $null = [IO.Directory]::CreateDirectory($SmokeDirectory)
-    function Assert-SmokeTweakActions([string]$Id,$Preview,[string]$Expected) {
-        $script:maintenanceKind = $Id
-        $script:maintenance = $Preview
-        Update-Window
-        $buttons = @($ui.Findings.Children | Where-Object { $_ -is [Windows.Controls.Button] -and $_.Tag -is [hashtable] })
-        if ($buttons.Count -ne 1 -or $buttons[0].Tag.handler -cne $Expected -or !$buttons[0].Content) {
-            throw "Unexpected $Id action in the $($script:language) preview."
-        }
-    }
-    $window.Show()
-    try {
-        if ($ui.Navigation.SelectedItem -ne $ui.AppsTab -or $ui.WingetUninstall.Visibility -ne 'Visible') {
-            throw 'Apps must open with the WinGet catalog and uninstall action available.'
-        }
-        if (@($wingetCatalog | Where-Object { !$_.icon -or $_.icon.PixelWidth -ne 64 -or $_.icon.PixelHeight -ne 64 }).Count -or
-            $ui.AppIcon.Source -ne $ui.WingetPackage.SelectedItem.icon) {
-            throw 'Each catalog entry must load its packaged app icon and show it in the selection panel.'
-        }
-        if ($ui.QueueEmpty.Text -cne (Get-Text 'WingetQueueEmpty') -or !$ui.QueueEmpty.IsVisible -or $ui.QueueCount.Text -ne '0' -or
-            $ui.WingetQueueOpen.Visibility -ne 'Visible') {
-            throw 'The Apps tab must show the empty install list and the Open saved list action.'
-        }
-        if ($window.Tag -isnot [bool]) { throw 'Windows motion preference is unavailable.' }
-        $window.Tag = $true
-        Show-QueueFeedback
-        $queueScale = [Windows.Media.ScaleTransform]::ScaleXProperty
-        $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::ContextIdle)
-        if (![Windows.DependencyPropertyHelper]::GetValueSource($ui.QueueCount.RenderTransform,$queueScale).IsAnimated) {
-            throw "Install-list feedback did not animate (Windows motion $($window.Tag), install list visible $($ui.AppQueue.IsVisible))."
-        }
-        $ui.Navigation.SelectedItem = $ui.TweaksTab
-        $ui.Navigation.SelectedItem = $ui.LinksTab
-        $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::ContextIdle)
-        $pageIsAnimated = [Windows.DependencyPropertyHelper]::GetValueSource($ui.WorkspaceHeading,[Windows.UIElement]::OpacityProperty).IsAnimated
-        if (!$pageIsAnimated -or $ui.LinksPanel.Visibility -ne 'Visible') {
-            throw "Workspace transition did not start on Links (motion $($window.Tag), animated $pageIsAnimated, panel $($ui.LinksPanel.Visibility))."
-        }
-        Update-StatusMark $true
-        $motionDeadline = [datetime]::UtcNow.AddMilliseconds(500)
-        do {
-            $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::ContextIdle)
-            if ($ui.BusyStatusArc.RenderTransform.Angle -ne 0) { break }
-            Start-Sleep -Milliseconds 15
-        } while ([datetime]::UtcNow -lt $motionDeadline)
-        if ($ui.BusyStatusArc.RenderTransform.Angle -eq 0) { throw 'A live job did not start the status ring.' }
-        $window.Tag = $false
-        $motionDeadline = [datetime]::UtcNow.AddMilliseconds(500)
-        do {
-            $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::ContextIdle)
-            if ($ui.BusyStatusArc.RenderTransform.Angle -eq 0) { break }
-            Start-Sleep -Milliseconds 15
-        } while ([datetime]::UtcNow -lt $motionDeadline)
-        if ($ui.BusyStatusArc.RenderTransform.Angle -ne 0 -or $ui.BusyStatusMark.Visibility -ne 'Visible') {
-            throw "Reduced motion did not restore a stationary ring (angle $($ui.BusyStatusArc.RenderTransform.Angle), visibility $($ui.BusyStatusMark.Visibility))."
-        }
-        $ui.Navigation.SelectedItem = $ui.AppsTab
-        if ($ui.WorkspaceHeading.Opacity -ne 1) {
-            throw 'Reduced motion must keep the heading fully visible.'
-        }
-        $ui.QueueCount.RenderTransform.BeginAnimation($queueScale,$null)
-        Show-QueueFeedback
-        $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::ContextIdle)
-        if ([Windows.DependencyPropertyHelper]::GetValueSource($ui.QueueCount.RenderTransform,$queueScale).IsAnimated) {
-            throw 'Reduced motion must keep the install count still.'
-        }
-        $ui.Navigation.SelectedItem = $ui.TestsTab
-        $fields.scenario.SelectedIndex = 1
-        if (!$ui.TestConditions.IsExpanded) { throw 'Creative must reveal its test conditions.' }
-        $ui.TestConditions.ApplyTemplate() | Out-Null
-        $headerButton = $ui.TestConditions.Template.FindName('HeaderSite',$ui.TestConditions)
-        $headerButton.SetCurrentValue([Windows.Controls.Primitives.ToggleButton]::IsCheckedProperty,$false)
-        if ($ui.TestConditions.IsExpanded) { throw 'The test conditions header did not collapse the panel.' }
-        $fields.scenario.SelectedIndex = 0
-        foreach ($section in $sections) {
-            $ui.Navigation.SelectedItem = $ui[$section + 'Tab']
-            $visible = @($sections | Where-Object { $ui[$_ + 'Panel'].Visibility -eq 'Visible' })
-            if ($visible.Count -ne 1 -or $visible[0] -cne $section -or !$ui[$section + 'Tab'].Header) {
-                throw "Navigation check failed for $section."
-            }
-        }
-        $ui.Navigation.SelectedItem = $ui.LinksTab
-        $ui.LinkName.Text = 'Test website'
-        $ui.LinkAddress.Text = 'https://example.com/barq'
-        $ui.LinkSave.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-        if ($script:status -ne 'LinkSaved' -or $ui.LinkList.Items.Count -ne 1 -or !$ui.LinkOpen.IsEnabled) {
-            throw 'Adding a link through the editor failed.'
-        }
-        $ui.Navigation.SelectedItem = $ui.AppsTab
-        $ui.Navigation.SelectedItem = $ui.LinksTab
-        $ui.LinkList.SelectedIndex = 0
-        if ($ui.LinkAddress.Text -cne 'https://example.com/barq') { throw 'The saved link did not reload.' }
-        $ui.LinkName.Text = 'Updated test website'
-        $ui.LinkSave.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-        if ((Read-BarqLinks $DataRoot).items[0].name -cne 'Updated test website') { throw 'Editing the saved link failed.' }
-        Update-BarqLinkList -Remove
-        if ($script:status -ne 'LinkRemoved' -or $ui.LinkList.Items.Count -or (Read-BarqLinks $DataRoot).items.Count) {
-            throw 'Removing a saved link failed.'
-        }
-        $ui.Navigation.SelectedItem = $ui.UpdatesTab
-        $ui.InspectUpdate.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-        $deadline = [datetime]::UtcNow.AddSeconds(15)
-        while ($script:work -and [datetime]::UtcNow -lt $deadline) {
-            $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::ContextIdle)
-            Start-Sleep -Milliseconds 35
-        }
-        if ($script:status -ne 'UpdateInspectionReady' -or $ui.Findings.Children.Count -lt 3 -or $ui.Folder.Visibility -ne 'Collapsed') {
-            throw 'Windows Update inspection view failed.'
-        }
-        if ($ui.SuccessStatusMark.Visibility -ne 'Visible' -or $ui.BusyStatusMark.Visibility -ne 'Collapsed') {
-            throw 'A completed inspection must end busy feedback and show the completion mark.'
-        }
-        $ui.Navigation.SelectedItem = $ui.TweaksTab
-        $null = $script:tweakSelection.Add('ExperimentalFixture')
-        $expectedPreset = @(foreach ($id in 'GameMode','BackgroundRecording','FortniteGraphics') {
-            $candidate = & (Join-Path $PSScriptRoot "$id.ps1")
-            $property = if ($id -eq 'BackgroundRecording') {'canDisable'} else {'canApply'}
-            if ($candidate.$property) { $id }
-        })
-        $ui.GamingPreset.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-        $marked = @($ui.Findings.Children | Where-Object { $_ -is [Windows.Controls.CheckBox] -and $_.IsChecked })
-        if ($script:status -ne 'GamingPresetSelected' -or $script:maintenanceKind -ne 'FullTweak' -or
-            (($marked | ForEach-Object Tag) -join ',') -cne ($expectedPreset -join ',') -or
-            $script:tweakSelection.Contains('ExperimentalFixture') -or
-            $ui.ReviewTweaks.IsEnabled -ne ($expectedPreset.Count -gt 0)) { throw 'Competitive did not replace the selection with eligible items.' }
-        $ui.ClearTweaks.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-        if ($script:tweakSelection.Count -or $ui.ReviewTweaks.IsEnabled) { throw 'Clearing tweak selections failed.' }
-        Open-TweakById 'WindowedGames'
-        $guide = @($ui.Findings.Children | Where-Object { $_ -is [Windows.Controls.Button] })
-        if ($guide.Count -ne 1 -or $guide[0].Content -cne (Get-Text 'TweakOpenSettings')) {
-            throw 'The windowed games card must offer a localized Windows Settings action.'
-        }
-        Open-TweakById 'Scheduling'
-        $experiment = @(foreach ($block in $ui.Findings.Children) {
-            if ($block -is [Windows.Controls.TextBlock]) {
-                foreach ($run in $block.Inlines) { if ($run -is [Windows.Documents.Run]) { $run.Text } }
-            }
-        })
-        if ((Get-Text 'TweakPerformanceUnproven') -cnotin $experiment -or ($experiment -join ' ') -cnotlike '*42 = 0x2A*') {
-            throw "Scheduling card text was unexpected: $($experiment -join ' | ')."
-        }
-        $ui.Navigation.SelectedItem = $ui.TestsTab
-        if ($SmokeVisit -or $SmokeCleanup -or $SmokeStartupReview) {
-            if (!$CleanupLabCase) { $ui.CleanupAge.SelectedIndex = 1 }
-            $smokeActions = [ordered]@{CleanupPreview='CleanupReady'}
-            if ($SmokeStartupReview) { $smokeActions = [ordered]@{StartupReview='StartupReady'} }
-            if ($SmokeVisit) {
-                $fields.durationSeconds.Text = '10'
-                $smokeActions = [ordered]@{Before='Saved'; CleanupPreview='CleanupReady'; StartupReview='StartupReady'}
-            }
-            foreach ($button in $smokeActions.Keys) {
-                $ui[$button].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-                $deadline = [datetime]::UtcNow.AddSeconds(45)
-                while ($script:work -and [datetime]::UtcNow -lt $deadline) {
-                    $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::ContextIdle)
-                    Start-Sleep -Milliseconds 35
-                }
-                if ($script:status -ne $smokeActions[$button] -or ![IO.File]::Exists((Get-ActiveReportPath))) {
-                    throw "$button button check failed."
-                }
-                if ($button -eq 'CleanupPreview' -and !$CleanupLabCase -and
-                    ($script:maintenance.minimumAgeDays -ne 30 -or $script:maintenance.sample.Count -gt 20)) {
-                    throw 'Cleanup preview did not honor the selected age and sample limit.'
-                }
-            }
-        }
-        if ($SmokeVisit) {
-            Show-Visit $SmokeVisit -RestoreConditions
-            if (!$script:result -or $ui.ReportPath.Text -ne $SmokeVisit -or $ui.Findings.Children.Count -lt 8) {
-                throw 'Visit rendering check failed.'
-            }
-            $savedTweak = Get-BarqProperty $script:result.visit.before.conditions 'intendedTweak'
-            if (!$savedTweak) { $savedTweak = 'Unspecified' }
-            if ($fields.intendedTweak.SelectedItem.Tag -cne $savedTweak) {
-                throw 'Intended setting selection was not restored from the visit.'
-            }
-            $ui.GameMode.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'GameModeReady' -or $ui.GameModeSettings.Visibility -ne 'Visible' -or
-                ($ui.GameModeApply.Visibility -eq 'Visible') -ne $script:gameMode.canApply -or
-                ($ui.GameModeRestore.Visibility -eq 'Visible') -ne $script:gameMode.canRestore) {
-                throw 'Standard Game Mode inspection check failed.'
-            }
-            $ui.BackgroundRecording.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if (($ui.DisableRecording.Visibility -eq 'Visible') -ne $script:maintenance.canDisable -or
-                ($ui.RestoreRecording.Visibility -eq 'Visible') -ne $script:maintenance.canRestore) {
-                throw 'Background recording controls do not reflect eligibility.'
-            }
-            if ($script:status -ne 'RecordingReady' -or $ui.OpenCaptures.Visibility -ne 'Visible' -or
-                $ui.GameModeSettings.Visibility -ne 'Collapsed' -or $ui.Findings.Children.Count -lt 5) {
-                throw 'Background recording inspection check failed.'
-            }
-            $ui.FortniteGraphics.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'GraphicsReady' -or $ui.OpenGraphics.Visibility -ne 'Visible' -or
-                $ui.OpenCaptures.Visibility -ne 'Collapsed' -or $ui.Findings.Children.Count -lt 5) {
-                throw 'Fortnite graphics inspection check failed.'
-            }
-            if (($ui.ApplyGraphics.Visibility -eq 'Visible') -ne $script:maintenance.canApply -or
-                ($ui.RestoreGraphics.Visibility -eq 'Visible') -ne $script:maintenance.hasRecovery) {
-                throw 'Fortnite graphics apply and recovery controls do not reflect eligibility.'
-            }
-            $ui.FullTweak.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            $checklist = @($ui.Findings.Children | Where-Object { $_ -is [Windows.Controls.CheckBox] })
-            if ($checklist.Count -ne $tweakCatalog.Count -or $ui.ReviewTweaks.IsEnabled -or $ui.CopyFortnitePath.Visibility -ne 'Collapsed') {
-                throw 'Full Tweak must start with an empty selection.'
-            }
-            foreach ($item in $checklist | Where-Object Tag -in 'XboxStartup','FortniteGraphics') { $item.IsChecked = $true }
-            if (!$ui.ReviewTweaks.IsEnabled) { throw 'Full Tweak selection did not enable review.' }
-            $ui.ReviewTweaks.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'XboxStartupReady' -or $ui.RefreshTweak.Visibility -ne 'Visible' -or $ui.NextTweak.Visibility -ne 'Visible') {
-                throw 'Full Tweak Xbox selection check failed.'
-            }
-            if (($ui.DisableXboxStartup.Visibility -eq 'Visible') -ne $script:maintenance.canDisable -or
-                ($ui.RestoreXboxStartup.Visibility -eq 'Visible') -ne $script:maintenance.canRestore) {
-                throw 'Xbox controls did not reflect the observed eligibility.'
-            }
-            Save-TweakBaseline 'XboxStartup' ([pscustomobject]@{state='XboxStartupOff'; target='Microsoft.GamingApp_8wekyb3d8bbwe'; token='XboxStartupOff'})
-            Save-TweakBaseline 'XboxStartup' ([pscustomobject]@{state='XboxStartupOn'; target='Microsoft.GamingApp_8wekyb3d8bbwe'; token='XboxStartupOn'})
-            $ui.RefreshTweak.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:tweakBaseline.state -ne 'XboxStartupOff') { throw 'Refreshing the Xbox preview lost the original baseline.' }
-            $ui.NextTweak.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'GraphicsReady' -or $ui.NextTweak.Visibility -ne 'Collapsed' -or
-                $ui.OpenXboxStartup.Visibility -ne 'Collapsed' -or $ui.DisableXboxStartup.Visibility -ne 'Collapsed' -or
-                $ui.RestoreXboxStartup.Visibility -ne 'Collapsed') {
-                throw 'Full Tweak must visit only the selected options.'
-            }
-            $savedRecoveryRoot = $fullTweakRecoveryRoot
-            $savedFollowUpDataRoot = $fullTweakFollowUpDataRoot
-            try {
-                $fullTweakRecoveryRoot = Join-Path $SmokeDirectory 'Recovery fixture'
-                $fullTweakFollowUpDataRoot = $fullTweakRecoveryRoot
-                $fake = [IO.Directory]::CreateDirectory((Join-Path $fullTweakRecoveryRoot 'XboxStartupRecovery')).FullName
-                [IO.File]::WriteAllText((Join-Path $fake 'Original.bin'),'Listing test only')
-                $hagsFixture = [IO.Directory]::CreateDirectory((Join-Path $fullTweakFollowUpDataRoot 'Hags')).FullName
-                [IO.File]::WriteAllText((Join-Path $hagsFixture 'Baseline.json'),'{"schema":1}')
-                $ui.FullTweak.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-                $followUp = @($ui.TweakRecoveryItems.Children)
-                if (($followUp.Tag -join ',') -cne 'XboxStartup,Hags') { throw 'Full Tweak follow-up listing failed.' }
-                $followUp[0].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-                if ($script:status -ne 'XboxStartupReady' -or $ui.NextTweak.Visibility -ne 'Collapsed') {
-                    throw 'Full Tweak recovery review did not route to the individual settings page.'
-                }
-            } finally {
-                $fullTweakRecoveryRoot = $savedRecoveryRoot
-                $fullTweakFollowUpDataRoot = $savedFollowUpDataRoot
-            }
-            $ui.PowerPlans.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'PowerPlanReady' -or $ui.OpenPowerOptions.Visibility -ne 'Visible' -or
-                ($ui.ApplyBalanced.Visibility -eq 'Visible') -ne $script:maintenance.canApply -or
-                ($ui.RestorePowerPlan.Visibility -eq 'Visible') -ne $script:maintenance.canRestore) {
-                throw 'Standard power plan inspection check failed.'
-            }
-            $ui.WindowsColors.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'ColorsReady' -or $ui.OpenWindowsColors.Visibility -ne 'Visible' -or
-                $ui.ColorsSetDark.Visibility -ne 'Collapsed' -or $ui.ColorsRestore.Visibility -ne 'Collapsed') {
-                throw 'Standard Windows color mode inspection check failed.'
-            }
-            $ui.ExplorerOptions.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'ExplorerReady' -or $ui.OpenExplorer.Visibility -ne 'Visible' -or
-                $ui.ExplorerToggleExtensions.Visibility -ne 'Collapsed' -or $ui.ExplorerToggleHiddenItems.Visibility -ne 'Collapsed') {
-                throw 'Standard File Explorer options inspection check failed.'
-            }
-            $ui.TaskbarOptions.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'TaskbarReady' -or $ui.OpenTaskbar.Visibility -ne 'Visible' -or
-                $ui.OpenExplorer.Visibility -ne 'Collapsed' -or $ui.ExplorerToggleTaskbarAlignment.Visibility -ne 'Collapsed' -or
-                $ui.ExplorerToggleTaskView.Visibility -ne 'Collapsed') { throw 'Standard taskbar options inspection check failed.' }
-            $ui.WingetCatalog.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            $ui.WingetPackage.SelectedIndex = 1
-            $selected = $ui.WingetPackage.SelectedItem.id
-            $displayed = $ui.AppIdentity.Text.Trim([char]0x200E)
-            if ($script:status -ne 'WingetReady' -or $ui.OpenTaskbar.Visibility -ne 'Collapsed' -or
-                $ui.WingetCheck.Visibility -ne 'Visible' -or $ui.WingetInstall.Visibility -ne 'Visible' -or
-                $selected -cne 'Notepad++.Notepad++' -or $displayed -cne $selected -or
-                $ui.AppIcon.Source -ne $ui.WingetPackage.SelectedItem.icon) {
-                throw "WinGet selection check failed. Status=$script:status Selected=$selected Displayed=$displayed Check=$($ui.WingetCheck.Visibility) Install=$($ui.WingetInstall.Visibility) Taskbar=$($ui.OpenTaskbar.Visibility)"
-            }
-            $queueClick = [Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent)
-            $ui.WingetQueueToggle.RaiseEvent($queueClick)
-            $ui.WingetCategory.SelectedIndex = 2
-            $ui.WingetSearch.Text = 'epicgames.epicgameslauncher'
-            if ($ui.WingetPackage.Items.Count -ne 1 -or $ui.WingetPackage.SelectedItem.id -cne 'EpicGames.EpicGamesLauncher') {
-                throw 'WinGet category and ID filtering failed.'
-            }
-            $ui.WingetQueueToggle.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($wingetQueue.Count -ne 2 -or $ui.WingetBatchInstall.Visibility -ne 'Visible' -or
-                $ui.QueueCount.Text -ne '2' -or $ui.QueueItems.Items.Count -ne 2 -or $ui.QueueEmpty.IsVisible) {
-                throw 'WinGet queue failed to retain selections across filters.'
-            }
-            $ui.WingetSearch.Text = 'notepad++'
-            if ($ui.WingetPackage.Items.Count -ne 0 -or $ui.WingetInstall.IsEnabled -or $ui.WingetUninstall.IsEnabled -or
-                $ui.WingetQueueToggle.IsEnabled -or $ui.WingetBatchInstall.Visibility -ne 'Visible' -or
-                $ui.WingetEmpty.Visibility -ne 'Visible' -or $ui.AppSelection.Visibility -ne 'Collapsed') {
-                throw 'WinGet empty filter left an action available.'
-            }
-            $ui.WingetCategory.SelectedIndex = 0
-            $ui.WingetSearch.Clear()
-            $ui.WingetPackage.SelectedIndex = 1
-            $ui.WingetQueueToggle.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($wingetQueue.Count -ne 1 -or $wingetQueue.Contains('Notepad++.Notepad++')) { throw 'WinGet queue removal failed.' }
-            $ui.WingetQueueClear.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($wingetQueue.Count -or $ui.WingetBatchInstall.Visibility -ne 'Collapsed') { throw 'WinGet queue clear failed.' }
-            $savedList = Join-Path $SmokeDirectory 'Setup.barq-apps.json'
-            & $wingetCatalogPath -Action SaveList -BatchIds '7zip.7zip,VideoLAN.VLC' -ListPath $savedList
-            $null = $wingetQueue.Add('Notepad++.Notepad++')
-            Import-WingetQueue $savedList
-            if ($script:status -ne 'WingetListOpened' -or $wingetQueue.Count -ne 3 -or !$wingetQueue.Contains('VideoLAN.VLC')) {
-                throw 'Restoring a saved install list did not merge the apps.'
-            }
-            $badList = Join-Path $SmokeDirectory 'Invalid.barq-apps.json'
-            [IO.File]::WriteAllText($badList,'{"kind":"BarqInstallList","schemaVersion":1,"packageIds":["Google.Chrome","Other.App"]}')
-            Import-WingetQueue $badList
-            if ($script:status -ne 'WingetListOpenError' -or $wingetQueue.Count -ne 3 -or $wingetQueue.Contains('Google.Chrome')) {
-                throw 'An invalid list partially changed the queue.'
-            }
-            $ui.WingetQueueClear.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            $ui.PortableTools.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            $ui.PortableRun.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'PortableHelp' -or $script:maintenance.text -notmatch 'PresentMon 2\.3\.1' -or
-                $ui.WingetInstall.Visibility -ne 'Collapsed') { throw 'Bundled PresentMon help check failed.' }
-            $ui.PortableTool.SelectedIndex = 1
-            if ($script:status -ne 'PortableReady' -or $ui.PortableRun.Visibility -ne 'Visible' -or
-                $ui.PortableGuide.Visibility -ne 'Collapsed') { throw 'Local portable tool selection check failed.' }
-            $ui.PortableTool.SelectedIndex = 7
-            if ($ui.PortableRun.Visibility -ne 'Collapsed' -or $ui.PortableGuide.Visibility -ne 'Visible') {
-                throw 'Portable tool vendor-only selection check failed.'
-            }
-            $ui.ObsProfiles.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            $obsInput = Join-Path $SmokeDirectory 'basic.ini'
-            [IO.File]::WriteAllLines($obsInput,@('[Output]','Mode=Simple','[SimpleOutput]','RecFormat2=mkv','RecQuality=Small','RecEncoder=x264'))
-            Update-ObsProfile $obsInput
-            if ($script:status -ne 'ObsPreviewed' -or $ui.ObsPrepare.Visibility -ne 'Visible' -or
-                $ui.PortableTool.Visibility -ne 'Collapsed') { throw 'OBS recording profile preview check failed.' }
-            $ui.ObsPrepare.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'ObsPrepared' -or $ui.ObsOpenFolder.Visibility -ne 'Visible' -or
-                ![IO.File]::Exists((Join-Path $script:maintenance.path 'basic.ini'))) { throw 'OBS import folder UI check failed.' }
-            $ui.ObsScenes.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            $sceneInput = Join-Path $SmokeDirectory 'scene.json'
-            [IO.File]::WriteAllText($sceneInput,'{"name":"Fixture","sources":[{"id":"scene","name":"Test Scene","settings":{"items":[]}}]}')
-            Update-ObsProfile $sceneInput
-            if ($script:status -ne 'ObsScenePreviewed' -or $ui.ObsPrepare.Visibility -ne 'Visible') {
-                throw 'OBS scene collection preview UI check failed.'
-            }
-            $ui.ObsPrepare.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if ($script:status -ne 'ObsScenePrepared' -or $ui.ObsOpenFolder.Visibility -ne 'Visible' -or
-                ![IO.File]::Exists($script:maintenance.path)) { throw 'OBS scene collection prepare UI check failed.' }
-        }
-        if ($SmokeCleanup -and $CleanupLabCase) {
-            $ui.CleanupReviewSelection.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if (!$script:cleanupQualification -or $script:cleanupQualification.status -ne 'Verified') {
-                throw 'Cleanup selection button check failed.'
-            }
-            $script:cleanupQualification
-        }
-        if ($SmokeStartupReview) {
-            $protected = @($script:maintenance.sections.PSObject.Properties | ForEach-Object { $_.Value.entries } |
-                Where-Object protection -CEQ 'Protected')
-            if (!$protected.Count -or @($protected | Where-Object disposition -CNE 'ReportOnly').Count) {
-                throw 'Expected protected startup entries to stay report-only.'
-            }
-            $ui.StartupReviewSelection.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-            if (!$script:startupQualification -or $script:startupQualification.status -cne 'Verified') {
-                throw 'Startup review target verification failed.'
-            }
-            $script:startupQualification | Add-Member -NotePropertyName protectedEntries -NotePropertyValue 'ReportOnly' -PassThru
-        }
-        $ui.Navigation.SelectedItem = $ui.AppsTab
-        foreach ($index in 0,1) {
-            $ui.Language.SelectedIndex = $index
-            $window.UpdateLayout()
-            $expected = if ($index -eq 0) {'LeftToRight'} else {'RightToLeft'}
-            if ($ui.Layout.FlowDirection -ne $expected -or $ui.ReportPath.FlowDirection -ne 'LeftToRight') {
-                throw 'Flow direction check failed.'
-            }
-            $ui.NavigationSearch.Text = Get-Text 'LinksTab'
-            $matchedTabs = @($ui.Navigation.Items | Where-Object Visibility -eq 'Visible')
-            if ($matchedTabs.Count -ne 1 -or $matchedTabs[0] -ne $ui.LinksTab -or $ui.Navigation.SelectedItem -ne $ui.AppsTab) {
-                throw "Navigation search failed in $($script:language)."
-            }
-            $ui.NavigationSearch.Text = '________________'
-            if ($ui.NavigationEmpty.Visibility -ne 'Visible') { throw 'Navigation search did not show its empty state.' }
-            $ui.NavigationSearch.Clear()
-            $ui.WingetCategory.IsDropDownOpen = $true
-            $popup = $ui.WingetCategory.Template.FindName('PART_Popup', $ui.WingetCategory)
-            if (!$popup -or !$popup.IsOpen) { throw 'App category drop-down failed to open.' }
-            $ui.WingetCategory.IsDropDownOpen = $false
-            Save-BarqSmokeScreenshot "$($script:language).png"
-            foreach ($section in $sections | Where-Object { $_ -ne 'Apps' }) {
-                $ui.Navigation.SelectedItem = $ui[$section + 'Tab']
-                Save-BarqSmokeScreenshot "$($script:language)-desktop-$section.png"
-            }
-            $ui.Navigation.SelectedItem = $ui.AppsTab
-        }
-        $window.Width = $window.MinWidth
-        $window.Height = $window.MinHeight
-        foreach ($index in 0,1) {
-            $ui.Language.SelectedIndex = $index
-            foreach ($section in $sections) {
-                $tab = $ui[$section + 'Tab']
-                $ui.Navigation.SelectedItem = $tab
-                $window.UpdateLayout()
-                $panel = $ui[$section + 'Panel']
-                $bounds = $tab.TransformToAncestor($window.Content).TransformBounds([Windows.Rect]::new($tab.RenderSize))
-                if ($bounds.Left -lt -1 -or $bounds.Right -gt ($window.Content.ActualWidth + 1) -or
-                    $tab.Header -cne (Get-Text ($section + 'Tab')) -or !$panel.IsVisible -or $panel.ActualWidth -le 0) {
-                    throw "Compact $($script:language) layout check failed for $section."
-                }
-                if ($ui.Navigation.TabStripPlacement -ne 'Top' -or [Windows.Controls.Grid]::GetRow($ui.DetailsPanel) -ne 2 -or
-                    $ui.WorkspaceScroll.ScrollableHeight -lt 1 -or !$ui.CompactDetails.IsVisible) {
-                    throw "Compact $($script:language) workspace does not scroll to details for $section."
-                }
-                Save-BarqSmokeScreenshot "$($script:language)-compact-$section.png"
-                if ($section -eq 'Tweaks') {
-                    $observed = @{state=@{display=1}; canApply=$true; canRestore=$false; token='Fixture'; reason=''; serviceSummary='Running / Automatic'}
-                    Assert-SmokeTweakActions 'SysMain' $observed 'SettingApply'
-                    $observed.state.display = 0
-                    $observed.canApply = $false
-                    $observed.canRestore = $true
-                    Assert-SmokeTweakActions 'Mpo' $observed 'SettingRestore'
-                    $adapter = @{adapter='Fixture Ethernet'; description='Fixture adapter'; driver='1.0'; guid=[guid]::Empty
-                        token='Fixture'; current='1'; values=@(@{value='1'; label='Enabled'},@{value='0'; label='Disabled'})
-                        canApply=$true; canRestore=$false; hasRecovery=$false}
-                    $ethernet = @{routeKnown=$true; rows=@($adapter)}
-                    Assert-SmokeTweakActions 'EthernetEee' $ethernet 'EthernetApply'
-                    $adapter.canApply = $false
-                    $adapter.canRestore = $true
-                    $adapter.hasRecovery = $true
-                    Assert-SmokeTweakActions 'EthernetEee' $ethernet 'EthernetRestore'
-                    $adapter.canRestore = $false
-                    $adapter.hasRecovery = $false
-                    $ethernet.routeKnown = $false
-                    Assert-SmokeTweakActions 'EthernetEee' $ethernet 'StageHandoff'
-                }
-            }
-        }
-        if ((Read-BarqLanguage $DataRoot) -ne 'ar') { throw 'Language preference did not persist.' }
-    } finally {
-        if ($script:work) { $timer.Stop(); $script:work.Dispose(); $script:work = $null }
-        $window.Close()
-    }
+    $smokePath = Join-Path $PSScriptRoot 'lab\Barq.WindowSmoke.ps1'
+    if (![IO.File]::Exists($smokePath)) { throw 'The WPF smoke harness is available through Verify-Barq.ps1 or the Cleanup Lab.' }
+    . $smokePath -SmokeAppRoot $PSScriptRoot
     return
 }
 $null = $window.ShowDialog()

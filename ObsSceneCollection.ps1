@@ -41,6 +41,50 @@ function Resolve-ObsMedia([string]$File,[string]$BaseDirectory,[string[]]$Extens
     Get-Item -LiteralPath $path
 }
 
+function Get-ObsSceneAvailableBytes([string]$Directory) {
+    $candidate = [IO.DirectoryInfo]::new($Directory)
+    while ($candidate) {
+        try { $item = Get-Item -LiteralPath $candidate.FullName -Force -ErrorAction Stop }
+        catch [System.Management.Automation.ItemNotFoundException] { $candidate = $candidate.Parent; continue }
+        catch { return }
+        if (!$item.PSIsContainer) { return }
+        break
+    }
+    if (!$candidate) { return }
+    if (!('Barq.SceneImportDisk' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+namespace Barq {
+    public static class SceneImportDisk {
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetDiskFreeSpaceExW", ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool GetDiskFreeSpaceEx(string directory, out ulong available, out ulong total, out ulong free);
+    }
+}
+'@
+    }
+    $available = $total = $free = [uint64]0
+    if ([Barq.SceneImportDisk]::GetDiskFreeSpaceEx(($candidate.FullName.TrimEnd('\') + '\'),[ref]$available,[ref]$total,[ref]$free)) {
+        $available
+    }
+}
+
+function Copy-ObsSceneMedia($Asset,[string]$Destination,$StagedFiles) {
+    $read = [IO.File]::Open($Asset.file,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+    try {
+        if ($read.Length -ne $Asset.bytes -or [IO.File]::GetLastWriteTimeUtc($Asset.file).Ticks -ne $Asset.touched) {
+            throw 'A media file changed after preview.'
+        }
+        $write = [IO.File]::Open($Destination,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try {
+            $StagedFiles.Add($Destination)
+            $read.CopyTo($write)
+            $write.Flush($true)
+        } finally { $write.Dispose() }
+    } finally { $read.Dispose() }
+}
+
 $sourceItem = Get-Item -LiteralPath $Source
 if ($sourceItem.PSIsContainer -or $sourceItem.Extension -ine '.json' -or $sourceItem.Length -gt 2097152) {
     throw 'Select an OBS scene collection JSON export up to 2 MiB.'
@@ -128,55 +172,101 @@ try {
     $selection = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes("$raw\$assetState")))
 } finally { $sha.Dispose() }
 $result = [ordered]@{status='ObsScenePreviewed'; selection=$selection; sceneCount=$scenes.Count; assetCount=$assets.Count;
-    issues=$issues.ToArray(); name=$null; path=$null}
-if ($issues.Count) { $result.status = 'ObsSceneBlocked' }
-if ($Action -eq 'Preview') { return [pscustomobject]$result }
-if ($issues.Count -or $selection -cne $Expected) { throw 'The scene collection is blocked or changed after preview.' }
+    issues=$issues.ToArray(); requiredBytes=$null; availableBytes=$null; name=$null; path=$null}
+if ($Action -eq 'Prepare' -and ($issues.Count -or $selection -cne $Expected)) {
+    throw 'The scene collection is blocked or changed after preview.'
+}
+if ($issues.Count) {
+    $result.status = 'ObsSceneBlocked'
+    return [pscustomobject]$result
+}
 
 if (!$DataRoot) { $DataRoot = Get-BarqDataRoot }
-$root = [IO.Directory]::CreateDirectory((Join-Path $DataRoot 'OBS\SceneImports')).FullName
+$root = [IO.Path]::GetFullPath((Join-Path $DataRoot 'OBS\SceneImports'))
 $id = [guid]::NewGuid().ToString('N')
 $name = 'Barq Scenes ' + $id
 $destination = Join-Path $root $name
-$stage = [IO.Directory]::CreateDirectory((Join-Path $root ('.stage-' + $id))).FullName
+$stage = Join-Path $root ('.stage-' + $id)
 $sceneFile = "$name.json"
+$number = 0
+$mediaBytes = [decimal]0
+foreach ($asset in $assets) {
+    $number++
+    $file = 'Asset {0}{1}' -f $number,[IO.Path]::GetExtension($asset.file)
+    $asset | Add-Member -NotePropertyName copyName -NotePropertyValue $file
+    $asset.settings[$asset.key] = (Join-Path $destination $file).Replace('\','/')
+    $mediaBytes += [decimal]$asset.bytes
+}
+$orderedScenes = @(
+    foreach ($orderedScene in (Get-BarqProperty $export 'scene_order')) {
+        if ($orderedScene.name -is [string] -and $sources.Contains($orderedScene.name) -and $sources[$orderedScene.name].id -eq 'scene') {
+            $sources[$orderedScene.name].name
+        }
+    }
+    $scenes.name
+) | Select-Object -Unique
+$collection = [ordered]@{name=$name; version=$version; sources=@($sources.Values);
+    scene_order=@($orderedScenes | ForEach-Object { @{name=$_} }); current_scene=$scenes[0].name; current_program_scene=$scenes[0].name}
+foreach ($key in 'resolution','migration_resolution') { Copy-ObsVector $export $collection $key }
+foreach ($key in 'current_scene','current_program_scene') {
+    $value = Get-BarqProperty $export $key
+    if ($value -is [string] -and $sources.Contains($value) -and $sources[$value].id -eq 'scene') {
+        $collection[$key] = $sources[$value].name
+    }
+}
+$jsonBytes = [Text.UTF8Encoding]::new($false).GetBytes(($collection | ConvertTo-Json -Depth 20))
+$result.requiredBytes = $mediaBytes + $jsonBytes.Length
+
+function Update-ObsSceneSpace {
+    $result.availableBytes = Get-ObsSceneAvailableBytes $root
+    if ($null -eq $result.availableBytes) { return 'ObsSceneSpaceUnknown' }
+    if ([decimal]$result.availableBytes -lt $result.requiredBytes) { return 'ObsSceneSpaceLow' }
+}
+
+$spaceIssue = Update-ObsSceneSpace
+if ($spaceIssue) {
+    $result.status = 'ObsSceneBlocked'
+    $result.issues = @([pscustomobject]@{code=$spaceIssue;detail=''})
+}
+if ($Action -eq 'Preview' -or $spaceIssue) { return [pscustomobject]$result }
+
+$stageCreated = $false
+$stagedFiles = [Collections.Generic.List[string]]::new()
 try {
-    $number = 0
+    if (![IO.Directory]::Exists($root)) {
+        $null = [IO.Directory]::CreateDirectory($root)
+        $spaceIssue = Update-ObsSceneSpace
+        if ($spaceIssue) {
+            $result.status = 'ObsSceneBlocked'
+            $result.issues = @([pscustomobject]@{code=$spaceIssue;detail=''})
+            return [pscustomobject]$result
+        }
+    }
+    if ([IO.Directory]::Exists($stage)) { throw 'The staging directory already exists.' }
+    $null = [IO.Directory]::CreateDirectory($stage)
+    $stageCreated = $true
     foreach ($asset in $assets) {
-        $number++
-        $file = 'Asset {0}{1}' -f $number,[IO.Path]::GetExtension($asset.file)
-        $read = [IO.File]::Open($asset.file,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
-        try {
-            if ($read.Length -ne $asset.bytes -or [IO.File]::GetLastWriteTimeUtc($asset.file).Ticks -ne $asset.touched) {
-                throw 'A media file changed after preview.'
-            }
-            $write = [IO.File]::Open((Join-Path $stage $file),[IO.FileMode]::CreateNew)
-            try { $read.CopyTo($write) } finally { $write.Dispose() }
-        } finally { $read.Dispose() }
-        $asset.settings[$asset.key] = (Join-Path $destination $file).Replace('\','/')
+        Copy-ObsSceneMedia $asset (Join-Path $stage $asset.copyName) $stagedFiles
     }
-    $orderedScenes = @(
-        foreach ($orderedScene in (Get-BarqProperty $export 'scene_order')) {
-            if ($orderedScene.name -is [string] -and $sources.Contains($orderedScene.name) -and $sources[$orderedScene.name].id -eq 'scene') {
-                $sources[$orderedScene.name].name
-            }
-        }
-        $scenes.name
-    ) | Select-Object -Unique
-    $collection = [ordered]@{name=$name; version=$version; sources=@($sources.Values);
-        scene_order=@($orderedScenes | ForEach-Object { @{name=$_} }); current_scene=$scenes[0].name; current_program_scene=$scenes[0].name}
-    foreach ($key in 'resolution','migration_resolution') { Copy-ObsVector $export $collection $key }
-    foreach ($key in 'current_scene','current_program_scene') {
-        $value = Get-BarqProperty $export $key
-        if ($value -is [string] -and $sources.Contains($value) -and $sources[$value].id -eq 'scene') {
-            $collection[$key] = $sources[$value].name
-        }
-    }
-    [IO.File]::WriteAllText((Join-Path $stage $sceneFile),($collection | ConvertTo-Json -Depth 20),[Text.UTF8Encoding]::new($false))
+    $manifest = Join-Path $stage $sceneFile
+    $write = [IO.File]::Open($manifest,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+    try {
+        $stagedFiles.Add($manifest)
+        $write.Write($jsonBytes,0,$jsonBytes.Length)
+        $write.Flush($true)
+    } finally { $write.Dispose() }
     [IO.Directory]::Move($stage,$destination)
+    $stageCreated = $false
+} catch {
+    $cause = $_.Exception.GetBaseException()
+    if ($cause -isnot [IO.IOException] -or ($cause.HResult -band 65535) -notin 39,112) { throw }
+    $result.availableBytes = Get-ObsSceneAvailableBytes $root
+    $result.status = 'ObsSceneBlocked'
+    $result.issues = @([pscustomobject]@{code='ObsSceneDiskFull';detail=''})
+    return [pscustomobject]$result
 } finally {
-    if ([IO.Directory]::Exists($stage)) {
-        foreach ($file in [IO.Directory]::EnumerateFiles($stage)) { [IO.File]::Delete($file) }
+    if ($stageCreated -and [IO.Directory]::Exists($stage)) {
+        foreach ($file in $stagedFiles) { [IO.File]::Delete($file) }
         [IO.Directory]::Delete($stage)
     }
 }

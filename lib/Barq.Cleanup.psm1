@@ -8,6 +8,27 @@ function Initialize-BarqCleanup {
     }
 }
 
+function Get-BarqDownloadsPath {
+    Initialize-BarqCleanup
+    [Barq.CleanupFile]::GetDownloadsPath()
+}
+
+function Resolve-BarqCleanupProtectedFolder([string]$Path) {
+    Initialize-BarqCleanup
+    $full = [IO.Path]::GetFullPath($Path)
+    if ($full -notmatch '^[a-z]:\\') { throw 'Cannot verify a non-local protected folder.' }
+    try {
+        $resolved = [Barq.CleanupFile]::ResolveFolderPath($full)
+        if ($resolved -notmatch '^[a-z]:\\') { throw 'Cannot verify the canonical protected folder.' }
+        return $resolved.TrimEnd('\')
+    }
+    catch {
+        $cause = $_.Exception.GetBaseException()
+        if ($cause -is [ComponentModel.Win32Exception] -and $cause.NativeErrorCode -in 2,3) { return $full.TrimEnd('\') }
+        throw
+    }
+}
+
 function Resolve-BarqCleanupRoot([string]$Path) {
     $full = [IO.Path]::GetFullPath($Path).TrimEnd('\')
     if ($full -notmatch '^[a-z]:\\[^:]+' -or !(Test-Path -LiteralPath $full -PathType Container)) {
@@ -82,6 +103,19 @@ function New-BarqCleanupPlan([string]$Root, [int]$MinimumAgeDays) {
     }
 }
 
+function Get-BarqCleanupPreviewStats($Plan,[string[]]$VisiblePaths) {
+    $total = 0L
+    foreach ($candidate in $Plan.candidates) { $total += $candidate.bytes }
+    $visible = if ($PSBoundParameters.ContainsKey('VisiblePaths')) {
+        $Plan.candidates | Where-Object path -CIn $VisiblePaths
+    } else { $Plan.candidates }
+    $sample = @($visible | Sort-Object @{Expression='bytes';Descending=$true},number |
+        Select-Object -First 20 | ForEach-Object {
+            [pscustomobject]@{relativePath=$_.path.Substring($Plan.root.Length + 1); logicalBytes=$_.bytes}
+        })
+    [pscustomobject]@{count=$Plan.candidates.Count; logicalBytes=[long]$total; sample=$sample}
+}
+
 function Write-BarqCleanupRecord($Value, [string]$Path, [switch]$IncludeHash) {
     $temp = $Path + '.' + [guid]::NewGuid().ToString('N') + '.tmp'
     try {
@@ -98,11 +132,7 @@ function Write-BarqCleanupRecord($Value, [string]$Path, [switch]$IncludeHash) {
     }
 }
 
-function Read-BarqCleanupPlan([string]$Path,[string]$Root,[string]$PlanId,[string]$PreviewHash) {
-    if ([IO.FileInfo]::new($Path).Length -gt 8MB) { throw 'Cleanup plan is too large.' }
-    $bytes = [IO.File]::ReadAllBytes($Path)
-    if ($PreviewHash -and (Get-BarqCleanupPreviewHash $bytes) -ine $PreviewHash) { throw 'CleanupPreviewChanged' }
-    $plan = [Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xFEFF) | ConvertFrom-Json
+function Assert-BarqCleanupPlanFresh($Plan,[string]$Root,[string]$PlanId) {
     if ($plan.schemaVersion -ne 1 -or $plan.kind -cne 'BarqCleanupPlan' -or $plan.planId -cne $PlanId -or
         $plan.root -ine $Root -or $plan.sid -ne [Security.Principal.WindowsIdentity]::GetCurrent().User.Value) {
         throw 'Invalid cleanup plan.'
@@ -113,6 +143,14 @@ function Read-BarqCleanupPlan([string]$Path,[string]$Root,[string]$PlanId,[strin
         $plan.minimumAgeDays -gt 365 -or $plan.cutoffTicks -ne $created.AddDays(-$plan.minimumAgeDays).Ticks) {
         throw 'Expired or invalid cleanup preview.'
     }
+}
+
+function Read-BarqCleanupPlan([string]$Path,[string]$Root,[string]$PlanId,[string]$PreviewHash) {
+    if ([IO.FileInfo]::new($Path).Length -gt 8MB) { throw 'Cleanup plan is too large.' }
+    $bytes = [IO.File]::ReadAllBytes($Path)
+    if ($PreviewHash -and (Get-BarqCleanupPreviewHash $bytes) -ine $PreviewHash) { throw 'CleanupPreviewChanged' }
+    $plan = [Text.Encoding]::UTF8.GetString($bytes).TrimStart([char]0xFEFF) | ConvertFrom-Json
+    Assert-BarqCleanupPlanFresh $plan $Root $PlanId
     return $plan
 }
 
@@ -147,4 +185,4 @@ function Invoke-BarqCleanupCandidate($Candidate, [string]$Root, [long]$Cutoff) {
     }
 }
 
-Export-ModuleMember -Function Resolve-BarqCleanupRoot,New-BarqCleanupPlan,Write-BarqCleanupRecord,Read-BarqCleanupPlan,Invoke-BarqCleanupCandidate
+Export-ModuleMember -Function Resolve-BarqCleanupRoot,New-BarqCleanupPlan,Get-BarqCleanupPreviewStats,Write-BarqCleanupRecord,Read-BarqCleanupPlan,Invoke-BarqCleanupCandidate,Assert-BarqCleanupPlanFresh,Get-BarqDownloadsPath,Resolve-BarqCleanupProtectedFolder

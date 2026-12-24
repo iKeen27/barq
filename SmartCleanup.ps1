@@ -61,23 +61,17 @@ if (!$Apply) {
         $null = [IO.Directory]::CreateDirectory($plans)
         $hash = Write-BarqCleanupRecord $preview $destination -IncludeHash:$HyperVGuest
     } else { $destination = $null }
-    $candidateBytes = 0L
-    foreach ($candidate in $preview.candidates) { $candidateBytes += $candidate.bytes }
-    $visibleCandidates = if ($HyperVGuest) {
-        $preview.candidates | Where-Object path -CIn $allowed
-    } else { $preview.candidates }
-    $sample = @($visibleCandidates | Sort-Object @{Expression='bytes';Descending=$true},number | Select-Object -First 20 | ForEach-Object {
-        [pscustomobject]@{relativePath=$_.path.Substring($root.Length + 1); logicalBytes=$_.bytes}
-    })
+    $stats = if ($HyperVGuest) { Get-BarqCleanupPreviewStats $preview -VisiblePaths $allowed }
+        else { Get-BarqCleanupPreviewStats $preview }
     $result = [pscustomobject]@{
         planId=$preview.planId; planPath=$destination; status=$preview.scanStatus
-        count=$preview.candidates.Count; logicalBytes=[long]$candidateBytes
+        count=$stats.count; logicalBytes=$stats.logicalBytes
         scannedEntries=$preview.scannedEntries; scanLimitReached=$preview.scanLimitReached
         skippedEntries=$preview.skippedEntries
-        minimumAgeDays=$preview.minimumAgeDays; sample=$sample
+        minimumAgeDays=$preview.minimumAgeDays; sample=$stats.sample
     }
     if ($HyperVGuest) {
-        $candidates = @($visibleCandidates | Where-Object { $null -ne $_ })
+        $candidates = @($preview.candidates | Where-Object path -CIn $allowed)
         Add-Member -InputObject $result -NotePropertyMembers @{previewHash=$hash; candidates=$candidates}
     }
     return $result

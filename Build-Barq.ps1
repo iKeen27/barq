@@ -6,17 +6,25 @@ if (@($StartupLab,$CleanupLab,$GameModeLab,$PowerPlanLab,$WindowsColorsLab,$Expl
 if (!$OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot 'dist' }
 $files = @(
     'Start-Barq.cmd','Start-Barq.ps1','Inspect.ps1','Measure.ps1','README.md','SmartCleanup.ps1','StartupInspect.ps1','GameMode.ps1','WindowsUpdate.ps1',
-    'BackgroundRecording.ps1','FortniteGraphics.ps1','PowerPlan.ps1','GamingSetting.ps1','EthernetSettings.ps1','Hags.ps1','WindowsColors.ps1','ExplorerOptions.ps1','WingetCatalog.ps1','PortableTools.ps1','ObsRecordingProfile.ps1',
+    'BackgroundRecording.ps1','FortniteGraphics.ps1','PowerPlan.ps1','GamingSetting.ps1','EthernetSettings.ps1','Hags.ps1','WindowsColors.ps1','ExplorerOptions.ps1','WingetCatalog.ps1','lib/Barq.WinGetRuns.psm1','PortableTools.ps1','ObsRecordingProfile.ps1',
     'ObsSceneCollection.ps1','XboxStartup.ps1','lib/Barq.HagsTracking.psm1','lib/Barq.BackgroundRecording.psm1','lib/Barq.XboxStartup.psm1','lib/Barq.GpuPreference.psm1','lib/Barq.Common.psm1','lib/Barq.Inspect.psm1','lib/Barq.Report.psm1','lib/Barq.Collect.psm1',
     'lib/Barq.Cleanup.psm1','lib/Barq.CleanupNative.cs','lib/Barq.StartupPolicy.psm1','lib/Barq.Links.psm1',
+    'Export-CleanupPreview.ps1','cleanup-preview/Start-CleanupPreview.cmd','cleanup-preview/Start-CleanupPreview.ps1','lib/Barq.CustomerCleanup.psm1',
+    'XboxServices.ps1','lib/Barq.ServiceInspectNative.cs',
+    'lib/Barq.VisitReceipt.psm1',
     'ui/Measure.xaml','ui/en.json','ui/ar.json','ui/app-icons/SOURCES.md','lib/Barq.Tweaks.psd1',
     'vendor/PresentMon/PresentMon-2.3.1-x64.exe','vendor/PresentMon/LICENSE.txt'
 )
-$files += @(& (Join-Path $PSScriptRoot 'WingetCatalog.ps1') | ForEach-Object { 'ui/app-icons/{0}.png' -f $_.id })
+$files += @(& (Join-Path $PSScriptRoot 'WingetCatalog.ps1') | ForEach-Object {
+    $relative = 'ui/app-icons/{0}.png' -f $_.id
+    if (![IO.File]::Exists((Join-Path $PSScriptRoot $relative))) { throw "Missing catalog artwork: $relative" }
+    $relative
+})
 $name = 'Barq-Measure.zip'
 if ($FullTweakLab) {
     $name = 'Barq-FullTweak-Lab.zip'
-    $files += 'lab/GameModeQualification.ps1','lab/PowerPlanQualification.ps1','lab/StartupAppGuestGuard.ps1'
+    $files += 'lab/GameModeQualification.ps1','lab/PowerPlanQualification.ps1','lab/StartupAppGuestGuard.ps1',
+        'lab/XboxAccessoryServiceQualification.ps1','lab/README.md'
 }
 if ($ExplorerOptionsLab) {
     $name = 'Barq-ExplorerOptions-Lab.zip'
@@ -43,7 +51,7 @@ if ($CleanupLab) {
     $name = 'Barq-Cleanup-Lab.zip'
     $files += 'lab/Start-CleanupLab.ps1','lab/CleanupLab.xaml','lab/CleanupLab.en.json','lab/CleanupLab.ar.json',
         'lab/CleanupGuestGuard.ps1','lab/StartupAppGuestGuard.ps1','lab/Verify-CleanupLabUi.ps1',
-        'lab/Verify-CleanupApproval.ps1','lab/Verify-CleanupApprovalSafety.ps1'
+        'lab/Verify-CleanupApproval.ps1','lab/Verify-CleanupApprovalSafety.ps1','lab/Barq.WindowSmoke.ps1'
 }
 if ((& (Join-Path $PSScriptRoot 'PortableTools.ps1') -Action Verify -Id PresentMon).status -ne 'PortableVerified') {
     throw 'PresentMon package digest mismatch.'

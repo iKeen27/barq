@@ -1,7 +1,7 @@
 #requires -Version 5.1
 [CmdletBinding(SupportsShouldProcess,ConfirmImpact='High')]
 param(
-    [Parameter(Mandatory)][ValidateSet('PcieAc','PcieDc','PointerPrecision','SysMain','Mpo')][string]$Id,
+    [Parameter(Mandatory)][ValidateSet('PcieAc','PcieDc','DisplayTimeoutAc','DisplayTimeoutDc','PointerPrecision','SysMain','Mpo')][string]$Id,
     [ValidateSet('Inspect','Apply','Restore')][string]$Action='Inspect',
     [string]$Expected,
     [Nullable[int]]$Desired
@@ -15,9 +15,11 @@ $build = [int](Get-ItemPropertyValue -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Wind
 $approved = $build -in 26100,26200 -and [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -eq 'X64' -and
     (Get-ItemPropertyValue -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\ProductOptions' -Name ProductType) -ceq 'WinNT'
 $powercfg = Join-Path ([Environment]::SystemDirectory) 'powercfg.exe'
-$subgroup = [guid]'501a4d13-42af-4429-9fd1-a8218c268e20'
-$pcie = [guid]'ee12f906-d277-404b-b6da-e5fa1a576df5'
-$battery = $Id -eq 'PcieDc'
+$displayTimeout = $Id -in 'DisplayTimeoutAc','DisplayTimeoutDc'
+$displayChoices = 0,60,300,600,900,1800,3600
+$subgroup = [guid]$(if ($displayTimeout) {'7516b95f-f776-4464-8c53-06167f40cc99'} else {'501a4d13-42af-4429-9fd1-a8218c268e20'})
+$powerSetting = [guid]$(if ($displayTimeout) {'3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e'} else {'ee12f906-d277-404b-b6da-e5fa1a576df5'})
+$battery = $Id -in 'PcieDc','DisplayTimeoutDc'
 $sysMain = $Id -eq 'SysMain'
 $mpo = $Id -eq 'Mpo'
 $mpoRegistryPath = 'SOFTWARE\Microsoft\Windows\Dwm'
@@ -171,16 +173,16 @@ function Get-SettingState([string]$Scheme) {
         if (![Barq.GamingNative]::GetSystemPowerStatus([ref]$status) -or
             $status.BatteryFlag -eq 255 -or ($status.BatteryFlag -band 128)) { return }
     }
-    if (!$Scheme) { $Scheme = Get-ActiveScheme }
+    if (!$Scheme -or $displayTimeout) { $Scheme = Get-ActiveScheme }
     $schemeGuid = [guid]$Scheme
     $index = [uint32]0
     $result = if ($battery) {
-        [Barq.GamingNative]::PowerReadDCValueIndex([IntPtr]::Zero,[ref]$schemeGuid,[ref]$subgroup,[ref]$pcie,[ref]$index)
+        [Barq.GamingNative]::PowerReadDCValueIndex([IntPtr]::Zero,[ref]$schemeGuid,[ref]$subgroup,[ref]$powerSetting,[ref]$index)
     } else {
-        [Barq.GamingNative]::PowerReadACValueIndex([IntPtr]::Zero,[ref]$schemeGuid,[ref]$subgroup,[ref]$pcie,[ref]$index)
+        [Barq.GamingNative]::PowerReadACValueIndex([IntPtr]::Zero,[ref]$schemeGuid,[ref]$subgroup,[ref]$powerSetting,[ref]$index)
     }
-    if ($result -eq 0 -and $index -in 0,1,2) {
-        [pscustomobject]@{target=$Scheme; value=[string]$index; display=[int]$index}
+    if ($result -eq 0 -and ($displayTimeout -or $index -in 0,1,2)) {
+        [pscustomobject]@{target=$Scheme; value=[string]$index; display=$(if ($displayTimeout) {$index} else {[int]$index})}
     }
 }
 
@@ -198,7 +200,7 @@ function Test-SettingAccess {
         } catch { return $false }
     }
     $Id -eq 'PointerPrecision' -or
-        [Barq.GamingNative]::PowerSettingAccessCheck([uint32]$battery,[ref]$pcie) -eq 0
+        [Barq.GamingNative]::PowerSettingAccessCheck([uint32]$battery,[ref]$powerSetting) -eq 0
 }
 
 function Set-SettingState([string]$Target,[string]$Value) {
@@ -226,11 +228,12 @@ function Set-SettingState([string]$Target,[string]$Value) {
         if (![Barq.GamingNative]::Mouse(4,0,[int[]]($Value.Split(',')),3)) { throw 'Windows declined the pointer setting.' }
         return
     }
+    if ($displayTimeout -and (Get-ActiveScheme) -cne $Target) { throw 'The active plan changed before the display timeout write.' }
     $scheme = [guid]$Target
     $result = if ($battery) {
-        [Barq.GamingNative]::PowerWriteDCValueIndex([IntPtr]::Zero,[ref]$scheme,[ref]$subgroup,[ref]$pcie,[uint32]$Value)
+        [Barq.GamingNative]::PowerWriteDCValueIndex([IntPtr]::Zero,[ref]$scheme,[ref]$subgroup,[ref]$powerSetting,[uint32]$Value)
     } else {
-        [Barq.GamingNative]::PowerWriteACValueIndex([IntPtr]::Zero,[ref]$scheme,[ref]$subgroup,[ref]$pcie,[uint32]$Value)
+        [Barq.GamingNative]::PowerWriteACValueIndex([IntPtr]::Zero,[ref]$scheme,[ref]$subgroup,[ref]$powerSetting,[uint32]$Value)
     }
     if ($result -eq 5) { throw [UnauthorizedAccessException]::new('Windows denied the power setting write.') }
     if ($result -ne 0) { throw "Power setting write failed ($result)." }
@@ -251,6 +254,11 @@ function Read-Recovery {
         $record.target -cmatch '^SysMain:[A-F0-9]{64}$' -and $record.original -ceq '1' -and $record.applied -ceq '0'
     } elseif ($mpo) {
         $record.target -ceq 'DwmOverlayTestMode' -and $record.original -ceq 'Absent' -and $record.applied -ceq '5'
+    } elseif ($displayTimeout) {
+        $seconds = [uint32]0
+        [guid]$record.target -ne [guid]::Empty -and $record.original -is [string] -and
+            $record.original -cmatch '^(0|[1-9][0-9]{0,9})$' -and [uint32]::TryParse($record.original,[ref]$seconds) -and
+            $record.applied -is [string] -and $record.applied -cin @($displayChoices | ForEach-Object { [string]$_ })
     } else { [guid]$record.target -ne [guid]::Empty -and $record.original -cin '0','1','2' -and $record.applied -cin '0','1','2' }
     if (!$valid -or $record.schema -ne 1 -or $record.id -cne $Id -or $record.original -ceq $record.applied -or
         $record.machine -cne (Get-ItemPropertyValue -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Cryptography' -Name MachineGuid)) {
@@ -293,13 +301,18 @@ if ($Action -eq 'Inspect') {
         canRestore=($allowed -and $saved -and !$changed)
         token=$(if ($state) { "$($state.target):$($state.value)" })
         serviceSummary=$serviceSummary
+        choices=$(if ($displayTimeout) { $displayChoices })
+        originalSeconds=$(if ($displayTimeout -and $record) { [uint32]$record.original })
         reason=$(if (!$approved) {'TweakUnsupportedWindows'} elseif (!$state) {'TweakUnknownState'}
+            elseif ($displayTimeout -and $saved -and $state.target -cne $record.target) {'DisplayTimeoutPlanChanged'}
             elseif ($changed) {'TweakExternalChange'}
+            elseif ($displayTimeout -and !$allowed) {'DisplayTimeoutRestricted'}
             elseif (!$allowed) {if ($sysMain) {'SysMainRestricted'} elseif ($mpo) {'MpoRestricted'} else {'PowerPlanRestricted'}})}
 }
 if (!$approved) { throw 'This setting requires a target Windows 11 build.' }
 if ($Action -eq 'Restore' -and !$saved) { return [pscustomobject]@{status='TweakNoRecovery'} }
-if ($Action -eq 'Apply' -and (!$Expected -or $null -eq $Desired -or $Desired -notin $(if ($sysMain -or $mpo) {0} elseif ($Id -eq 'PointerPrecision') {0,1} else {0,1,2}))) {
+$supportedValues = if ($displayTimeout) { $displayChoices } elseif ($sysMain -or $mpo) {0} elseif ($Id -eq 'PointerPrecision') {0,1} else {0,1,2}
+if ($Action -eq 'Apply' -and (!$Expected -or $null -eq $Desired -or $Desired -notin $supportedValues)) {
     throw 'An explicit supported value and a fresh preview are required.'
 }
 if (!$PSCmdlet.ShouldProcess($Id,$Action)) { return }
@@ -310,7 +323,10 @@ try {
     if ($Action -eq 'Restore' -and !$saved) { return [pscustomobject]@{status='TweakNoRecovery'} }
     $record = if ($saved) { Read-Recovery }
     $state = Get-SettingState $(if ($Action -eq 'Restore' -and $record) {$record.target})
-    if (!$state -or !(Test-SettingAccess)) { return [pscustomobject]@{status='TweakUnknownState'} }
+    if (!$state) { return [pscustomobject]@{status='TweakUnknownState'} }
+    if (!(Test-SettingAccess)) {
+        return [pscustomobject]@{status=$(if ($displayTimeout) {'DisplayTimeoutRestricted'} else {'TweakUnknownState'})}
+    }
     if ($Action -eq 'Apply') {
         if ("$($state.target):$($state.value)" -cne $Expected) { return [pscustomobject]@{status='TweakExternalChange'} }
         if ($state.display -eq $Desired) { return [pscustomobject]@{status='TweakAlreadySet'} }
@@ -331,7 +347,8 @@ try {
     }
     if ($state.value -cne $target) { Set-SettingState $state.target $target }
     $verified = Get-SettingState $state.target
-    if (!$verified -or $verified.target -cne $state.target -or $verified.value -cne $target) { throw 'The setting could not be verified after the write.' }
+    if (!$verified -or $verified.target -cne $state.target -or $verified.value -cne $target -or
+        ($displayTimeout -and !(Test-SettingAccess))) { throw 'The setting could not be verified after the write.' }
     if ($Action -eq 'Restore') {
         [IO.File]::Move($backup,(Join-Path $root "Restored-$([guid]::NewGuid().ToString('N')).bin"))
         return [pscustomobject]@{status=$(if ($sysMain) {'SysMainRestored'} else {'TweakRestored'})}

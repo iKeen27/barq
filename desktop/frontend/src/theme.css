@@ -1,0 +1,53 @@
+html[data-theme=light]{
+ color-scheme:light;
+ --color-background:#f3f3f1;--color-foreground:#202126;--color-muted:#eaeaec;--color-muted-foreground:#545763;
+ --color-accent:#e7e8ea;--color-accent-foreground:#25272c;--color-primary:#25262a;--color-primary-foreground:white;
+ --color-secondary:#fafafc;--color-secondary-foreground:#292a30;--color-border:#cfd0d4;--color-input:#c6c7ce;
+ --color-ring:#915900;--color-popover:white;--color-popover-foreground:#24252a;--color-card:#fff;--color-card-foreground:#18181b;
+ --sun:#805000;--edge:#22232a21;--glass:linear-gradient(145deg,#ffffff80,transparent),#ffffff8c;
+ --rim:inset 0 1px 2px white,0 6px 20px #3028130c;
+ --color-amber-300:#8a4a00;--color-emerald-300:#006c4e;--color-rose-300:#a41b35;--color-red-300:#992038;
+}
+html[data-theme=light] body{background:#f3f3f1;color:#22232a}
+html[data-theme=light] .app-shell{background:radial-gradient(ellipse at 90% 0%,#ffdf8266,transparent 50%),#eff0f3}
+html[data-theme=light] .app-shell .app-sidebar{background:var(--glass);border-color:var(--edge)}
+html[data-theme=light] .visit-paper :is(h1,h2){color:#fafafa}
+html[data-theme=light] :is(.program-card,.support-panel,.meter,.finding,.tweak-group,.tweak-sheet,.tweak-tooltip,.config-option,.config-page .sys-item,.config-review,.config-tip,.maint-card,.maint-dialog,.tests-page form,.visit-results,.study,.preset-card,.updates-page article,.updates-page .sys-item,.updates-page .secondary,.sys-event,.tweak-group-header){background-color:#fff;border-color:var(--edge)}
+html[data-theme=light] :is(.app-nav button,.sidebar-footer .lang-toggle,.apps-workspace .filter-pill,.config-filter button,.tests-switch button,.study-filter button,.tests-page .secondary,.source-link,.study th){color:#32333b}
+html[data-theme=light] :is(.card-base code,.owner-link code,.owner-link small,.sample-note,.disk-details,.boot,.study summary span,.preset-status,.updates-page time,.log-heading span,.sys-grid svg,.profile-icon,.config-option svg,.config-page .sys-item svg,.meter p,.meter small,.owner-links header p,.preferences p,.app-main p:not(.visit-paper p),.app-main small:not(.visit-paper small)){color:#545761}
+html[data-theme=light] :is(.view-switch button[aria-pressed=true],.app-shell .filter-pill[data-active=true],.sidebar-footer [aria-pressed=true],.config-filter button[aria-pressed=true],.tests-switch button[aria-pressed=true],.study-filter button[aria-pressed=true],.program-card[data-queued=true],.config-option[aria-checked=true],.sys-profiles article[data-current=true]){background-color:#fff2c3;color:#744800;border-color:#c69525}
+html[data-theme=light] :is(.pick-program [data-state=checked],.queue-panel .primary,.preset-prepare,.app-shell button.primary){background:#ffda45;color:#211b0b}
+html[data-theme=light] :is(.catalog-toolbar input,.pick-program [data-slot=checkbox],.apps-workspace .secondary,.view-switch,.secondary,.preset-card .secondary){border-color:#bfc1c8}
+html[data-theme=light] :is(.config-options,.pref-choices,.preset-content dl,.preset-path,.tests-page option,.tests-page .visit-field input,.tests-page .visit-field select,.study table,.maint-workspace .maint-metric,.maint-tool-list,.maint-inspector-list,.maint-sample-list,.maint-service-list){background:#e8e9ed;color-scheme:light}
+html[data-theme=light] .scan-orb{background-color:#fff7e2}
+html[data-theme=light] .program-sheet{background:#fffffff7}
+html[data-theme=light] .updates-page .sys-profiles article[data-profile=Disable]{background-color:#fff1f2;border-color:#dc9caa}
+html[data-theme=light] .updates-page .sys-profiles article[data-current=true]{border-color:#ac7613}
+html[data-theme=light] .updates-page .sys-profiles article[data-profile=Disable][data-current=true]{border-color:#ae243d}
+html[data-theme=light] .sys-event :is([data-result="4"],[data-result="5"]),html[data-theme=light] .app-main .update-state:is([data-profile=Conflict],[data-profile=Invalid]) p{color:#9c1935}
+html[data-theme=light] .sys-event [data-result="3"]{color:#805000}
+html[data-theme=light] .meter.gpu{--ink:#4859ad}
+html[data-theme=light] .meter.ram{--ink:#006b52}
+html[data-theme=light] .meter.traffic{--ink:#00658d}
+html[data-theme=light] .disk-details meter::-webkit-meter-bar{background:#e7e8eb}
+html[data-theme=light] .visit-stages li:not([aria-current]){color:#545761}
+html[data-theme=light] .visit-stages li:after{background:var(--edge)}
+html[data-theme=light] .app-shell :is(.app-main,.tweak-scroll,.maint-scroll,.sys-page,.catalog-scroll,.apps-workspace,.overview-workspace){scrollbar-color:#30281255 transparent}
+html[data-theme=light] :is(.scan-orb span,.operation-status,.readiness-warning,.preset-issue,.study[data-source=asif] summary span,.log-heading [data-restart=true]){color:#855300}
+html[data-theme=light] :is(.owner-links [role=alert],.updates-page button[data-risk=true],.update-risk [data-slot=alert-dialog-title],.sys-profiles [data-profile=Disable] h2,.sys-profiles [data-profile=Disable] .profile-icon,.app-main .update-state[data-profile=Disable] p){color:#9c1935}
+html[data-theme=light] :is(.preset-card[data-stage=prepared] .preset-status,.sys-event [data-result="2"]){color:#096343}
+html[data-theme=light] .preset-card[data-kind=Scenes] .preset-heading code{color:#09647d}
+html[data-theme=light] .secondary:hover{background-color:#e8e9ee}
+html[data-theme=light] :focus-visible{outline-color:#935e00}
+html[data-theme=light] .app-shell .app-nav [data-state=active]{background-color:#ffe996!important;border-color:#d1a025!important}
+html[data-theme=light] .queue-panel{background:#fffffff5}
+html[data-theme=light] :is(.tweak-group-count,.impact,.impact small,.catalog-count,.study li,.readiness-pill-idle){color:#535660}
+html[data-theme=light] :is(.tweaks-sticky-bar,.tweaks-search-input,.tweak-group [data-slot=checkbox],.config-option>span){border-color:#abaeb7;background-color:#fff}
+html[data-theme=light] :is(.tweak-group,.tests-page) [data-slot=checkbox][data-state=checked],html[data-theme=light] :is(.visit-stages [aria-current] span,.config-option[aria-checked=true] span,.tweak-sheet .primary,.config-review [data-slot=alert-dialog-action],.maint-dialog [data-slot=alert-dialog-action]){background:#ffda45;color:#191711}
+html[data-theme=light] .tweak-group .tweak-row{border-color:var(--edge)}
+html[data-glass=frosted]{--glass:light-dark(#ffffffdb,#252629df)}
+html[data-glass=opaque]{--glass:light-dark(#fff,#222327)}
+html:is([data-glass=frosted],[data-glass=opaque]) .app-shell .app-sidebar,html:is([data-glass=frosted],[data-glass=opaque]) .app-shell .queue-panel{background:var(--glass)}
+html[data-glass=frosted] :is(.app-sidebar,.queue-panel,.pref-list,.owner-link){backdrop-filter:blur(46px) saturate(1.6)}
+html[data-glass=opaque] *{backdrop-filter:none!important}
+html[data-glass=opaque] .app-shell{background:var(--color-background)}

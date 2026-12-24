@@ -1,32 +1,42 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="1200" Height="820" MinWidth="720" MinHeight="500"
-        WindowStartupLocation="CenterScreen" Background="#111319" FontFamily="Segoe UI"
-        FontSize="14" Foreground="#F0F3FA" UseLayoutRounding="True">
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource CanvasBrush}" FontFamily="Segoe UI"
+        FontSize="14" Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True">
     <Window.Resources>
-        <SolidColorBrush x:Key="CanvasBrush" Color="#111319"/>
-        <SolidColorBrush x:Key="RailBrush" Color="#151820"/>
-        <SolidColorBrush x:Key="PanelBrush" Color="#191D25"/>
-        <SolidColorBrush x:Key="LineBrush" Color="#303848"/>
-        <SolidColorBrush x:Key="TextBrush" Color="#EEF2F8"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="#ACB7CA"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#83BAFF"/>
-        <SolidColorBrush x:Key="ActiveBrush" Color="#233750"/>
-        <SolidColorBrush x:Key="HoverBrush" Color="#282F3C"/>
+        <SolidColorBrush x:Key="CanvasBrush" Color="#102326"/>
+        <SolidColorBrush x:Key="RailBrush" Color="#0B191C"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#193034"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#354F52"/>
+        <SolidColorBrush x:Key="EdgeBrush" Color="#678789"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#EAF3F1"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#ABBFBD"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#82D6C1"/>
+        <SolidColorBrush x:Key="FocusBrush" Color="#D4F6EB"/>
+        <SolidColorBrush x:Key="ActiveBrush" Color="#264047"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#223A3E"/>
+        <SolidColorBrush x:Key="ControlBrush" Color="#233B3F"/>
+        <SolidColorBrush x:Key="QueuedBrush" Color="#204640"/>
+        <SolidColorBrush x:Key="WarningBrush" Color="#F3C179"/>
+        <SolidColorBrush x:Key="FailureBrush" Color="#FF9A94"/>
+        <SolidColorBrush x:Key="DisabledTextBrush" Color="#869F9E"/>
+        <CornerRadius x:Key="ControlRadius">6</CornerRadius>
+        <CornerRadius x:Key="PanelRadius">10</CornerRadius>
         <Style x:Key="FocusRing">
             <Setter Property="Control.Template">
                 <Setter.Value>
                     <ControlTemplate>
-                        <Border Margin="-2" CornerRadius="7" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2"/>
+                        <Border Margin="-1" CornerRadius="5" BorderBrush="{StaticResource FocusBrush}" BorderThickness="2"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
         <Style TargetType="Button">
-            <Setter Property="Padding" Value="11,7"/>
-            <Setter Property="MinHeight" Value="35"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Margin" Value="0,0,7,7"/>
-            <Setter Property="Background" Value="#242B37"/>
+            <Setter Property="Background" Value="{StaticResource ControlBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
@@ -37,17 +47,21 @@
                         <Grid Background="Transparent">
                             <Grid x:Name="ButtonSurface" RenderTransformOrigin="0.5,0.5">
                                 <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
-                                <Border x:Name="Chrome" CornerRadius="6" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
+                                <Border x:Name="Chrome" CornerRadius="{StaticResource ControlRadius}" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
                                         BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}">
                                     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                                 </Border>
-                                <Border x:Name="HoverLight" CornerRadius="6" Background="#D3E8FF" Opacity="0" IsHitTestVisible="False"/>
+                                <Border x:Name="HoverLight" CornerRadius="{StaticResource ControlRadius}" Background="{StaticResource AccentBrush}" Opacity="0" IsHitTestVisible="False"/>
                             </Grid>
                         </Grid>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource EdgeBrush}"/></Trigger>
                             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.78"/></Trigger>
-                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Chrome" Property="Opacity" Value="0.53"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Background" Value="{StaticResource CanvasBrush}"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+                            </Trigger>
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
                                     <Condition Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Window}}" Value="True"/>
@@ -91,23 +105,57 @@
         </Style>
         <Style x:Key="PrimaryAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="BorderBrush" Value="#9DC7FF"/>
-            <Setter Property="Foreground" Value="#0D203A"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource RailBrush}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style x:Key="QuietAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="FontWeight" Value="Normal"/>
         </Style>
         <Style x:Key="DangerAction" TargetType="Button" BasedOn="{StaticResource QuietAction}">
-            <Setter Property="Foreground" Value="#FFB5A8"/>
+            <Setter Property="Foreground" Value="{StaticResource FailureBrush}"/>
+        </Style>
+        <Style x:Key="IconAction" TargetType="Button" BasedOn="{StaticResource QuietAction}">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+        <Style x:Key="TaskAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="Primary">
+                    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource RailBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="QueueToggleAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="Queued">
+                    <Setter Property="Background" Value="{StaticResource QueuedBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource EdgeBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TweakToolAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="CatalogMode" TargetType="Button" BasedOn="{StaticResource QuietAction}">
             <Style.Triggers>
                 <Trigger Property="Tag" Value="Active">
                     <Setter Property="Background" Value="{StaticResource ActiveBrush}"/>
-                    <Setter Property="BorderBrush" Value="#42648B"/>
-                    <Setter Property="Foreground" Value="#CFE5FF"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource EdgeBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                     <Setter Property="FontWeight" Value="SemiBold"/>
                 </Trigger>
             </Style.Triggers>
@@ -138,7 +186,7 @@
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
                                         <Border x:Name="Surface" Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource LineBrush}"
-                                                BorderThickness="1" CornerRadius="6" Padding="10,8" MinHeight="35">
+                                                BorderThickness="1" CornerRadius="{StaticResource ControlRadius}" Padding="10,8" MinHeight="36">
                                             <DockPanel>
                                                 <Path x:Name="Chevron" DockPanel.Dock="Right" Width="10" Height="8" VerticalAlignment="Center"
                                                       Data="M 1 2 L 5 6 L 9 2" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.4" Margin="8,0,0,0"/>
@@ -174,26 +222,42 @@
             <DockPanel LastChildFill="True" MinHeight="33" Margin="2,1">
                 <Image DockPanel.Dock="Left" Style="{StaticResource AppArtwork}" Source="{Binding icon}"
                        Width="29" Height="29" Margin="2,0,12,0"/>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"><Run Text="{Binding name}" FlowDirection="LeftToRight"/></TextBlock>
-                    <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"><Run Text="{Binding id}" FlowDirection="LeftToRight"/></TextBlock>
-                </StackPanel>
+                <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"><Run Text="{Binding name}" FlowDirection="LeftToRight"/></TextBlock>
             </DockPanel>
         </DataTemplate>
         <Style TargetType="Label">
             <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
         </Style>
         <Style TargetType="TextBox">
-            <Setter Property="Padding" Value="8,5"/>
-            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Padding" Value="10,2"/>
+            <Setter Property="MinHeight" Value="36"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
             <Setter Property="Background" Value="{StaticResource CanvasBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
-            <Setter Property="SelectionBrush" Value="#507EBA"/>
+            <Setter Property="BorderBrush" Value="{StaticResource EdgeBrush}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="SelectionTextBrush" Value="{StaticResource RailBrush}"/>
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border CornerRadius="{StaticResource ControlRadius}" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
             <Style.Triggers>
                 <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+                </Trigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="SelectionRow" TargetType="Control">
@@ -205,12 +269,18 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Control">
-                        <Border CornerRadius="5" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" Margin="2,1">
+                        <Border x:Name="Row" CornerRadius="{StaticResource ControlRadius}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" Margin="2,1"
+                                BorderThickness="3,0,0,0" BorderBrush="Transparent">
                             <ContentPresenter Content="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
                                               ContentTemplate="{Binding ContentTemplate, RelativeSource={RelativeSource TemplatedParent}}"
                                               ContentTemplateSelector="{Binding ContentTemplateSelector, RelativeSource={RelativeSource TemplatedParent}}"
                                               ContentStringFormat="{Binding ContentStringFormat, RelativeSource={RelativeSource TemplatedParent}}"/>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -238,11 +308,11 @@
             </Style.Triggers>
         </Style>
         <Style TargetType="ComboBox">
-            <Setter Property="Padding" Value="8,5"/>
-            <Setter Property="MinHeight" Value="32"/>
-            <Setter Property="Background" Value="#242B37"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Background" Value="{StaticResource CanvasBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource EdgeBrush}"/>
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
             <Setter Property="Template">
@@ -257,7 +327,7 @@
                                     </ControlTemplate>
                                 </ToggleButton.Template>
                             </ToggleButton>
-                            <Border x:Name="Chrome" IsHitTestVisible="False" CornerRadius="6" BorderThickness="1"
+                            <Border x:Name="Chrome" IsHitTestVisible="False" CornerRadius="{StaticResource ControlRadius}" BorderThickness="1"
                                     BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
                                 <DockPanel>
                                     <Path DockPanel.Dock="Right" Data="M 0 0 L 4 4 L 8 0" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.4"
@@ -269,8 +339,9 @@
                                 </DockPanel>
                             </Border>
                             <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True">
-                                <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6"
-                                        Padding="2" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource EdgeBrush}" BorderThickness="1"
+                                        CornerRadius="{StaticResource ControlRadius}" Padding="4"
+                                        MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
                                     </ScrollViewer>
@@ -279,7 +350,11 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
-                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Chrome" Property="Opacity" Value="0.55"/></Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource DisabledTextBrush}"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -292,9 +367,9 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <DockPanel Background="Transparent">
-                            <Border x:Name="Box" BorderThickness="1" BorderBrush="#8898B1" Background="{StaticResource CanvasBrush}"
+                            <Border x:Name="Box" BorderThickness="1" BorderBrush="{StaticResource EdgeBrush}" Background="{StaticResource CanvasBrush}"
                                     CornerRadius="4" Width="17" Height="17" VerticalAlignment="Top" Margin="0,2,8,0">
-                                <Path x:Name="Mark" Visibility="Hidden" Data="M 2 6 L 5 9 L 11 3" Stroke="#101D30"
+                                <Path x:Name="Mark" Visibility="Hidden" Data="M 2 6 L 5 9 L 11 3" Stroke="{StaticResource RailBrush}"
                                       StrokeThickness="1.7" HorizontalAlignment="Center" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
                             </Border>
                             <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
@@ -318,7 +393,7 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="ScrollBar">
-                                <Border Margin="3,2,0,2" Background="#151923" CornerRadius="4">
+                                <Border Margin="3,2,0,2" Background="{StaticResource CanvasBrush}" CornerRadius="4">
                                     <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical"
                                            Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" ViewportSize="{TemplateBinding ViewportSize}">
                                         <Track.Resources>
@@ -338,9 +413,9 @@
                                             <Thumb>
                                                 <Thumb.Template>
                                                     <ControlTemplate TargetType="Thumb">
-                                                        <Border x:Name="Handle" Background="#55647B" CornerRadius="4" Width="6"/>
+                                                        <Border x:Name="Handle" Background="{StaticResource EdgeBrush}" CornerRadius="4" Width="6"/>
                                                         <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Handle" Property="Background" Value="#8094B2"/></Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Handle" Property="Background" Value="{StaticResource AccentBrush}"/></Trigger>
                                                             <Trigger Property="IsDragging" Value="True"><Setter TargetName="Handle" Property="Background" Value="{StaticResource AccentBrush}"/></Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -359,7 +434,7 @@
             <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="CornerRadius" Value="{StaticResource PanelRadius}"/>
             <Setter Property="Padding" Value="17"/>
         </Style>
         <Style x:Key="ToolGroup" TargetType="Border">
@@ -370,7 +445,7 @@
             <Setter Property="Margin" Value="0,6,0,7"/>
         </Style>
     </Window.Resources>
-    <Border Background="{StaticResource CanvasBrush}" FlowDirection="LeftToRight">
+    <Grid Background="{StaticResource CanvasBrush}" FlowDirection="LeftToRight">
     <DockPanel x:Name="Layout">
         <Border DockPanel.Dock="Top" Background="{StaticResource RailBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="18,10">
             <DockPanel>
@@ -379,10 +454,10 @@
                     <ComboBoxItem Content="English" Tag="en"/>
                     <ComboBoxItem Content="العربية" Tag="ar"/>
                 </ComboBox>
-                <Border DockPanel.Dock="Left" Width="33" Height="33" CornerRadius="8" BorderThickness="1" BorderBrush="#3B6393"
+                <Border DockPanel.Dock="Left" Width="33" Height="33" CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource EdgeBrush}"
                         Background="{StaticResource ActiveBrush}" Margin="0,0,11,0">
                     <Path Width="13" Height="17" Stretch="Uniform" FlowDirection="LeftToRight" HorizontalAlignment="Center" VerticalAlignment="Center"
-                          Data="M 8 0 L 0 10 H 6 L 5 17 L 13 7 H 7 Z" Fill="#AFD4FF"/>
+                          Data="M 8 0 L 0 10 H 6 L 5 17 L 13 7 H 7 Z" Fill="{StaticResource AccentBrush}"/>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="TitleText" FontSize="17" FontWeight="SemiBold"/>
@@ -396,7 +471,7 @@
                       FlowDirection="LeftToRight" IsHitTestVisible="False">
                     <Ellipse x:Name="IdleStatusMark" Width="6" Height="6" Fill="{StaticResource AccentBrush}"/>
                     <Grid x:Name="BusyStatusMark" Visibility="Collapsed">
-                        <Ellipse Margin="2" Stroke="#40546E" StrokeThickness="1.5"/>
+                        <Ellipse Margin="2" Stroke="{StaticResource EdgeBrush}" StrokeThickness="1.5"/>
                         <Path x:Name="BusyStatusArc" Data="M 7 2 A 5 5 0 0 1 12 7" Stroke="{StaticResource AccentBrush}" StrokeThickness="1.8"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5">
                             <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
@@ -423,10 +498,10 @@
                         </Path>
                     </Grid>
                     <Path x:Name="SuccessStatusMark" Visibility="Collapsed" Data="M 2.5 7 L 5.5 10 L 11.5 4"
-                          Stroke="#75DBAF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Stroke="{StaticResource AccentBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                           StrokeLineJoin="Round" StrokeDashArray="8,8"/>
                     <Path x:Name="ErrorStatusMark" Visibility="Collapsed" Data="M 7 2.5 V 8 M 7 11 V 11.5"
-                          Stroke="#FFAE95" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                          Stroke="{StaticResource FailureBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 </Grid>
                 <TextBlock x:Name="Status" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             </DockPanel>
@@ -435,7 +510,7 @@
                 Background="{StaticResource RailBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
         <StackPanel>
             <Grid Margin="0,0,0,8">
-                <TextBox x:Name="NavigationSearch" MaxLength="80" Padding="29,5,10,5"/>
+                <TextBox x:Name="NavigationSearch" MaxLength="80" Padding="29,2,10,2"/>
                 <Path Data="M 10 10 L 14 14 M 11 6.5 A 4.5 4.5 0 1 1 2 6.5 A 4.5 4.5 0 1 1 11 6.5"
                       Stroke="{StaticResource MutedBrush}" StrokeThickness="1.2" StrokeEndLineCap="Round" FlowDirection="LeftToRight"
                       Width="15" Height="15" Margin="8,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
@@ -481,7 +556,7 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="TabItem">
-                                <Border x:Name="Cell" Background="Transparent" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent">
+                                <Border x:Name="Cell" Background="Transparent" CornerRadius="{StaticResource ControlRadius}" BorderThickness="1" BorderBrush="Transparent">
                                     <DockPanel>
                                         <Border x:Name="ActiveMark" DockPanel.Dock="Left" Width="3" Height="16" VerticalAlignment="Center"
                                                 Background="Transparent" CornerRadius="2"/>
@@ -511,10 +586,9 @@
                                         <Setter TargetName="Cell" Property="Background" Value="{StaticResource HoverBrush}"/>
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Foreground" Value="#C6DEFF"/>
+                                        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                                         <Setter Property="FontWeight" Value="SemiBold"/>
                                         <Setter TargetName="Cell" Property="Background" Value="{StaticResource ActiveBrush}"/>
-                                        <Setter TargetName="Cell" Property="BorderBrush" Value="#37516F"/>
                                         <Setter TargetName="ActiveMark" Property="Background" Value="{StaticResource AccentBrush}"/>
                                     </Trigger>
                                     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Cell" Property="Opacity" Value="0.55"/></Trigger>
@@ -533,18 +607,18 @@
         </TabControl>
         </StackPanel>
         </Border>
-        <ScrollViewer x:Name="WorkspaceScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled" ClipToBounds="True">
+        <ScrollViewer x:Name="WorkspaceScroll" Background="{StaticResource CanvasBrush}" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled" ClipToBounds="True">
         <DockPanel x:Name="WorkspaceContent" Margin="24,19,24,20">
         <DockPanel x:Name="WorkspaceHeading" DockPanel.Dock="Top" Margin="0,0,0,19">
             <Button x:Name="CompactDetails" DockPanel.Dock="Right" Style="{StaticResource QuietAction}"
                     VerticalAlignment="Center" Margin="9,0,0,0" Visibility="Collapsed"/>
             <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="11" VerticalAlignment="Center"
-                    Background="{StaticResource ActiveBrush}" BorderBrush="#385579" BorderThickness="1" Margin="0,0,13,0">
-                <TextBlock x:Name="PageIcon" FontFamily="Segoe MDL2 Assets" FontSize="21" Foreground="#BCD9FF"
+                    Background="{StaticResource ActiveBrush}" BorderBrush="{StaticResource EdgeBrush}" BorderThickness="1" Margin="0,0,13,0">
+                <TextBlock x:Name="PageIcon" FontFamily="Segoe MDL2 Assets" FontSize="21" Foreground="{StaticResource AccentBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
             </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock x:Name="ConditionsTitle" FontSize="31" FontWeight="SemiBold" AutomationProperties.HeadingLevel="Level1"/>
+                <TextBlock x:Name="ConditionsTitle" FontSize="27" FontWeight="SemiBold" AutomationProperties.HeadingLevel="Level1"/>
                 <TextBlock x:Name="Hint" Style="{StaticResource SupportingText}" Margin="0,3,0,0"/>
             </StackPanel>
         </DockPanel>
@@ -583,6 +657,10 @@
                                         <ComboBoxItem Tag="AppGaming"/>
                                         <ComboBoxItem Tag="AppMedia"/>
                                         <ComboBoxItem Tag="AppUtilities"/>
+                                        <ComboBoxItem Tag="AppHardware"/>
+                                        <ComboBoxItem Tag="AppChat"/>
+                                        <ComboBoxItem Tag="AppOffice"/>
+                                        <ComboBoxItem Tag="AppDev"/>
                                     </ComboBox>
                                     <TextBox x:Name="WingetSearch" MaxLength="100"
                                              AutomationProperties.LabeledBy="{Binding ElementName=WingetSearchLabel}"/>
@@ -600,36 +678,38 @@
                             <WrapPanel>
                                 <Button x:Name="FullTweak" Style="{StaticResource PrimaryAction}"/>
                                 <Button x:Name="GamingPreset"/>
+                                <Button x:Name="ExportVisitReceipt"/>
                             </WrapPanel>
                             <Border Style="{StaticResource ToolGroup}">
                                 <StackPanel>
                                     <TextBlock x:Name="TweaksGamingGroup" Style="{StaticResource SectionHeading}" Margin="0,0,0,7"/>
-                                    <WrapPanel>
-                                        <Button x:Name="GameMode"/>
-                                        <Button x:Name="FortniteGraphics"/>
-                                        <Button x:Name="PowerPlans"/>
-                                        <Button x:Name="Hags"/>
-                                    </WrapPanel>
+                                    <UniformGrid x:Name="GamingToolGrid" Columns="2">
+                                        <Button x:Name="GameMode" Style="{StaticResource TweakToolAction}"/>
+                                        <Button x:Name="FortniteGraphics" Style="{StaticResource TweakToolAction}"/>
+                                        <Button x:Name="PowerPlans" Style="{StaticResource TweakToolAction}"/>
+                                        <Button x:Name="Hags" Style="{StaticResource TweakToolAction}"/>
+                                    </UniformGrid>
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource ToolGroup}">
                                 <StackPanel>
                                     <TextBlock x:Name="TweaksXboxGroup" Style="{StaticResource SectionHeading}" Margin="0,0,0,7"/>
-                                    <WrapPanel>
-                                        <Button x:Name="BackgroundRecording"/>
-                                        <Button x:Name="XboxStartup"/>
-                                    </WrapPanel>
+                                    <UniformGrid x:Name="XboxToolGrid" Columns="2">
+                                        <Button x:Name="BackgroundRecording" Style="{StaticResource TweakToolAction}"/>
+                                        <Button x:Name="XboxStartup" Style="{StaticResource TweakToolAction}"/>
+                                        <Button x:Name="XboxServices" Style="{StaticResource TweakToolAction}"/>
+                                    </UniformGrid>
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource ToolGroup}">
                                 <StackPanel>
                                     <TextBlock x:Name="TweaksWindowsGroup" Style="{StaticResource SectionHeading}" Margin="0,0,0,7"/>
-                                    <WrapPanel>
-                                        <Button x:Name="WindowsColors"/>
-                                        <Button x:Name="ExplorerOptions"/>
-                                        <Button x:Name="TaskbarOptions"/>
-                                        <Button x:Name="StartupReview"/>
-                                    </WrapPanel>
+                                    <UniformGrid x:Name="WindowsToolGrid" Columns="2">
+                                        <Button x:Name="WindowsColors" Style="{StaticResource TweakToolAction}"/>
+                                        <Button x:Name="ExplorerOptions" Style="{StaticResource TweakToolAction}"/>
+                                        <Button x:Name="TaskbarOptions" Style="{StaticResource TweakToolAction}"/>
+                                        <Button x:Name="StartupReview" Style="{StaticResource TweakToolAction}"/>
+                                    </UniformGrid>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -647,6 +727,8 @@
                                     </ComboBox>
                                     <WrapPanel>
                                         <Button x:Name="CleanupPreview" Style="{StaticResource PrimaryAction}"/>
+                                        <Button x:Name="CleanupHelperOpen"/>
+                                        <Button x:Name="CleanupHelperExport"/>
                                         <Button x:Name="StorageSense"/>
                                     </WrapPanel>
                                 </StackPanel>
@@ -690,8 +772,8 @@
                                 </StackPanel>
                             </Expander>
                             <WrapPanel>
-                                <Button x:Name="Before" Style="{StaticResource PrimaryAction}"/>
-                                <Button x:Name="After"/>
+                                <Button x:Name="Before" Style="{StaticResource TaskAction}"/>
+                                <Button x:Name="After" Style="{StaticResource TaskAction}"/>
                                 <Button x:Name="Compare"/>
                             </WrapPanel>
                             <Border Style="{StaticResource ToolGroup}">
@@ -743,30 +825,123 @@
                 <ScrollViewer x:Name="DetailsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
                         <TextBlock x:Name="ResultsTitle" Style="{StaticResource SectionHeading}" Focusable="True" KeyboardNavigation.IsTabStop="False"/>
-                        <ListBox x:Name="LinkList" Visibility="Collapsed" DisplayMemberPath="name" Margin="0,8,0,0" MaxHeight="255"/>
+                        <ListBox x:Name="LinkList" Visibility="Collapsed" Background="Transparent" BorderThickness="0"
+                                 Margin="0,8,0,0" MaxHeight="255" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding name}"/>
+                                    <Setter Property="ToolTip" Value="{Binding url}"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding url}" FlowDirection="LeftToRight"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                         <WrapPanel x:Name="LinkActions" Margin="0,8,0,0" Visibility="Collapsed">
                             <Button x:Name="LinkOpen"/>
                             <Button x:Name="LinkRemove" Style="{StaticResource DangerAction}"/>
                         </WrapPanel>
                         <StackPanel x:Name="AppSelection" Margin="0,0,0,2" Visibility="Collapsed">
-                            <DockPanel Margin="0,7,0,9">
+                            <DockPanel Margin="0,0,0,10">
                                 <Image x:Name="AppIcon" DockPanel.Dock="Left" Style="{StaticResource AppArtwork}"
                                        Width="39" Height="39" Margin="0,0,11,0"/>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock x:Name="AppName" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                    <TextBlock x:Name="AppIdentity" Style="{StaticResource SupportingText}" FontFamily="Consolas"/>
-                                </StackPanel>
+                                <TextBlock x:Name="AppName" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2"/>
                             </DockPanel>
                             <WrapPanel>
-                                <Button x:Name="WingetQueueToggle" Style="{StaticResource PrimaryAction}" Visibility="Collapsed"/>
-                                <Button x:Name="WingetInstall" Visibility="Collapsed"/>
+                                <Button x:Name="WingetQueueToggle" Style="{StaticResource QueueToggleAction}" Visibility="Collapsed"/>
+                                <Button x:Name="WingetInstall" Style="{StaticResource TaskAction}" Visibility="Collapsed"/>
                             </WrapPanel>
                             <WrapPanel>
                                 <Button x:Name="WingetCheck" Style="{StaticResource QuietAction}" Visibility="Collapsed"/>
                                 <Button x:Name="WingetUninstall" Style="{StaticResource DangerAction}" Visibility="Collapsed"/>
                             </WrapPanel>
+                            <DockPanel Margin="0,0,0,3">
+                                <Button x:Name="WingetCopyId" DockPanel.Dock="Right"
+                                        Padding="8,3" MinHeight="28" Margin="6,0,0,0" VerticalAlignment="Center">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <TextBlock x:Name="AppIdentity" Style="{StaticResource SupportingText}" FontFamily="Consolas" VerticalAlignment="Center"/>
+                            </DockPanel>
                         </StackPanel>
+                        <Border x:Name="AppQueue" Style="{StaticResource ToolGroup}" Visibility="Collapsed">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Border DockPanel.Dock="Right" Background="{StaticResource QueuedBrush}" CornerRadius="5" Padding="8,3"
+                                            Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="QueueCount" Foreground="{StaticResource AccentBrush}" FontSize="13" FontWeight="SemiBold"
+                                                   RenderTransformOrigin="0.5,0.5" AutomationProperties.LiveSetting="Polite">
+                                            <TextBlock.RenderTransform><ScaleTransform/></TextBlock.RenderTransform>
+                                        </TextBlock>
+                                    </Border>
+                                    <TextBlock x:Name="QueueHeading" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"
+                                               Focusable="True" KeyboardNavigation.IsTabStop="False"
+                                               FocusVisualStyle="{StaticResource FocusRing}"/>
+                                </DockPanel>
+                                <ItemsControl x:Name="QueueItems" Margin="0,1,0,8">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Background="{StaticResource QueuedBrush}" Margin="0,0,0,3">
+                                                <Path DockPanel.Dock="Left" Width="11" Height="10" Data="M 1 5 L 4 8 L 10 2" Stroke="{StaticResource AccentBrush}" StrokeThickness="1.6" VerticalAlignment="Center" Margin="8,0" FlowDirection="LeftToRight"/>
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,4"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock x:Name="QueueEmpty" Style="{StaticResource SectionNote}"/>
+                                <WrapPanel>
+                                    <Button x:Name="WingetBatchInstall" Style="{StaticResource PrimaryAction}" Visibility="Collapsed"/>
+                                    <Button x:Name="WingetQueueOpen"/>
+                                    <Button x:Name="WingetQueueSave" Visibility="Collapsed"/>
+                                    <Button x:Name="WingetQueueClear" Style="{StaticResource QuietAction}" Visibility="Collapsed"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
                         <ComboBox x:Name="PortableTool" Visibility="Collapsed" Margin="0,7,0,0" FlowDirection="LeftToRight" DisplayMemberPath="name"/>
+                        <TextBox x:Name="ReportPath" FlowDirection="LeftToRight" TextAlignment="Left"
+                                 IsReadOnly="True" BorderThickness="0" TextWrapping="Wrap" FontSize="12"
+                                 Background="{StaticResource ActiveBrush}" Margin="0,0,0,8"/>
+                        <StackPanel x:Name="Findings" Margin="0,0,0,3"/>
+                        <Button x:Name="WingetRetry" Style="{StaticResource QuietAction}" HorizontalAlignment="Left" Visibility="Collapsed"/>
+                        <Border x:Name="WingetReadinessPanel" Style="{StaticResource ToolGroup}" Visibility="Collapsed" Padding="0,4,0,3">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button x:Name="WingetReadinessCheck" DockPanel.Dock="Right" Style="{StaticResource QuietAction}"
+                                            Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="WingetClientState" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource SupportingText}">
+                                                <Style.Triggers>
+                                                    <Trigger Property="Tag" Value="Attention">
+                                                        <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DockPanel>
+                                <TextBlock x:Name="WingetSourceGuidance" Style="{StaticResource SupportingText}" Margin="0,3,0,0"/>
+                                <WrapPanel>
+                                    <Button x:Name="WingetInstallerHelp" Style="{StaticResource QuietAction}" Visibility="Collapsed"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
                         <WrapPanel Margin="0,7,0,0">
                             <Button x:Name="Open"/>
                             <Button x:Name="Folder"/>
@@ -817,10 +992,6 @@
                             <Button x:Name="ExplorerRestoreTaskbarAlignment" Tag="TaskbarAlignment" Visibility="Collapsed"/>
                             <Button x:Name="ExplorerRestoreTaskView" Tag="TaskView" Visibility="Collapsed"/>
                         </WrapPanel>
-                        <TextBox x:Name="ReportPath" FlowDirection="LeftToRight" TextAlignment="Left"
-                                 IsReadOnly="True" BorderThickness="0" TextWrapping="Wrap" FontSize="12"
-                                 Background="{StaticResource ActiveBrush}" Margin="0,0,0,8"/>
-                        <StackPanel x:Name="Findings" Margin="0,0,0,3"/>
                         <WrapPanel x:Name="TweakChecklistActions" Visibility="Collapsed" Margin="0,7,0,0">
                             <Button x:Name="ReviewTweaks" Visibility="Collapsed" Style="{StaticResource PrimaryAction}"/>
                             <Button x:Name="ClearTweaks" Visibility="Collapsed" Style="{StaticResource QuietAction}"/>
@@ -832,37 +1003,6 @@
                                 <StackPanel x:Name="TweakRecoveryItems" Margin="0,8,0,0"/>
                             </StackPanel>
                         </Border>
-                        <Border x:Name="AppQueue" Style="{StaticResource ToolGroup}" Visibility="Collapsed">
-                            <StackPanel>
-                                <DockPanel Margin="0,0,0,6">
-                                    <Border DockPanel.Dock="Right" Background="{StaticResource ActiveBrush}" CornerRadius="8" Padding="8,3"
-                                            Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock x:Name="QueueCount" Foreground="#CFE5FF" FontSize="13" FontWeight="SemiBold"
-                                                   RenderTransformOrigin="0.5,0.5" AutomationProperties.LiveSetting="Polite">
-                                            <TextBlock.RenderTransform><ScaleTransform/></TextBlock.RenderTransform>
-                                        </TextBlock>
-                                    </Border>
-                                    <TextBlock x:Name="QueueHeading" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
-                                </DockPanel>
-                                <ItemsControl x:Name="QueueItems" Margin="0,1,0,8">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <DockPanel Margin="0,4">
-                                                <Ellipse DockPanel.Dock="Left" Fill="{StaticResource AccentBrush}" Width="4" Height="4" VerticalAlignment="Center" Margin="2,0,9,0"/>
-                                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
-                                            </DockPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBlock x:Name="QueueEmpty" Style="{StaticResource SectionNote}"/>
-                                <WrapPanel>
-                                    <Button x:Name="WingetBatchInstall" Style="{StaticResource PrimaryAction}" Visibility="Collapsed"/>
-                                    <Button x:Name="WingetQueueOpen"/>
-                                    <Button x:Name="WingetQueueSave" Visibility="Collapsed"/>
-                                    <Button x:Name="WingetQueueClear" Style="{StaticResource QuietAction}" Visibility="Collapsed"/>
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -870,5 +1010,21 @@
         </DockPanel>
         </ScrollViewer>
     </DockPanel>
+    <Border x:Name="ToastCard" Panel.ZIndex="1" Width="342" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            Margin="18,0,18,47" Padding="12,10" Visibility="Collapsed"
+            FlowDirection="{Binding FlowDirection, ElementName=Layout}"
+            Background="{StaticResource RailBrush}" BorderBrush="{StaticResource EdgeBrush}" BorderThickness="1"
+            CornerRadius="{StaticResource PanelRadius}">
+        <DockPanel>
+            <Button x:Name="ToastDismiss" DockPanel.Dock="Right" Style="{StaticResource IconAction}" VerticalAlignment="Top">
+                <Path Data="M 1 1 L 9 9 M 9 1 L 1 9" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.5"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Button>
+            <Path x:Name="ToastIcon" DockPanel.Dock="Left" Width="17" Height="17" Margin="0,5,9,0" VerticalAlignment="Top"
+                  Stretch="Uniform" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" FlowDirection="LeftToRight"/>
+            <TextBlock x:Name="ToastMessage" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" Margin="0,5,5,5"
+                       VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
     </Border>
+    </Grid>
 </Window>

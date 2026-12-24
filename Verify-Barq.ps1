@@ -107,8 +107,9 @@ Expand-Archive -LiteralPath $bundle.FullName -DestinationPath $extract
 $wingetControl = Join-Path $extract 'WingetCatalog.ps1'
 $catalog = @(& $wingetControl)
 $appIconDirectory = Join-Path $extract 'ui\app-icons'
-$expectedIcons = @($catalog | ForEach-Object { Join-Path $appIconDirectory ($_.id + '.png') })
-$expectedFiles = 41 + $expectedIcons.Count
+$expectedIconIds = @($catalog.id)
+$expectedIcons = @($expectedIconIds | ForEach-Object { Join-Path $appIconDirectory ($_ + '.png') })
+$expectedFiles = 49 + $expectedIcons.Count
 $tweakCatalogFile = Join-Path $extract 'lib\Barq.Tweaks.psd1'
 $bundledFiles = @(Get-ChildItem -LiteralPath $extract -File -Recurse)
 Assert-Check 'Extracted bundle has only allowlisted sections and files' (
@@ -117,6 +118,8 @@ Assert-Check 'Extracted bundle has only allowlisted sections and files' (
         $_.FullName -cnotin ($expectedIcons + $tweakCatalogFile) -and $_.Extension -notin '.cmd','.ps1','.md','.psm1','.cs','.xaml','.json','.exe','.txt'
     }).Count -and
     !@($expectedIcons | Where-Object { ![IO.File]::Exists($_) }).Count -and
+    ![IO.File]::Exists((Join-Path $extract 'lab\XboxAccessoryServiceQualification.ps1')) -and
+    ![IO.File]::Exists((Join-Path $extract 'lab\Barq.WindowSmoke.ps1')) -and
     [IO.File]::Exists((Join-Path $appIconDirectory 'SOURCES.md')))
 $gamingCatalog = (Import-PowerShellDataFile -LiteralPath $tweakCatalogFile).Entries
 $locales = @('en','ar' | ForEach-Object {
@@ -283,8 +286,78 @@ Assert-Check 'Standard taskbar inspection reports alignment and Task View separa
     !@($taskbar | Where-Object canApply).Count)
 Assert-Rejected 'Standard taskbar Apply is blocked' { & $explorerControl -Action Apply -Setting TaskbarAlignment -Value Left -Expected Center -Confirm:$false }
 Assert-Check 'WinGet catalog exposes exact IDs and the community source' (
-    ($catalog.id -join ',') -ceq '7zip.7zip,Notepad++.Notepad++,VideoLAN.VLC,Google.Chrome,Mozilla.Firefox,Brave.Brave,Valve.Steam,EpicGames.EpicGamesLauncher,Discord.Discord,Microsoft.PowerToys,Microsoft.VisualStudioCode' -and
-    !@($catalog | Where-Object { $_.source -cne 'winget' -or $_.category -cnotin 'AppUtilities','AppMedia','AppBrowsers','AppGaming' }).Count)
+    ($catalog.id -join ',') -ceq (@(
+    '7zip.7zip'
+    'Notepad++.Notepad++'
+    'VideoLAN.VLC'
+    'Google.Chrome'
+    'Mozilla.Firefox'
+    'Brave.Brave'
+    'Valve.Steam'
+    'EpicGames.EpicGamesLauncher'
+    'Discord.Discord'
+    'Microsoft.PowerToys'
+    'Microsoft.VisualStudioCode'
+    'Vivaldi.Vivaldi'
+    'LibreWolf.LibreWolf'
+    'Blizzard.BattleNet'
+    'ElectronicArts.EADesktop'
+    'GOG.Galaxy'
+    'Ubisoft.Connect'
+    'Nvidia.GeForceNow'
+    'Playnite.Playnite'
+    'CPUID.CPU-Z'
+    'TechPowerUp.GPU-Z'
+    'REALiX.HWiNFO'
+    'CPUID.HWMonitor'
+    'Guru3D.Afterburner'
+    'CrystalDewWorld.CrystalDiskInfo'
+    'CrystalDewWorld.CrystalDiskMark'
+    'Maxon.CinebenchR23'
+    'OBSProject.OBSStudio'
+    'Audacity.Audacity'
+    'BlenderFoundation.Blender'
+    'HandBrake.HandBrake'
+    'GIMP.GIMP.3'
+    'dotPDN.PaintDotNet'
+    'ShareX.ShareX'
+    'AIMP.AIMP'
+    'Telegram.TelegramDesktop'
+    'OpenWhisperSystems.Signal'
+    'Microsoft.Teams'
+    'Zoom.Zoom'
+    'SlackTechnologies.Slack'
+    'TeamSpeakSystems.TeamSpeakClient'
+    'Adobe.Acrobat.Reader.64-bit'
+    'SumatraPDF.SumatraPDF'
+    'TheDocumentFoundation.LibreOffice'
+    'Obsidian.Obsidian'
+    'Mozilla.Thunderbird'
+    'Google.GoogleDrive'
+    'Dropbox.Dropbox'
+    'Microsoft.OneDrive'
+    'RARLab.WinRAR'
+    'voidtools.Everything'
+    'RevoUninstaller.RevoUninstaller'
+    'AntibodySoftware.WizTree'
+    'Rufus.Rufus'
+    'Bitwarden.Bitwarden'
+    'LocalSend.LocalSend'
+    'Tonec.InternetDownloadManager'
+    'AnyDesk.AnyDesk'
+    'TeamViewer.TeamViewer'
+    'Git.Git'
+    'GitHub.GitHubDesktop'
+    'OpenJS.NodeJS.LTS'
+    'Python.Python.3.14'
+    'Microsoft.PowerShell'
+    'Microsoft.WindowsTerminal'
+    'Microsoft.DotNet.DesktopRuntime.8'
+    'Microsoft.DotNet.DesktopRuntime.10'
+    'Microsoft.VCRedist.2015+.x64'
+    'Microsoft.VCRedist.2015+.x86'
+) -join ',') -and
+    !@($catalog | Where-Object { $_.source -cne 'winget' -or $_.category -cnotin 'AppUtilities','AppMedia','AppBrowsers','AppGaming','AppHardware','AppOffice','AppChat','AppDev' }).Count)
 Assert-Rejected 'WinGet install rejects IDs outside the catalog before calling WinGet' { & $wingetControl -Action Install -Id 'Other.App' }
 Assert-Rejected 'WinGet uninstall rejects IDs outside the catalog before calling WinGet' { & $wingetControl -Action Uninstall -Id 'Other.App' }
 Assert-Rejected 'WinGet batch rejects an entire list if any app is outside the catalog' { & $wingetControl -Action InstallBatch -BatchIds '7zip.7zip,Other.App' }
@@ -526,7 +599,39 @@ $hagsSample.adapters[0].enabled = $null
 Assert-Check 'Unreadable HAGS observation does not produce effective evidence' (
     $null -eq (Get-BarqHagsMeasureEvidence $hagsSample $original.visitId))
 
-$uiPath = Join-Path $extract 'Start-Barq.cmd'
+$normalEntry = Join-Path $extract 'Start-Barq.ps1'
+$normalState = Join-Path $output 'Normal UI state'
+$shell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
+$launch = [Diagnostics.ProcessStartInfo]::new($shell)
+$launch.Arguments = '-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File "{0}" -DataRoot "{1}"' -f $normalEntry,$normalState
+$launch.WorkingDirectory = $extract
+$launch.CreateNoWindow = $true
+$launch.UseShellExecute = $false
+$normalUi = [Diagnostics.Process]::Start($launch)
+try {
+    $opened = $false
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    while (!$normalUi.HasExited -and $watch.Elapsed.TotalSeconds -lt 20) {
+        $normalUi.Refresh()
+        if ($normalUi.MainWindowHandle -ne [IntPtr]::Zero -and $normalUi.MainWindowTitle -ceq $locales[0].Title) {
+            $opened = $true
+            break
+        }
+        Start-Sleep -Milliseconds 200
+    }
+    Assert-Check 'The standard UI opens and closes without a smoke harness' (
+        $opened -and $normalUi.CloseMainWindow() -and $normalUi.WaitForExit(10000) -and $normalUi.ExitCode -eq 0)
+} finally {
+    if (!$normalUi.HasExited) { $normalUi.Kill(); $null = $normalUi.WaitForExit(5000) }
+    $normalUi.Dispose()
+}
+
+$smokeExtract = Join-Path $output 'Extracted Barq WPF Verification'
+Expand-Archive -LiteralPath $bundle.FullName -DestinationPath $smokeExtract
+$smokeLab = [IO.Directory]::CreateDirectory((Join-Path $smokeExtract 'lab')).FullName
+$smokeFile = Join-Path $PSScriptRoot 'lab\Barq.WindowSmoke.ps1'
+[IO.File]::Copy($smokeFile,(Join-Path $smokeLab 'Barq.WindowSmoke.ps1'))
+$uiPath = Join-Path $smokeExtract 'Start-Barq.cmd'
 $uiOutput = Join-Path $output 'WPF'
 $uiState = Join-Path $output 'UI state'
 & $uiPath -DataRoot $uiState -SmokeDirectory $uiOutput -SmokeVisit $fixtureVisit

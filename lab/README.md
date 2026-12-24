@@ -1,5 +1,85 @@
 # Phase 02 startup recovery lab
 
+## File extension visibility qualification
+
+Build `-ExplorerOptionsLab` to a candidate output directory. Extract it in an
+authorized offline x64 Hyper-V guest running Windows 11 Home or Pro 24H2 or
+25H2. Use a disposable profile and a known extension such as `.txt`.
+
+1. Open **Tweaks > File Explorer options**. Verify the stored value shown and
+   compare with File Explorer's **View > Show > File name extensions** and the
+   visible name of the test file. Record the build, edition and profile.
+2. Exercise missing, explicit Show and explicit Hide originals in the disposable
+   profile. Cancel one confirmation and verify the stored value is unchanged.
+   Confirm Apply and compare the stored DWORD and rendered filename. Record
+   whether reopening File Explorer or signing in again is needed.
+3. Move the extracted package out of the way. From the same profile, run
+   `ExplorerOptions.ps1 -Action Restore -Setting Extensions` from
+   `%LOCALAPPDATA%\Barq\ExplorerOptionsRecovery`. Confirm that a missing
+   original is absent and either explicit original is restored exactly.
+4. Cover a denied write, a stale preview and an unexpected type or value.
+   Verify that recovery reports a conflict and preserves its record if an
+   unexpected external change occurs. Check English and Arabic confirmations.
+   Hidden Items, Taskbar Alignment and Task View should remain read-only on
+   these target builds. Check the standard ZIP separately for read-only
+   inspection.
+
+## Xbox accessory service qualification
+
+`Verify-FullTweakRelease.ps1` includes a simulated recovery fixture for this
+runner. It uses files in the verification output directory and writes
+`Verify-XboxAccessoryServiceRecovery.log`. The checks cover denied and
+interrupted transitions, dependency conflicts, a changed configuration or boot,
+and restoring either original runtime state.
+
+The Full Tweak lab ZIP includes a standalone runner for `XboxGipSvc`. Use an
+authorized Windows 11 Home or Pro x64 lab PC on 24H2 or 25H2 with a USB-connected
+Xbox controller and Xbox Accessories. Run each build separately. Set up the
+runner in native Windows PowerShell 5.1 in an authorized administrator console.
+It refuses to run from the extracted ZIP. Use reviewed sources and a new,
+non-redirected directory under Program Files. The setup below requires a fresh
+directory. Substitute the absolute path to the extracted lab folder.
+
+```powershell
+$source = 'C:\Path\To\ExtractedBarqLab'
+$root = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'BarqXboxServiceLab'
+$runner = Join-Path $root 'XboxAccessoryServiceQualification.ps1'
+$lock = Join-Path $root 'Operation.lock'
+$icacls = Join-Path ([Environment]::SystemDirectory) 'icacls.exe'
+if (Test-Path -LiteralPath $root) { throw 'A lab directory already exists.' }
+$null = New-Item -ItemType Directory -Path $root -ErrorAction Stop
+& $icacls $root /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F'
+if ($LASTEXITCODE) { throw 'Could not secure the lab directory.' }
+[IO.File]::Copy((Join-Path $source 'lab\XboxAccessoryServiceQualification.ps1'),$runner)
+$null = New-Item -ItemType File -Path $lock -ErrorAction Stop
+foreach ($path in $root,$runner,$lock) {
+    & $icacls $path /setowner '*S-1-5-32-544'
+    if ($LASTEXITCODE) { throw 'Could not set the lab item owner.' }
+}
+```
+
+Record whether Xbox Accessories detects the controller and can open its details
+before any transition. Take a fresh preview for every action and review its
+state and dependency eligibility before accepting the PowerShell confirmation.
+
+```powershell
+$preview = & $runner -Action Preview
+$preview.observation
+# Use Stop only when canStop is true.
+& $runner -Action Stop -Expected $preview.observation.token
+# Capture controller detection, details, and any automatic restart here.
+$preview = & $runner -Action Preview
+& $runner -Action Restore -Expected $preview.observation.token
+```
+
+Repeat with Start from an observed Stopped state when canStart is true. Close
+the console after a transition and obtain a new preview from the installed
+lab copy to check recovery. Move the extracted lab ZIP folder away before
+one restoration. The saved state is single-machine and single-boot.
+Compare startup configuration before and after. Record timeouts, denied
+operations and controller-triggered restarts. A returned service state alone
+does not qualify the controller behavior or imply a performance gain.
+
 ## Smart Cleanup fixture suite
 
 Generate the test configuration from the repository root with

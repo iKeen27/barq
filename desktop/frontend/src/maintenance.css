@@ -1,0 +1,32 @@
+.maint-scroll{height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent}
+.maint-workspace .maint-card{border:1px solid var(--edge);border-radius:20px;background:#1a1b1ef7;padding:19px}
+.maint-workspace .maint-clean{background:radial-gradient(ellipse 55% 145% at 12% 0%,#ffbf241a,transparent),var(--glass);box-shadow:var(--rim)}
+.maint-clean:dir(rtl){background:radial-gradient(ellipse 55% 145% at 88% 0%,#ffbf241a,transparent),var(--glass)}
+.maint-hero{display:flex;align-items:center;gap:clamp(22px,4cqw,64px);padding:7px 2% 15px}
+.maint-scope{max-width:580px}
+.maint-workspace .maint-scope h2{font-size:20px}
+.maint-scope p{font-size:14px;line-height:1.7;margin:5px 0 15px}
+.maint-age-group .filter-pill{background:#ffffff06;border-color:var(--edge)}
+.scan-orb{width:clamp(144px,19cqw,176px);aspect-ratio:1;flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:16px;font-weight:600;color:var(--sun);border:1px solid #ffdc67;background:var(--shine,linear-gradient(transparent,transparent)),radial-gradient(circle at 50% 8%,#ffdb6938,transparent 66%),#201e19;box-shadow:0 0 0 5px #ffda4514,0 0 0 6px #ffda4525,inset 0 1px 12px #ffda4559,0 0 50px #ffbf1921}
+.scan-orb:focus-visible{outline-offset:9px}
+.scan-orb:hover{border-color:white}
+.scan-orb strong{font-size:21px}
+.scan-orb span{display:flex;align-items:center;gap:5px;font-size:12px;color:#eee}
+@media(prefers-reduced-motion:no-preference){.scan-orb[aria-busy=true] svg{animation:maint-spin 1.6s linear infinite}}
+@keyframes maint-spin{to{transform:rotate(360deg)}}
+.maint-clean .actions{border-top:1px solid var(--edge);padding-top:15px}
+.maint-workspace .secondary,.maint-workspace .quiet{font-size:13px}
+.maint-workspace .secondary{background:var(--shine,linear-gradient(150deg,#ffffff12,transparent)),#ffffff05}
+.maint-workspace .maint-note{font-size:12px;margin-top:9px}
+.maint-workspace .maint-card-title>svg,.maint-clean .secondary:first-child,.maint-workspace .maint-metric strong{color:var(--sun)}
+.maint-workspace :is(.maint-tool-list,.maint-metric,.maint-sample-list,.maint-service-list,.maint-inspector-list){border-color:var(--edge);background:#10111383;border-radius:13px}
+.maint-workspace :is(.maint-tool-row,.maint-collapsible-trigger){background-image:var(--shine,none);outline-offset:-3px}
+.maint-workspace .maint-tool-row{min-height:69px}
+.maint-workspace .maint-tool-row small{line-height:1.55}
+.maint-workspace .maint-grid{align-items:stretch}
+.maint-workspace .maint-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.maint-dialog{background:#1d1e21f7;border-radius:20px;box-shadow:var(--rim);backdrop-filter:blur(24px);max-height:88vh;overflow:auto}
+.maint-dialog [data-slot=alert-dialog-header]{text-align:start}
+.maint-dialog [data-slot=alert-dialog-action]{background:var(--sun);color:#141414}
+@container(max-width:780px){.maint-workspace .maint-grid{grid-template-columns:1fr}.maint-hero{padding-inline:0}.maint-workspace .filter-pill{padding:5px 8px}}
+@container(max-width:510px){.maint-hero{flex-direction:column;text-align:center}.maint-age-group{justify-content:center}.maint-workspace .maint-metrics{grid-template-columns:1fr}}

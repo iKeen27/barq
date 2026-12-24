@@ -21,7 +21,7 @@ function Get-BarqFullTweakFollowUp([string]$DataRoot,[string]$RecoveryRoot) {
             [pscustomobject]@{target=$id; label='FullTweakReviewRecovery'}
         }
     }
-    foreach ($id in 'PcieAc','PcieDc','PointerPrecision','SysMain','Mpo') {
+    foreach ($id in 'PcieAc','PcieDc','DisplayTimeoutAc','DisplayTimeoutDc','PointerPrecision','SysMain','Mpo') {
         if ([IO.File]::Exists((Join-Path $RecoveryRoot "GamingRecovery\$id\Original.bin"))) {
             [pscustomobject]@{target=$id; label='FullTweakReviewRecovery'}
         }
