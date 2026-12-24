@@ -41,6 +41,15 @@ jobs:
               if ($LASTEXITCODE) { $failed += "ui$flag" }
           }
           if ($failed.Count) { throw ('Failed: ' + ($failed -join ', ')) }
+      - name: Open the packaged application
+        if: ${{ !cancelled() }}
+        run: .\lab\Verify-DesktopStart.ps1 -Package .\.verification\ci\Barq-Desktop -Screenshot .\.verification\start.png
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: start-screenshot
+          path: .verification/start.png
+          include-hidden-files: true
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
