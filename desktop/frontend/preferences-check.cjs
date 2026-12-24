@@ -76,6 +76,6 @@ exports.check=async(p,shot)=>{
  await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error('blocked')}})
  await choose('theme','light')
  await wait('theme','light')
- assert.match(await p.locator('.preferences [role=status]').innerText(),/تعذّر/)
+ assert.match(await p.locator('.preferences p[role=status]').innerText(),/تعذّر/)
  console.log('Preferences passed: reload, seven options, OS sync, keyboard, RTL/LTR, scale, intro, reset and mock legacy')
 }

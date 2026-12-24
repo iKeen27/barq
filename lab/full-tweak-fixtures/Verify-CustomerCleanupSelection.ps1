@@ -42,6 +42,7 @@ $hardLink = Join-Path $root 'alias.tmp'
 $null = New-Item -ItemType HardLink -Path $hardLink -Target $sourceLink
 $setup = [IO.Directory]::CreateDirectory((Join-Path $root 'Installer')).FullName
 $excluded = New-OldFixture $setup 'setup.exe'
+$document = New-OldFixture $root 'attachment.docx'
 $recent = Join-Path $root 'recent.log'
 [IO.File]::WriteAllText($recent,'Recent')
 $review = New-BarqCustomerCleanupReview -MinimumAgeDays 30
@@ -86,7 +87,7 @@ if ($result.removed -ne 1 -or [IO.File]::Exists($victim) -or
     ($result.items | Where-Object relativePath -CEQ 'locked.tmp').status -cne 'Locked') {
     throw 'The partial result removed or misreported a protected fixture.'
 }
-foreach ($path in $changed,$locked,$unselected,$excluded,$recent,$download,$cloudFile,$sourceLink,$hardLink) {
+foreach ($path in $changed,$locked,$unselected,$excluded,$document,$recent,$download,$cloudFile,$sourceLink,$hardLink) {
     if (![IO.File]::Exists($path)) { throw 'A file outside the verified removal was changed.' }
 }
 [pscustomobject]@{fixture='Verified'; exportedModule=$true; linkedFilesExcluded=$true; expiredPreviewBlocked=$true;

@@ -35,9 +35,9 @@ try { $null = & $helper -Action Apply } catch { $applyRejected = $true }
 if (!$applyRejected) { throw 'The preview helper accepted a cleanup action.' }
 
 $temp = [IO.Directory]::CreateDirectory((Join-Path $root 'Isolated Temp')).FullName
-$old = Join-Path $temp 'old.tmp'
+$old = Join-Path $temp 'old.log'
 $recent = Join-Path $temp 'recent.tmp'
-$document = Join-Path $temp 'keep.txt'
+$document = Join-Path $temp 'keep.docx'
 [IO.File]::WriteAllText($old,'old temporary fixture')
 [IO.File]::WriteAllText($recent,'recent temporary fixture')
 [IO.File]::WriteAllText($document,'document fixture')
@@ -54,7 +54,7 @@ $prior = @(Get-FileHash -LiteralPath $old,$recent,$document | ForEach-Object Has
 $preview = & $fixture -Action Preview -MinimumAgeDays 30
 $after = @(Get-FileHash -LiteralPath $old,$recent,$document | ForEach-Object Hash)
 if ($preview.status -cne 'Complete' -or $preview.count -ne 1 -or $preview.sample.Count -ne 1 -or
-    $preview.sample[0].relativePath -cne 'old.tmp' -or $preview.logicalBytes -ne [IO.FileInfo]::new($old).Length -or
+    $preview.sample[0].relativePath -cne 'old.log' -or $preview.logicalBytes -ne [IO.FileInfo]::new($old).Length -or
     ($prior -join ',') -cne ($after -join ',')) { throw 'Standalone preview changed files or reported unexpected candidates.' }
 
 [pscustomobject]@{fixture='Verified'; standaloneAfterMove=$true; storageSenseTarget=$settings.uri

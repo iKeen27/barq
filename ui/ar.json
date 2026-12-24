@@ -1223,7 +1223,7 @@
   "CleanupHelperExported": "تم حفظ ZIP المعاينة. فك الضغط وافتح Start-CleanupPreview.cmd.",
   "CleanupHelperExportError": "تعذّر تصدير المعاينة. اختر مجلدًا قابلًا للكتابة واسم ZIP جديد.",
   "CleanupHelperTitle": "معاينة تنظيف Temp",
-  "CleanupHelperScope": "عاين الملفات القديمة في مجلد Temp لحساب Windows الحالي. المعاينة ما تحذف أي ملف.",
+  "CleanupHelperScope": "عاين الملفات القديمة في مجلد Temp لحساب Windows الحالي. ملفات المستندات مثل Word وPDF مستثناة. المعاينة ما تحذف أي ملف.",
   "CleanupHelperLanguage": "اللغة",
   "CleanupHelperEnglish": "English",
   "CleanupHelperArabic": "العربية",

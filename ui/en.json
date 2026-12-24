@@ -1223,7 +1223,7 @@
   "CleanupHelperExported": "Cleanup preview ZIP saved. Extract it and open Start-CleanupPreview.cmd.",
   "CleanupHelperExportError": "Could not export the cleanup preview. Choose a writable folder and a new ZIP filename.",
   "CleanupHelperTitle": "Temp cleanup preview",
-  "CleanupHelperScope": "Preview old files in this Windows account's Temp folder. No files are deleted.",
+  "CleanupHelperScope": "Preview old files in this Windows account's Temp folder. Documents such as Word and PDF files are left out. No files are deleted.",
   "CleanupHelperLanguage": "Language",
   "CleanupHelperEnglish": "English",
   "CleanupHelperArabic": "العربية",

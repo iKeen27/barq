@@ -39,11 +39,15 @@ function Resolve-BarqCleanupRoot([string]$Path) {
     return $full
 }
 
+# Mail and archive programs open attachments from Temp, so edited work can be left there.
+$script:DocumentTypes = '.doc','.docx','.docm','.rtf','.odt','.xls','.xlsx','.xlsm','.csv','.ods','.ppt','.pptx','.pptm','.odp',
+    '.pdf','.psd','.ai','.pst','.ost','.msg','.eml','.kdbx'
+
 function Assert-BarqCleanupPath([string]$Path, [string]$Root) {
     $full = [IO.Path]::GetFullPath($Path)
     $prefix = $Root + '\'
     if ($Path -ine $full -or !$full.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase) -or
-        $full.Substring(2).Contains(':')) {
+        $full.Substring(2).Contains(':') -or [IO.Path]::GetExtension($full) -in $script:DocumentTypes) {
         throw 'OutsideApprovedScope'
     }
     $components = $full.Substring($prefix.Length) -split '\\'
@@ -80,6 +84,7 @@ function New-BarqCleanupPlan([string]$Root, [int]$MinimumAgeDays) {
                     $attr = [IO.File]::GetAttributes($entry)
                     if ($attr -band [IO.FileAttributes]::ReparsePoint) { $skipped++; continue }
                     if ($attr -band [IO.FileAttributes]::Directory) { $dirs.Enqueue($entry); continue }
+                    if ([IO.Path]::GetExtension($entry) -in $script:DocumentTypes) { continue }
                     $full = Assert-BarqCleanupPath $entry $Root
                     $snapshot = [Barq.CleanupFile]::Inspect($full)
                     if ($snapshot.CreationTicks -ge $cutoff -or $snapshot.WriteTicks -ge $cutoff) { continue }
