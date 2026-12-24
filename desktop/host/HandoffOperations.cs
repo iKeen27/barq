@@ -66,7 +66,7 @@ internal sealed partial class AppsOperations
             if (include && (reportVisit == null || visit == null || VisitDigest(visit.Path) != visit.Expected))
                 throw new InvalidDataException();
             var content = (await HandoffWorker("visitReceipt", new {
-                language = Language, selected = request.Ids ?? [], runs, outcomes, activity,
+                language = Language, contact = Contact, selected = request.Ids ?? [], runs, outcomes, activity,
                 measurements = include ? reportVisit : null
             })).GetString();
             if (string.IsNullOrWhiteSpace(content)) throw new InvalidDataException();
@@ -82,7 +82,7 @@ internal sealed partial class AppsOperations
             html = preview.Html;
         }
         else html = (await HandoffWorker("visitReceipt", new {
-            language = Language, selected = request.Ids ?? [], runs, outcomes, activity
+            language = Language, contact = Contact, selected = request.Ids ?? [], runs, outcomes, activity
         })).GetString();
         if (string.IsNullOrWhiteSpace(html)) throw new InvalidDataException();
         var extension = pdf ? "pdf" : "html";

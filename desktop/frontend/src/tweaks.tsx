@@ -61,7 +61,7 @@ export function Tweaks({ locale, t, active, onSelection }: { locale: 'en' | 'ar'
   const [packageQuery, setPackageQuery] = useState('');
   const [selectionStatus, setSelectionStatus] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [selectedTier, setSelectedTier] = useState<TierFilter>('all');
+  const [selectedTier, setSelectedTier] = useState<TierFilter>('direct');
   const [queue, setQueue] = useState<string[]>([]);
   useEffect(() => onSelection(queue), [queue, onSelection]);
   const [batch, setBatch] = useState<Batch>();
@@ -95,7 +95,8 @@ export function Tweaks({ locale, t, active, onSelection }: { locale: 'en' | 'ar'
   const rtl = locale === 'ar';
   const Chevron = rtl ? ChevronLeft : ChevronRight;
   const say = (key: keyof typeof copy) => copy[key][rtl ? 1 : 0];
-  const isDirect = (entry: Entry) => entry.Tier === 'Direct' || entry.Tier === 'Setting' || entry.Id === 'AdapterDns';
+  const isDirect = (entry: Entry) => entry.Tier === 'Direct' || entry.Tier === 'Setting' || entry.Id === 'AdapterDns' ||
+    (entry.Category === 'Removal' && entry.Page === 'AppReview');
   const isExperimental = (entry: Entry) => entry.Category === 'Experimental';
 
   useEffect(() => {
@@ -189,7 +190,8 @@ export function Tweaks({ locale, t, active, onSelection }: { locale: 'en' | 'ar'
 
   const words = searchTerms(query);
   const tierAndQueryEntries = entries?.filter(entry => {
-    if (selectedTier === 'direct' && !isDirect(entry)) return false;
+    // Search covers every type so a guided entry is never reported as missing.
+    if (selectedTier === 'direct' && !query.trim() && !isDirect(entry)) return false;
     if (selectedTier === 'guided' && isDirect(entry)) return false;
     if (!words.length) return true;
     return matchesTweak(words, entry.Id, [t(entry.Label), t(`TweakCategory${entry.Category}`), entry.Aliases, gameSearch[entry.Id]]);

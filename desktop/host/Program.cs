@@ -43,10 +43,9 @@ internal sealed class BarqWindow : Form
         try
         {
             var runtime = Path.Combine(AppContext.BaseDirectory, "WebView2Runtime");
-            if (!File.Exists(Path.Combine(runtime, "msedgewebview2.exe")))
-                throw new FileNotFoundException();
             var profile = Path.Combine(apps.DataRoot, "WebView2");
-            var environment = await CoreWebView2Environment.CreateAsync(runtime, profile);
+            var environment = await CoreWebView2Environment.CreateAsync(
+                File.Exists(Path.Combine(runtime, "msedgewebview2.exe")) ? runtime : null, profile);
             await view.EnsureCoreWebView2Async(environment);
             var browser = view.CoreWebView2;
             browser.SetVirtualHostNameToFolderMapping(Host, Path.Combine(AppContext.BaseDirectory, "frontend"), CoreWebView2HostResourceAccessKind.Deny);
@@ -61,6 +60,16 @@ internal sealed class BarqWindow : Form
             browser.DownloadStarting += (_, args) => args.Cancel = true;
             browser.WebMessageReceived += Receive;
             browser.Navigate(Home);
+        }
+        catch (WebView2RuntimeNotFoundException) when (!IsDisposed)
+        {
+            var message = apps.Language == "ar"
+                ? "يحتاج Barq مكوّن Microsoft Edge WebView2 وهو غير موجود في هذا الجهاز. تفتح صفحة Microsoft لتنزيله؟"
+                : "Barq needs Microsoft Edge WebView2, which is missing on this PC. Open Microsoft's download page?";
+            if (MessageBox.Show(this, message, "Barq", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    "https://developer.microsoft.com/microsoft-edge/webview2/") { UseShellExecute = true })) { }
+            Close();
         }
         catch (Exception error) when (!IsDisposed)
         {

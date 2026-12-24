@@ -1,7 +1,8 @@
 #requires -Version 5.1
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$RuntimeCab,
+    # Optional. Bundles WebView2 for PCs without it, at roughly 400 MB in the ZIP.
+    [string]$RuntimeCab,
     [string]$OutputDirectory,
     [switch]$NoRestore
 )
@@ -9,9 +10,11 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $runtimeVersion = '158.0.4370.45'
 $runtimeHash = 'A7D41BC8B51F5594130113C8E218742A2762FBC74C4EE4C2A4E59B9EC172AFF5'
-$cab = (Resolve-Path -LiteralPath $RuntimeCab).ProviderPath
-if ((Get-FileHash -LiteralPath $cab -Algorithm SHA256).Hash -cne $runtimeHash) {
-    throw "Provide the reviewed WebView2 Fixed Version $runtimeVersion x64 CAB."
+if ($RuntimeCab) {
+    $cab = (Resolve-Path -LiteralPath $RuntimeCab).ProviderPath
+    if ((Get-FileHash -LiteralPath $cab -Algorithm SHA256).Hash -cne $runtimeHash) {
+        throw "Provide the reviewed WebView2 Fixed Version $runtimeVersion x64 CAB."
+    }
 }
 if (!$OutputDirectory) {
     $OutputDirectory = Join-Path $root ('.verification\desktop-' + [guid]::NewGuid().ToString('N').Substring(0,8))
@@ -83,14 +86,16 @@ foreach ($language in 'en','ar') {
 }
 Copy-Item -LiteralPath (Join-Path $windows 'ui\app-icons') -Destination $webroot -Recurse
 
-& expand.exe $cab '-F:*' $package | Out-Null
-if ($LASTEXITCODE) { throw 'WebView2 runtime extraction failed.' }
-$expanded = Join-Path $package "Microsoft.WebView2.FixedVersionRuntime.$runtimeVersion.x64"
-$runtime = Join-Path $package 'WebView2Runtime'
-Move-Item -LiteralPath $expanded -Destination $runtime
-$browser = Join-Path $runtime 'msedgewebview2.exe'
-if (![IO.File]::Exists($browser) -or [Diagnostics.FileVersionInfo]::GetVersionInfo($browser).ProductVersion -ne $runtimeVersion) {
-    throw 'Unexpected WebView2 runtime version.'
+if ($RuntimeCab) {
+    & expand.exe $cab '-F:*' $package | Out-Null
+    if ($LASTEXITCODE) { throw 'WebView2 runtime extraction failed.' }
+    $expanded = Join-Path $package "Microsoft.WebView2.FixedVersionRuntime.$runtimeVersion.x64"
+    $runtime = Join-Path $package 'WebView2Runtime'
+    Move-Item -LiteralPath $expanded -Destination $runtime
+    $browser = Join-Path $runtime 'msedgewebview2.exe'
+    if (![IO.File]::Exists($browser) -or [Diagnostics.FileVersionInfo]::GetVersionInfo($browser).ProductVersion -ne $runtimeVersion) {
+        throw 'Unexpected WebView2 runtime version.'
+    }
 }
 
 $zip = Join-Path $output 'Barq-Desktop-candidate.zip'

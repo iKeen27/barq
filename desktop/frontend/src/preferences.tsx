@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Languages, Palette, Wind, Layers, PanelLeft, Scaling, Zap, RotateCcw, Play, History } from 'lucide-react';
+import { native } from './bridge';
+import { Input } from './components/input';
 import './preferences.css';
 
 const fields = [
@@ -69,11 +71,19 @@ export function Intro({intro}:{intro:number}){
     <img src="/Barq.svg" width="70" height="70" alt=""/><strong>Barq</strong>
   </div>:null;
 }
-export function Preferences({prefs,rtl,language,legacy,legacyLabel,busy}:{
-  prefs:Prefs;rtl:boolean;language:()=>void;legacy:()=>void;legacyLabel:string;busy:boolean
+export function Preferences({prefs,rtl,language,legacy,legacyLabel,busy,about,onContact}:{
+  prefs:Prefs;rtl:boolean;language:()=>void;legacy:()=>void;legacyLabel:string;busy:boolean;
+  about:{version:string;contact:string};onContact:(value:string)=>void
 }){
   const {settings,save,temporary,reduce}=prefs;
   const text=(ar:string,en:string)=>rtl?ar:en;
+  const [contact,edit]=useState(about.contact);
+  const [contactState,setContactState]=useState<''|'saved'|'failed'>('');
+  async function saveContact(){
+    if(contact.trim()===about.contact)return;
+    try{await native('contact',contact.trim());onContact(contact.trim());setContactState('saved')}
+    catch{setContactState('failed')}
+  }
   return <section className="preferences">
     <header><h1>{text('التفضيلات','Preferences')}</h1>
       <button className="secondary" onClick={()=>save(defaults)}><RotateCcw size={16}/>{text('ضبط المظهر الافتراضي','Reset appearance')}</button>
@@ -94,7 +104,12 @@ export function Preferences({prefs,rtl,language,legacy,legacyLabel,busy}:{
     </div>
     <p role="status">{temporary?text('تعذّر الحفظ. تسري تغييرات المظهر حتى إغلاق Barq.','Storage unavailable. Appearance changes last only for this session.'):text('تُحفظ التفضيلات لهذا الحساب. تُطوى القائمة عند ضيق النافذة.','Preferences are saved for this account. Narrow windows collapse the sidebar.')}</p>
     {reduce&&<p>{text('تقليل الحركة مفعّل في Windows.','Windows has reduced motion enabled.')}</p>}
+    <label className="pref-contact">{text('سطر التواصل في تقرير العميل (اختياري)','Contact line on the client report (optional)')}
+      <Input value={contact} maxLength={80} dir="auto" onChange={e=>{edit(e.target.value);setContactState('')}} onBlur={()=>void saveContact()}/>
+      <span role="status">{contactState==='saved'?text('تم الحفظ.','Saved.'):contactState==='failed'?text('تعذّر الحفظ.','Could not save.'):''}</span>
+    </label>
     <footer><button className="secondary" onClick={prefs.replay}><Play size={16}/>{text('معاينة البداية','Replay intro')}</button>
-    <button className="quiet" onClick={legacy}><History size={16}/>{legacyLabel}</button></footer>
+    <button className="quiet" onClick={legacy}><History size={16}/>{legacyLabel}</button>
+    <button className="quiet" onClick={()=>void native('ownerLink','barq').catch(()=>{})}><bdi dir="ltr">Barq {about.version} · GitHub</bdi></button></footer>
   </section>;
 }

@@ -108,6 +108,7 @@ function New-BarqVisitReceiptHtml {
         [string[]]$SelectedTweaks,
         [object[]]$FollowUp,
         [string]$DesktopStyle,
+        [ValidateLength(0,80)][string]$Contact,
         $Measurements,
         [object[]]$ActivitySections
     )
@@ -210,7 +211,9 @@ td,th{padding:6px 8px}table,body{font-size:10pt}code{font-size:9pt}}
     }
     if ($DesktopStyle) {
         $date = [DateTimeOffset]::Now.ToString('yyyy-MM-dd HH:mm zzz',[CultureInfo]::InvariantCulture)
-        $null = $html.AppendLine("<body><main class=""visit-paper""><header><div><strong dir=""ltr"">Barq</strong><time dir=""ltr"">$date</time></div><h1>$title</h1><p>$intro</p></header>")
+        $null = $html.AppendLine("<body><main class=""visit-paper""><header><div><strong dir=""ltr"">Barq</strong><time dir=""ltr"">$date</time></div><h1>$title</h1><p>$intro</p>")
+        if ($Contact) { $null = $html.Append('<p><bdi>').Append([Net.WebUtility]::HtmlEncode($Contact)).Append('</bdi></p>') }
+        $null = $html.AppendLine('</header>')
         $null = $html.Append('<section>')
         foreach ($pair in @(@('VisitReceiptApps',$results.Count),@('TweaksTab',$tweaks.Count),@('VisitReceiptRecovery',$recovery.Count))) {
             $label = [Net.WebUtility]::HtmlEncode((Get-ReceiptText $Resources $pair[0]))

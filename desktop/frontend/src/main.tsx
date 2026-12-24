@@ -93,6 +93,7 @@ function App() {
   const [selected, setSelected] = useState<string[]>([]);
   const [visitedMaintenance, setVisitedMaintenance] = useState(false);
   const [error, setError] = useState('');
+  const [about, setAbout] = useState({ version: '', contact: '' });
   const [startup, restart] = useState(0);
   const rtl = language === 'ar';
   const t: Translate = (key) => desktopStrings[key as keyof typeof desktopStrings]?.[rtl ? 1 : 0] ?? resources[key] ?? key;
@@ -102,10 +103,11 @@ function App() {
     let timer: number;
     async function start(attempt = 0) {
       try {
-        const data = await native<{ language: Language; catalog: Catalog }>('bootstrap');
+        const data = await native<{ language: Language; catalog: Catalog; version?: string; contact?: string }>('bootstrap');
         if (stopped) return;
         if (!data.catalog?.apps?.length || !Array.isArray(data.catalog.tools)) throw new Error('Incomplete catalog');
         setLanguage(data.language);
+        setAbout({ version: data.version ?? '', contact: data.contact ?? '' });
         const dictionary = await loadResources(data.language);
         if (stopped) return;
         setResources(dictionary);
@@ -187,7 +189,7 @@ function App() {
         </div>
       </aside>
       <main className="app-main">
-        {tab==='Preferences' && <Preferences prefs={prefs} rtl={rtl} language={switchLanguage} busy={changing}
+        {tab==='Preferences' && <Preferences prefs={prefs} rtl={rtl} language={switchLanguage} busy={changing} about={about} onContact={contact => setAbout(current => ({ ...current, contact }))}
           legacyLabel={t('LegacyAccess')} legacy={()=>void native('legacy').catch(()=>setError('DesktopError'))}/>}
         {tab==='Report' && <ClientReport key={language} t={t} selected={selected} rtl={rtl}/>}
         {error && <div role="alert" className="app-error">{t(error)}

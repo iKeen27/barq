@@ -26,6 +26,28 @@ internal sealed partial class AppsOperations
         }
     }
 
+    private string ContactFile => Path.Combine(DataRoot, "contact.txt");
+    // Optional single line the technician prints on the client report.
+    private string Contact
+    {
+        get
+        {
+            try
+            {
+                var file = new FileInfo(ContactFile);
+                if (file.Exists && file.Length <= 512) return ContactText(File.ReadAllText(file.FullName));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException) { }
+            return "";
+        }
+    }
+    private static string ContactText(string? value)
+    {
+        var text = (value ?? "").Trim();
+        return text.Length <= 80 && !text.Any(char.IsControl) ? text : throw new ArgumentException();
+    }
+    private static readonly string Version = typeof(AppsOperations).Assembly.GetName().Version!.ToString(3);
+
     public async Task<object?> DispatchAsync(BridgeRequest request, IWin32Window owner)
     {
         if (request.Action is "visitReceipt" or "reportPreview" or "reportSave" or "reportPdf")
@@ -58,6 +80,7 @@ internal sealed partial class AppsOperations
             case "ownerLink":
                 OpenExternal(request.Value switch
                 {
+                    "barq" => "https://github.com/iKeen27/barq",
                     "winutil" => "https://github.com/ChrisTitusTech/winutil",
                     "massgrave" => "https://massgrave.dev/",
                     _ => throw new ArgumentException()
@@ -112,15 +135,20 @@ internal sealed partial class AppsOperations
                 using (var stream = typeof(AppsOperations).Assembly.GetManifestResourceStream("Barq.Catalog.json"))
                 {
                     // Direct developer builds without the packaging step keep the original provider.
-                    if (stream == null) return new { language = Language, catalog = await InvokeAsync("Catalog") };
+                    if (stream == null) return new { language = Language, version = Version, contact = Contact, catalog = await InvokeAsync("Catalog") };
                     using var catalog = JsonDocument.Parse(stream);
-                    return new { language = Language, catalog = catalog.RootElement.Clone() };
+                    return new { language = Language, version = Version, contact = Contact, catalog = catalog.RootElement.Clone() };
                 }
             case "language":
                 if (request.Value is not ("ar" or "en")) throw new ArgumentException();
                 Directory.CreateDirectory(DataRoot);
                 File.WriteAllText(Path.Combine(DataRoot, "language.txt"), request.Value);
                 return request.Value;
+            case "contact":
+                var contact = ContactText(request.Value);
+                Directory.CreateDirectory(DataRoot);
+                File.WriteAllText(ContactFile, contact);
+                return contact;
             case "readiness": return await InvokeAsync("Readiness");
             case "runStatus": return await InvokeAsync("RunStatus");
             case "dnsList": return await InvokeScriptAsync("DesktopDns.ps1", "-Action", "List");

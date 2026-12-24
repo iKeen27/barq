@@ -112,7 +112,7 @@ function New-Receipt {
         SelectedTweaks=$request.selected; FollowUp=$follow
     }
     $css = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'paper.css'))
-    New-BarqVisitReceiptHtml @inputs -DesktopStyle $css -Measurements $request.measurements -ActivitySections @(Get-ActivitySections $resources)
+    New-BarqVisitReceiptHtml @inputs -Contact ([string]$request.contact) -DesktopStyle $css -Measurements $request.measurements -ActivitySections @(Get-ActivitySections $resources)
 }
 
 $result = if ($Action -eq 'visitReceipt') { New-Receipt } else { Invoke-Links }
