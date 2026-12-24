@@ -22,6 +22,8 @@ $policyEnd = if ($policyStart -ge 0) { $source.IndexOf('$approved = $false',$pol
 if ($policyEnd -le $policyStart) { throw 'The test cannot isolate the system power policy probe.' }
 $policyProbe = 'function Test-PowerPlanAccess([string[]]$Plans) {{ ![IO.File]::Exists(''{0}'') }}' -f $restrict.Replace("'","''")
 $source = $source.Substring(0,$policyStart) + $policyProbe + [Environment]::NewLine + $source.Substring($policyEnd)
+# The isolated copy also runs on Windows Server build machines. The shipped script keeps its Windows 11 gate.
+$source = $source.Replace('Get-ItemPropertyValue -LiteralPath ''HKLM:\SYSTEM\CurrentControlSet\Control\ProductOptions'' -Name ProductType','''WinNT''')
 [IO.File]::WriteAllText($active,$source)
 [IO.File]::WriteAllText($state,$original)
 [IO.File]::WriteAllText($shim,(@'

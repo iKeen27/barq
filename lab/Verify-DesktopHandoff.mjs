@@ -60,9 +60,10 @@ for(const language of ['en','ar']) {
     {ids:['Profile'],status:'ObsPrepared',path:'private-fixture'},
     {ids:['Scenes'],status:'ObsScenePrepared'}
   ];
-  const preview=run('visitReceipt',{language,activity,selected:[],runs:[sample],outcomes:[
+  const preview=run('visitReceipt',{language,contact:'فني <b>0500000000</b>',activity,selected:[],runs:[sample],outcomes:[
     {id:'FortniteGraphics',status:'GraphicsApplied'}, {id:'FortniteGraphics',status:'TweakCancelled'},
     {id:'TaskView',status:'ExplorerApplied'},{id:'GameMode',status:'GameModeApplied'}]});
+  assert.ok(preview.includes('&lt;b&gt;0500000000') && !preview.includes('<b>0500000000'));
   assert.ok(preview.includes(t.WingetOutcomeVerified) && preview.includes(t.WingetOutcomeIncomplete));
   const label=language==='ar'?'نموذج توضيحي ببيانات وهمية':'Sample report with simulated data';
   const measurements={before:{frames:{status:'Observed',p99Ms:13.25,spikeCount:0},private:'private-fixture'},

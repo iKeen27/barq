@@ -13,6 +13,8 @@ $rootLine = '$stateRoot = Join-Path ([Environment]::GetFolderPath(''LocalApplica
 if (!$body.Contains($scopeLine) -or !$body.Contains($rootLine)) { throw 'The scope of the fixture could not be isolated.' }
 $body = $body.Replace($scopeLine,('$registryPath = ''{0}''' -f $fixture)).Replace($rootLine,('$stateRoot = ''{0}''' -f $recovery))
 if ($body.Contains($scopeLine) -or $body.Contains($rootLine)) { throw 'The fixture still refers to a real setting.' }
+# The isolated copy also runs on Windows Server build machines. The shipped script keeps its Windows 11 gate.
+$body = $body.Replace('Get-ItemPropertyValue -LiteralPath ''HKLM:\SYSTEM\CurrentControlSet\Control\ProductOptions'' -Name ProductType','''WinNT''')
 [IO.File]::WriteAllText($active,$body)
 $hive = [Microsoft.Win32.Registry]::CurrentUser
 $key = $hive.CreateSubKey($fixture)

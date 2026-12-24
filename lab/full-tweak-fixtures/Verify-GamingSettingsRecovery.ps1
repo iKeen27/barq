@@ -7,6 +7,8 @@ $recovery = Join-Path $work 'Recovery'
 $data = Join-Path $work 'State'
 $null = [IO.Directory]::CreateDirectory($data)
 $body = [IO.File]::ReadAllText((Join-Path $package 'GamingSetting.ps1'))
+# The isolated copy also runs on Windows Server build machines. The shipped script keeps its Windows 11 gate.
+$body = $body.Replace('Get-ItemPropertyValue -LiteralPath ''HKLM:\SYSTEM\CurrentControlSet\Control\ProductOptions'' -Name ProductType','''WinNT''')
 $lines = $body -split '\r?\n'
 if (@($lines | Where-Object { $_.StartsWith('$root = ') }).Count -ne 1 -or
     @($lines | Where-Object { $_.StartsWith('$saved = ') }).Count -ne 1) {

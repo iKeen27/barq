@@ -16,13 +16,14 @@ function component(id) {
   const require=key=>key==='./bridge'?{native(){throw Error('No bridge calls allowed')}}:
     key==='./test-model'?component('test-model.ts'):key==='./components/checkbox'?component('components/checkbox.tsx'):
     key==='./components/alert-dialog'?component('components/alert-dialog.tsx'):
-    key==='./button'?component('components/button.tsx'):key==='../cn'?component('cn.ts'):load(key);
+    key==='./button'?component('components/button.tsx'):key==='../cn'?component('cn.ts'):
+    key.endsWith('.css')?{}:/^\.\/(benchmarks|preset-cover)$/.test(key)?component(key.slice(2)+'.tsx'):load(key);
   Function('exports','require',code)(exports,require);
   return exports;
 }
 const {default:Tests,VisitReport}=component('tests.tsx');
 const Obs=component('obs-tools.tsx').default;
-const {Links,Receipt}=component('handoff.tsx');
+const {Links}=component('handoff.tsx');
 const {conditions,choices,ranges}=component('test-model.ts');
 const form=conditions({scenario:'PrivateCreative',matchedSetup:true,warmedUp:true,fpsCap:0});
 assert.equal(form.fpsCap,0);
@@ -37,9 +38,8 @@ for(const lang of ['en','ar']){
   for(const key of [...Object.keys(choices),...Object.values(choices).flat(),...Object.keys(ranges)])t(key);
   const tests=render(h(Tests,{t}));
   const obs=render(h(Obs,{t}));
-  const links=render(h(Links,{t,active:true}));
-  assert.ok(links.includes(t('LinkNameLabel')) && links.includes(t('LinkSave')) && links.includes('dir="ltr"'));
-  assert.ok(render(h(Receipt,{t,selected:[]})).includes(t('ExportVisitReceipt')));
+  const links=render(h(Links,{t,rtl:lang==='ar'}));
+  assert.ok(links.includes('github.com/ChrisTitusTech/winutil') && links.includes('massgrave.dev') && links.includes('dir="ltr"'));
   assert.ok(tests.includes(t('Before'))&&!tests.includes(t('ObsScenes')));
   assert.ok(obs.includes(t('ObsScenes'))&&obs.includes(t('ObsProfiles'))&&!obs.includes(t('TestRunHeading')));
   assert.ok(render(h(VisitReport,{t,visit})).includes('>-2<'));
