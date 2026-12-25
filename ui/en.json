@@ -1579,5 +1579,13 @@
   "FixInstaller": "Registered WinGet again",
   "DiskScan": "Scan the drive with CHKDSK",
   "DiskScanStarted": "Drive scan started. Read the result in Command Prompt.",
-  "DiskScanCancelled": "Drive scan cancelled."
+  "DiskScanCancelled": "Drive scan cancelled.",
+  "TweakNotInstalled": "The program is not installed on this PC, so there is nothing to do.",
+  "TweakOneGpu": "This PC has one graphics card, so the game already uses it.",
+  "TweakPolicyOff": "A Windows policy keeps this off, so nothing is left to do.",
+  "UpdateModeOn": "Windows updates turned on",
+  "UpdateModeSafe": "Windows updates: security only",
+  "UpdateModeOff": "Windows updates turned off for good",
+  "UpdateModeOriginal": "Original Windows Update settings restored",
+  "SysDefender": "Virus protection"
 }

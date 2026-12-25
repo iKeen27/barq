@@ -84,10 +84,14 @@ exports.check=async(p,shot,entries)=>{
  await shot('DesktopTweakResult')
  assert.deepEqual(await sent(),[['tweakGroup','Machine:Apply',['FastStartup:'+'A'.repeat(64)]]])
  await view('applied')
- assert.equal(await p.locator('.tweak-row').count(),1)
+ assert.equal(await p.locator('[data-group=applied] .tweak-row').count(),1)
+ // Settings the user already made are listed too, without an undo Barq cannot promise.
+ assert(await p.locator('[data-group=yours] .tweak-row[data-standing=already]').count()>=1)
+ assert.equal(await p.locator('[data-group=yours] .tweak-act').count(),0)
+ await shot('DesktopTweakMine')
  await row('FastStartup').locator('.tweak-act').click()
  await row('FastStartup').locator('.tweak-strip .primary').click()
- await row('FastStartup').waitFor({state:'detached'})
+ await p.locator('[data-group=applied]').waitFor({state:'detached'})
  await view('start')
 
  // A refused change stays visible beside its row and is never shown as applied.
@@ -101,6 +105,16 @@ exports.check=async(p,shot,entries)=>{
  await search.fill('Hvci')
  await kind('Hvci','blocked')
  assert.equal(await row('Hvci').locator('.tweak-act').count(),0)
+ assert.match(await row('Hvci').locator('.tweak-state').innerText(),/مانع الغش/)
+ // A half-finished setting says how much is done instead of claiming that nothing is.
+ await p.evaluate(()=>{const s=window.tweakStates.LongPaths;s.current='TweakStatePartial';s.changes=[{path:'a',name:'b',before:'DWord:1',after:'DWord:1'},{path:'a',name:'c',before:'absent',after:'DWord:1'}];window.tweakStates.PowerThrottling.reason='TweakAlreadyApplied'})
+ await p.locator('.tweaks-workspace .work-heading .secondary').click()
+ await search.fill('LongPaths')
+ await kind('LongPaths','ready')
+ assert.match((await row('LongPaths').locator('.tweak-state').innerText()).replace(/[\u2066-\u2069]/g,''),/1 من 2/)
+ assert.equal((await row('LongPaths').locator('.tweak-act').innerText()).trim(),'كمّل')
+ await search.fill('PowerThrottling')
+ await kind('PowerThrottling','already')
  await search.fill('')
  await view('start')
 

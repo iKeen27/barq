@@ -48,13 +48,14 @@ const copy = {
   Clean: ['Clean Windows', 'Windows نظيف'], CleanHint: ['No ads, widgets or Edge noise', 'بدون إعلانات وإزعاج Edge'],
   Gaming: ['Gaming', 'ألعاب'], GamingHint: ['Fewer interruptions while you play', 'مقاطعات أقل وقت اللعب'],
   goalDone: ['All set', 'كله مضبوط'], goalAdd: ['to apply', 'باقي'], goalReading: ['Reading…', 'جارٍ القراءة…'],
-  applied: ['Applied by Barq', 'طبّقها Barq'],
+  applied: ['Applied by Barq', 'طبّقها Barq'], mine: ['Set on this PC', 'المضبوط عندك'], mineHint: ['Everything that already is the way we recommend, whoever set it.', 'كل شي مضبوط عندك، سواء سويته أنت أو Barq أو برنامج ثاني.'],
+  yours: ['Set by you, Windows or another tool', 'مضبوطة منك أو من Windows أو أداة ثانية'], finish: ['Finish', 'كمّل'], of: ['of', 'من'],
   recommended: ['Recommended', 'ننصح فيها'], optional: ['Your choice', 'على راحتك'], guides: ['Step by step', 'بخطوات'], top: ['Most useful for you now', 'الأنفع لك الحين'],
   allGood: ['The important ones are already set. The other sections are optional.', 'المهم كله مضبوط عندك. باقي الأقسام اختيارية.'],
   sectionAdd: ['Select the recommended', 'حدّد اللي ننصح فيها'], now: ['Now:', 'الحالي:'], notSet: ['Not applied', 'غير مطبّق'], partial: ['Partly applied', 'مطبّق جزئيًا'],
   checkTitle: ['The biggest gains are not tweaks', 'أكبر فرق ما يجي من التعديلات'], checkText: ['Monitor refresh rate, memory profile (XMP) and drivers come first. Barq checks them for you.', 'تردد الشاشة وXMP للرام والتعريفات أولًا. Barq يفحصها لك.'], checkGo: ['Check my PC', 'افحص جهازي'],
   harmful: ['Harmful', 'يضر'], useless: ['No effect', 'بدون فايدة'], search: ['Search results', 'نتائج البحث'], refresh: ['Read again', 'اقرأ من جديد'], reading: ['Reading', 'جارٍ القراءة'],
-  already: ['Already set', 'مضبوط أصلًا'], blocked: ['Unavailable', 'غير متاح'], choose: ['Choose…', 'اختر…'],
+  already: ['Already set', 'مضبوط'], blocked: ['Unavailable', 'غير متاح'], choose: ['Choose…', 'اختر…'],
   apply: ['Apply', 'طبّق'], undo: ['Undo', 'تراجع'], confirm: ['Confirm', 'أكّد'], confirmUndo: ['Confirm undo', 'أكّد التراجع'], cancel: ['Cancel', 'إلغاء'],
   set: ['Set', 'خلّه'], open: ['Open', 'افتح'], admin: ['Needs administrator approval', 'يحتاج موافقة المسؤول'],
   working: ['Working…', 'جارٍ التنفيذ…'], didApply: ['Applied and verified', 'تم التطبيق والتأكد منه'], didUndo: ['Original value is back', 'رجعت القيمة الأصلية'],
@@ -66,6 +67,11 @@ const copy = {
   selectApplied: ['Select all to undo', 'حدّد الكل للتراجع'], details: ['Details', 'التفاصيل'], values: ['values', 'قيم'],
   seconds: ['seconds', 'ثانية'], never: ['Never', 'أبدًا'], balanced: ['Balanced', 'متوازنة'], high: ['High performance', 'أداء عالٍ'], ultimate: ['Ultimate Performance', 'أقصى أداء'],
 } as const;
+// Short answers for a row that has no button. The details keep the full sentence.
+const blockedBy: Record<string, readonly [string, string]> = {
+  TweakNotInstalled: ['Not installed', 'مو مثبّت'], TweakOneGpu: ['Not needed', 'ما تحتاجه'], TweakBatteryMissing: ['No battery', 'ما فيه بطارية'], TweakBatteryBuild: ['Needs a newer Windows', 'يحتاج Windows أحدث'],
+  TweakComponentMissing: ['Not on this PC', 'مو موجود بجهازك'], TweakShellManaged: ['Set by a policy', 'تتحكم فيه سياسة'], TweakAntiCheat: ['Blocked by anti-cheat', 'يمنعه مانع الغش'], TweakAccessibilityInUse: ['In use', 'تستخدمه الحين'],
+};
 const plans: Record<string, 'balanced' | 'high' | 'ultimate'> = { 'Plan:Balanced': 'balanced', 'Plan:HighPerformance': 'high', 'Plan:UltimatePerformance': 'ultimate' };
 
 export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: string) => void; locale: 'en' | 'ar'; t: Translate; active: boolean; onSelection: (ids: string[]) => void }) {
@@ -187,6 +193,7 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
   const words = searchTerms(query);
   const applied = entries?.filter(row => states[row.Id]?.hasRecovery) ?? [];
   const shown = entries?.filter(row => !hidden.includes(row.Id)) ?? [];
+  const mine = [...applied, ...shown.filter(row => oneClick(row) && standing(row, states[row.Id]) === 'already')];
   const byLevel = (a: Entry, b: Entry) => order[guide[a.Id]?.level ?? 'taste'] - order[guide[b.Id]?.level ?? 'taste'];
   const missing = (list: Entry[]) => list.filter(row => guide[row.Id]?.best && standing(row, states[row.Id]) === 'ready' && preferred(row.Id, states[row.Id]));
   const inSection = (id: View) => shown.filter(row => guide[row.Id]?.section === id);
@@ -195,7 +202,7 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
     return { total: advised.length, done: advised.filter(row => matches(row, states[row.Id], guide[row.Id].best!)).length };
   };
   const visible = (words.length ? shown.filter(row => matchesTweak(words, row.Id, [name(row.Id), pick(guide[row.Id]?.why ?? ['', '']), t(row.Label), row.Aliases, gameSearch[row.Id]]))
-    : view === 'applied' ? applied : view === 'start' ? missing(shown).filter(row => order[guide[row.Id].level] < 2) : inSection(view)).sort(byLevel);
+    : view === 'applied' ? [...mine] : view === 'start' ? missing(shown).filter(row => order[guide[row.Id].level] < 2) : inSection(view)).sort(byLevel);
   // The start page must keep a row in place after it is applied, so its result stays readable.
   const settled = view === 'start' && !words.length ? shown.filter(row => results[row.Id] && !visible.includes(row)) : [];
   const ready = useMemo(() => entries ? plan('Apply', queue, entries, states, choices) : undefined, [entries, queue, states, choices]);
@@ -222,7 +229,7 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
     const pickable = direct && (place === 'ready' || (place === 'applied' && state?.canRestore));
     const many = direct && place === 'ready' && (state?.options.length ?? 0) > 1 && !preferred(id, state);
     const showState = place === 'already' ? say('already') : entry.Engine !== 'Registry' ? <>{say('now')} {label(state?.current ?? '')}</>
-      : state?.current === 'TweakStateOn' ? say('didApply') : say(state?.current === 'TweakStatePartial' ? 'partial' : 'notSet');
+      : state?.current === 'TweakStateOn' ? say('didApply') : state?.current === 'TweakStatePartial' && state.changes ? <>{say('partial')} <span dir={rtl ? 'rtl' : 'ltr'}><bdi>{state.changes.filter(change => change.before === change.after).length}</bdi> {say('of')} <bdi>{state.changes.length}</bdi></span></> : say('notSet');
     return <div key={id} className="tweak-row" data-id={id} data-standing={direct ? place : 'guide'} data-queued={queue.includes(id) || undefined} data-open={isOpen || undefined}>
       <div className="tweak-line">
         {direct ? <Checkbox aria-label={name(id)} checked={queue.includes(id)} disabled={!pickable || busy} onCheckedChange={() => toggle(id)} /> : <span aria-hidden="true" />}
@@ -237,7 +244,7 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
               <motion.span key={place + state?.current} className="tweak-state" data-kind={place} initial={{ scale: .7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                 exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 24 }}>
                 {place === 'applied' && <Check className="size-3" aria-hidden="true" />}
-                <bdi>{state ? showState : say('blocked')}</bdi>
+                <bdi>{state && place !== 'blocked' ? showState : pick(blockedBy[state?.reason ?? ''] ?? copy.blocked)}</bdi>
               </motion.span>
             </AnimatePresence>)}
           {many && <select aria-label={`${say('choose')} ${name(id)}`} value={choices[id] ?? ''} disabled={busy} onChange={event => choose(id, event.target.value)}>
@@ -247,7 +254,7 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
           {isRunning ? <span className="tweak-act" role="status"><LoaderCircle className="size-4 animate-spin" aria-label={say('working')} /></span>
             : direct && place === 'ready' && !many ? <button type="button" className="tweak-act primary" disabled={busy} onClick={() => ask(id, 'Apply')}>
               {entry.Admin && <ShieldAlert className="size-3.5" aria-label={say('admin')} />}
-              {entry.Engine === 'Registry' || advice?.best ? say('apply') : `${say('set')}: ${label(state!.options[0].label)}`}
+              {state?.current === 'TweakStatePartial' ? say('finish') : entry.Engine === 'Registry' || advice?.best ? say('apply') : `${say('set')}: ${label(state!.options[0].label)}`}
             </button>
             : direct && place === 'applied' && state?.canRestore ? <button type="button" className="tweak-act secondary" disabled={busy} onClick={() => ask(id, 'Restore')}>
               {entry.Admin ? <ShieldAlert className="size-3.5" aria-label={say('admin')} /> : <Undo2 className="size-3.5" aria-hidden="true" />}{say('undo')}
@@ -304,8 +311,8 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
               value={query} onChange={event => setQuery(event.target.value)} />
           </div>
           <div className="tweaks-filter-pills tweak-sections" role="group" aria-label={t('TweaksTab')}>
-            {[...sections, ...(applied.length ? [{ id: 'applied' as View, Icon: Undo2, name: copy.applied }] : [])].map(({ id, Icon, name: title }) => {
-              const left = id === 'applied' ? applied.length : id === 'start' || id === 'myths' ? 0 : missing(inSection(id)).length;
+            {[...sections, ...(mine.length ? [{ id: 'applied' as View, Icon: CheckCircle2, name: copy.mine }] : [])].map(({ id, Icon, name: title }) => {
+              const left = id === 'applied' ? mine.length : id === 'start' || id === 'myths' ? 0 : missing(inSection(id)).length;
               return <button key={id} type="button" className="filter-pill" data-view={id} data-active={view === id && !words.length} aria-pressed={view === id && !words.length}
                 onClick={() => { setView(id); setQuery(''); setExpanded(''); }}>
                 {view === id && !words.length && <motion.span layoutId="tweak-view" className="pill-glide" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
@@ -333,9 +340,9 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
                 </button>;
               })}
             </div>
-          </> : <header className="tweak-title"><div><h2>{view === 'applied' ? say('applied') : pick(sections.find(item => item.id === view)!.name)}</h2>
-            {view !== 'applied' && <p>{pick(sections.find(item => item.id === view)!.hint)}</p>}</div>
-            {view === 'applied' ? <button type="button" className="secondary" disabled={busy} onClick={() => { setDock(undefined); setQueue(applied.filter(row => states[row.Id]?.canRestore).map(row => row.Id)); }}><Undo2 className="size-4" aria-hidden="true" />{say('selectApplied')}</button>
+          </> : <header className="tweak-title"><div><h2>{view === 'applied' ? say('mine') : pick(sections.find(item => item.id === view)!.name)}</h2>
+            <p>{view === 'applied' ? say('mineHint') : pick(sections.find(item => item.id === view)!.hint)}</p></div>
+            {view === 'applied' ? applied.length > 0 && <button type="button" className="secondary" disabled={busy} onClick={() => { setDock(undefined); setQueue(applied.filter(row => states[row.Id]?.canRestore).map(row => row.Id)); }}><Undo2 className="size-4" aria-hidden="true" />{say('selectApplied')}</button>
               : progress(visible).total > 0 && !isReading && <div className="tweak-score"><ProgressRing value={progress(visible).done / progress(visible).total} size={44}><bdi dir="ltr">{progress(visible).done}/{progress(visible).total}</bdi></ProgressRing>
                 {missing(visible).length > 0 && <button type="button" className="secondary" data-section-add disabled={busy} onClick={() => { setDock(undefined); setQueue(previous => [...new Set([...previous, ...missing(visible).map(row => row.Id)])]); }}>{say('sectionAdd')} (<bdi>{missing(visible).length}</bdi>)</button>}</div>}
           </header>}
@@ -344,7 +351,7 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
             <p>{pick(myth.truth)}</p><footer><code dir="ltr">{myth.name}</code><small dir="ltr">{myth.source}</small></footer></article>)}</div>
           : <div className="tweaks-groups">
             {!visible.length && !settled.length && <div className="tweak-group"><p className="p-4" role="status">{isReading ? say('reading') : view === 'applied' && !words.length ? say('none') : view === 'start' && !words.length ? say('allGood') : t('TweakPersonalSearchEmpty')}</p></div>}
-            {(view === 'start' || view === 'applied' || view === 'fix' || words.length ? [['top', [...settled, ...visible]] as const]
+            {(view === 'applied' && !words.length ? [['applied', applied] as const, ['yours', mine.slice(applied.length)] as const] : view === 'start' || view === 'fix' || words.length ? [['top', [...settled, ...visible]] as const]
               : [['recommended', visible.filter(row => guide[row.Id]?.best)] as const, ['optional', visible.filter(row => !guide[row.Id]?.best && oneClick(row))] as const, ['guides', visible.filter(row => !guide[row.Id]?.best && !oneClick(row))] as const])
               .map(([key, rows]) => rows.length > 0 && <section key={key} className="tweak-group" data-group={key}>
                 {(key !== 'top' || view === 'start') && !words.length && <header className="tweak-group-header"><h2>{say(key)}</h2><bdi className="tweak-group-count">{rows.length}</bdi></header>}

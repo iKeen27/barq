@@ -159,7 +159,8 @@ foreach ($item in $items | Where-Object Id -NotIn 'WindowsColors','WindowSnappin
         $hive.policies[$path]=$policy
         $blocked=Read-Preview
         Assert-Equal $blocked.options.Count 0
-        Assert-Equal $blocked.reason TweakShellManaged
+        # These policies turn the feature off, so the preview says the goal is already reached.
+        Assert-Equal $blocked.reason $(if ($item.Id -in 'AppLaunchTracking','PersonalizedOffers','SettingsSuggestedContent') {'TweakPolicyOff'} else {'TweakShellManaged'})
         Assert-Equal (& $engine @params | ConvertFrom-Json).status TweakExternalChange
         $hive.policies.Clear()
     }

@@ -77,7 +77,13 @@ $findings = @(switch ($Section) {
     }
     'firmware' {
         Read-Finding 'biosVersion' 'Win32_BIOS.SMBIOSBIOSVersion' { (Get-CimInstance Win32_BIOS -Property SMBIOSBIOSVersion -OperationTimeoutSec 5).SMBIOSBIOSVersion }
-        Read-Finding 'secureBoot' 'Confirm-SecureBootUEFI' { Confirm-SecureBootUEFI -ErrorAction Stop } 'Boolean'
+        Read-Finding 'secureBoot' 'Confirm-SecureBootUEFI' {
+            try { Confirm-SecureBootUEFI -ErrorAction Stop }
+            catch [UnauthorizedAccessException] {
+                # The cmdlet needs an administrator. Windows also publishes the same state for everyone.
+                [bool](Get-ItemPropertyValue 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State' -Name UEFISecureBootEnabled -ErrorAction Stop)
+            }
+        } 'Boolean'
         New-Finding 'memoryProfile' 'unavailable' 'XMP / EXPO profile state'
     }
 })

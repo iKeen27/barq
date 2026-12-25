@@ -41,7 +41,39 @@ Remove-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kern
 $null = New-Item 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences' -Force
 Set-ItemProperty 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences' DirectXUserGlobalSettings 'AutoHDREnable=1;SwapEffectUpgradeEnable=0;'
 foreach ($pair in @('StickyKeys','510'),@('Keyboard Response','126'),@('ToggleKeys','62')) { Set-ItemProperty ('HKCU:\Control Panel\Accessibility\' + $pair[0]) Flags $pair[1] }
-Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' NoAutoRebootWithLoggedOnUsers,AUOptions -ErrorAction SilentlyContinue
+foreach ($name in 'NoAutoRebootWithLoggedOnUsers','AUOptions','NoAutoUpdate') { Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' $name -ErrorAction SilentlyContinue }
+Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' AllowTelemetry -ErrorAction SilentlyContinue
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' HibernateEnabled 1 -Type DWord
+$null = New-Item 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' -Force
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' Enabled 1 -Type DWord
+Set-ItemProperty 'Registry::HKEY_USERS\.DEFAULT\Control Panel\Keyboard' InitialKeyboardIndicators '0'
+# Brave tweaks only show when Brave exists. An empty file is enough for that check.
+$null = New-Item (Join-Path $env:ProgramFiles 'BraveSoftware\Brave-Browser\Application\brave.exe') -ItemType File -Force
+
+# Settings reached another way must read as done. The table comes from the engine, so new entries are covered too.
+$engineText = [Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$null)
+foreach ($statement in $engineText.EndBlock.Statements) {
+    if ($statement -is [Management.Automation.Language.AssignmentStatementAst] -and $statement.Left.Extent.Text -in '$policy','$control','$services','$user','$otherWays') { . ([scriptblock]::Create($statement.Extent.Text)) }
+}
+$ways = 0
+foreach ($id in $otherWays.Keys) {
+    $scope = if ($id -eq 'AdvertisingId') { 'Account' } else { 'Machine' }
+    Confirm-That $id 'starts as not done' ((Read-State $scope $id).reason -ne 'TweakAlreadyApplied')
+    foreach ($way in $otherWays[$id]) {
+        $path,$name,$wanted = $way.Split('|')
+        $native = 'Registry::' + $path.Replace('HKSID\',"HKEY_USERS\$sid\").Replace('HKLM\','HKEY_LOCAL_MACHINE\')
+        $key = Get-Item -LiteralPath $native -ErrorAction SilentlyContinue
+        $had = $key -and $key.GetValueNames() -contains $name
+        $old = if ($had) { $key.GetValue($name) }
+        if (!$key) { $null = New-Item $native -Force }
+        Set-ItemProperty -LiteralPath $native -Name $name -Value ([int]$wanted.Split(':')[1]) -Type DWord
+        Confirm-That $id "seen through $name" ((Read-State $scope $id).reason -eq 'TweakAlreadyApplied')
+        if ($had) { Set-ItemProperty -LiteralPath $native -Name $name -Value $old } else { Remove-ItemProperty -LiteralPath $native -Name $name }
+        if (!$key) { Remove-Item -LiteralPath $native }
+        $ways++
+    }
+}
+Write-Host "$ways equivalent settings recognised"
 
 $tested = 0
 foreach ($scope in 'Account','Machine') {

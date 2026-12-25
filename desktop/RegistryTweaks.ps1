@@ -82,6 +82,22 @@ $absentOnly = 'AutoReboot','SettingsHome'
 # These describe an existing Windows component, so a missing key means the tweak does not apply.
 $needsKey = @{ TelemetryService=($services+'\DiagTrack'); LocationAccess='HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location' }
 
+# Rows that only polish the result. The tweak already counts as done without them.
+$extras = @{ OptionalDiagnostics=@(1); BsodVerbose=@(1); PerformanceEffects=@(3); WindowsSuggestions=@(13); StartupDelay=@(1); RecallSnapshots=@(1); ActivityHistory=@(1,2); StartBing=@(1) }
+# Other places where Windows, another tool or the user can reach the same result. Any one of them is enough.
+$otherWays = @{
+    AdvertisingId = @(($policy+'\AdvertisingInfo|DisabledByGroupPolicy|DWord:1'))
+    ConsumerFeatures = @('HKSID\Software\Policies\Microsoft\Windows\CloudContent|DisableWindowsSpotlightFeatures|DWord:1')
+    CompanionApps = @('HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata|PreventDeviceMetadataFromNetwork|DWord:1')
+    BackgroundApps = @('HKSID\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications|GlobalUserDisabled|DWord:1')
+    FastStartup = @(($control+'\Power|HibernateEnabled|DWord:0'))
+    AutoReboot = @(($policy+'\WindowsUpdate\AU|NoAutoUpdate|DWord:1'))
+    OptionalDiagnostics = @(($policy+'\DataCollection|AllowTelemetry|DWord:1'))
+    LocationAccess = @(($policy+'\LocationAndSensors|DisableLocation|DWord:1'))
+    DeliveryOptimization = @(($policy+'\DeliveryOptimization|DODownloadMode|DWord:99'),($policy+'\DeliveryOptimization|DODownloadMode|DWord:100'))
+    StartBing = @(($policy+'\Explorer|DisableSearchBoxSuggestions|DWord:1'))
+}
+
 $tweaks = if ($Scope -eq 'Machine') { $machineTweaks } else { $accountTweaks }
 $ownSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 if (!$Sid) { $Sid = $ownSid }
@@ -213,6 +229,52 @@ function ConvertTo-UndoText($Id,$Record) {
     $lines += '', ('[' + (& $expand $recordKey) + ']'), ($quote + (Get-RecordName $Id) + $quote + '=-'), ''
     $lines -join [Environment]::NewLine
 }
+function Test-SameValue($Path,$Name,$Wanted) {
+    # A number means the same thing whether it was saved as DWord or QWord.
+    try { ((Read-TweakValue (Resolve-TweakPath $Path) $Name) -replace '^QWord:','DWord:') -ceq ($Wanted -replace '^QWord:','DWord:') } catch { $false }
+}
+function Test-TweakDone($Id,$Rows) {
+    $left = @(for ($i=0; $i -lt $Rows.Count; $i++) {
+        if ($i -in $extras[$Id] -or (Test-SameValue $Rows[$i].path $Rows[$i].name $Rows[$i].after)) { continue }
+        # Edge and Brave read the same policy from the account as well.
+        if ($Id -match '^(Edge|Brave)' -and (Test-SameValue $Rows[$i].path.Replace('HKLM\','HKSID\') $Rows[$i].name $Rows[$i].after)) { continue }
+        $i
+    })
+    if (!$left.Count) { return $true }
+    foreach ($way in $otherWays[$Id]) { $path,$name,$wanted = $way.Split('|'); if (Test-SameValue $path $name $wanted) { return $true } }
+    $first = $Rows[0].before
+    switch ($Id) {
+        # The list can hide many pages at once.
+        'SettingsHome' { $first -match '^String:hide:(.*;)?home(;|$)' }
+        # Windows asks first in modes 2 and 3, so it cannot restart by surprise either.
+        'AutoReboot' { $first -ceq 'DWord:1' -and $Rows[1].before -match '^DWord:[234]$' }
+        # Bit 2 is Num Lock. The other bits belong to Windows.
+        'StartupNumLock' { $first -match '^String:(\d{1,10})$' -and ([long]$Matches[1] -band 2) }
+        # Click to Do reached 24H2 with revision 3915. Older revisions have nothing to turn off.
+        'RecallSnapshots' {
+            $build = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+            $first -ceq 'DWord:1' -and [int]$build.CurrentBuild -le 26100 -and $build.UBR -lt 3915
+        }
+        # Windows writes this value when it turns the protection on. The running state settles an absent one.
+        'Hvci' {
+            if ($first -ceq 'absent') {
+                try { 2 -notin @((Get-CimInstance -Namespace root/Microsoft/Windows/DeviceGuard -ClassName Win32_DeviceGuard -ErrorAction Stop).SecurityServicesRunning) } catch { $false }
+            }
+        }
+    }
+}
+# These answers depend on the signed-in account, so only the preview uses them.
+function Get-BrowserBlock($Id) {
+    $vendor = if ($Id -like 'Edge*') { 'Microsoft\Edge' } elseif ($Id -like 'Brave*') { 'BraveSoftware\Brave-Browser' } else { return }
+    $file = $vendor + '\Application\' + $(if ($Id -like 'Edge*') {'msedge.exe'} else {'brave.exe'})
+    $local = [Environment]::GetFolderPath('LocalApplicationData')
+    if (!@([Environment]::GetFolderPath('ProgramFilesX86'),[Environment]::GetFolderPath('ProgramFiles'),$local | Where-Object { [IO.File]::Exists((Join-Path $_ $file)) }).Count) { return 'TweakNotInstalled' }
+    if ($Id -notlike '*BackgroundApps') { return }
+    try {
+        $saved = [IO.File]::ReadAllText((Join-Path $local ($vendor + '\User Data\Local State'))) | ConvertFrom-Json
+        if ($saved.background_mode.enabled -eq $false) { 'TweakAlreadyApplied' }
+    } catch { $null = $_ }
+}
 function Get-TweakBlock($Id,$States) {
     if ($Id -eq 'Hvci') {
         $guard = @(Get-Service -Name vgc,vgk,faceit,FACEITService -ErrorAction SilentlyContinue)
@@ -228,7 +290,7 @@ function Get-TweakBlock($Id,$States) {
     if ($Id -eq 'HagsOn' -and $States[0] -eq 'absent') { return 'TweakComponentMissing' }
     if ($Id -eq 'KeyboardPopups') {
         # Bit 1 means the feature itself is in use. Bit 4 is the keyboard shortcut that opens the window.
-        $flags = @($States | ForEach-Object { if ($_ -match '^String:(\d{1,6})$') { [int]$Matches[1] } else { 4 } })
+        $flags = @($States | ForEach-Object { if ($_ -match '^(String|DWord):(\d{1,6})$') { [int]$Matches[2] } else { 4 } })
         if (@($flags | Where-Object { $_ -band 1 }).Count) { return 'TweakAccessibilityInUse' }
         if (!@($flags | Where-Object { $_ -band 4 }).Count) { return 'TweakAlreadyApplied' }
     }
@@ -261,7 +323,8 @@ function Get-TweakPreview($Id) {
         } catch { $reason = 'TweakShellInvalid' }
     } elseif ($current -eq 'TweakStateOn') { $reason = 'TweakAlreadyApplied' }
     else {
-        $reason = Get-TweakBlock $Id @($rows.before)
+        $reason = if (Test-TweakDone $Id $rows) { 'TweakAlreadyApplied' } else { Get-TweakBlock $Id @($rows.before) }
+        if ($Action -eq 'Inspect') { $browser = Get-BrowserBlock $Id; if ($browser) { $reason = $browser } }
         if ($reason -eq 'TweakAlreadyApplied') { $current = 'TweakStateOn' }
         if (!$reason) { $options = @(@{value='On';label='TweakStateOn'}) }
     }

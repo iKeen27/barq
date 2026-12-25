@@ -48,6 +48,17 @@ foreach ($file in @(Get-ChildItem -LiteralPath $manifests -File -Filter '*.item'
     } catch { continue }
 }
 
+# The current Epic launcher keeps no manifests in the shared folder. Windows still lists the game as installed.
+if (!$installTargets.Count) {
+    foreach ($entry in @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue)) {
+        $name = $entry.PSObject.Properties['DisplayName']
+        $location = $entry.PSObject.Properties['InstallLocation']
+        if (!$name -or $name.Value -cne 'Fortnite' -or !$location -or $location.Value -notmatch '^\w:\\') { continue }
+        try { $path = [IO.Path]::GetFullPath((Join-Path $location.Value "FortniteGame\Binaries\Win64\$binary")) } catch { continue }
+        if ([IO.File]::Exists($path)) { $null = $candidates.Add($path); $null = $installTargets.Add($path) }
+    }
+}
+
 $status = 'NotFound'
 $path = $null
 $stateToken = $null

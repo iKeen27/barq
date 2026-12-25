@@ -1579,5 +1579,13 @@
   "FixInstaller": "إعادة تسجيل WinGet",
   "DiskScan": "فحص القرص بـCHKDSK",
   "DiskScanStarted": "بدأ فحص القرص. اطلع على النتيجة في Command Prompt.",
-  "DiskScanCancelled": "أُلغي فحص القرص."
+  "DiskScanCancelled": "أُلغي فحص القرص.",
+  "TweakNotInstalled": "البرنامج مو مثبّت على هذا الجهاز، فما له داعي.",
+  "TweakOneGpu": "جهازك فيه كرت شاشة واحد، فاللعبة تستخدمه أصلًا.",
+  "TweakPolicyOff": "مطفي بسياسة في Windows، فما يحتاج شي منك.",
+  "UpdateModeOn": "تشغيل تحديثات Windows",
+  "UpdateModeSafe": "تحديثات Windows: أمان فقط",
+  "UpdateModeOff": "إيقاف تحديثات Windows نهائيًا",
+  "UpdateModeOriginal": "استرجاع إعدادات تحديث Windows الأصلية",
+  "SysDefender": "الحماية من الفيروسات"
 }

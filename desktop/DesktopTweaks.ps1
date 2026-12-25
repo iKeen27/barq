@@ -374,6 +374,14 @@ function Get-Preview {
         }
         $canRestore = $state.canRestore
         $reason = $state.reason
+        if (!$state.hasRecovery) {
+            # A disabled service and a stored override are the result this tweak aims for, whoever set them.
+            if ($Id -eq 'SysMain' -and $state.serviceSummary -match '^Stopped / (Disabled|Manual)$') {
+                $current = 'SysMainStateStopped'; $options = @(); $reason = 'TweakAlreadyApplied'
+            }
+            if ($Id -eq 'Mpo' -and $current -ceq 'MpoOverrideStored') { $reason = 'TweakAlreadyApplied' }
+            if ($Id -like '*Dc' -and !$state.state -and !@(Get-CimInstance Win32_Battery -Property DeviceID -ErrorAction SilentlyContinue).Count) { $reason = 'TweakBatteryMissing' }
+        }
         $recovery = "%LOCALAPPDATA%\Barq\GamingRecovery\$Id\GamingSetting.ps1 -Id $Id -Action Restore"
         $recoveryFolder = "GamingRecovery\$Id"
     } elseif ($entry.Tier -eq 'Direct') {
@@ -396,10 +404,14 @@ function Get-Preview {
                 $current = 'Graphics' + $state.preference
                 $context = $state.executable
                 if ($state.canApply) { $options = @(New-Choice 'HighPerformance' 'GraphicsHighPerformance') }
+                elseif ($state.preference -ceq 'NotFound') { $reason = 'TweakNotInstalled' }
+                elseif (!$state.hasRecovery -and @($state.adapters).Count -eq 1) { $reason = 'TweakOneGpu' }
             }
             'BackgroundRecording' {
                 $current = $state.preference
                 if ($state.canDisable) { $options = @(New-Choice 'Off' 'Off') }
+                # Game recording is off for the whole PC or the account, so background recording cannot run.
+                elseif (!$state.hasRecovery -and ($state.policy -ceq 'Off' -or $state.gameRecording -ceq 'Off')) { $current = 'Off'; $reason = 'TweakAlreadyApplied' }
             }
             'XboxStartup' {
                 $current = $state.state

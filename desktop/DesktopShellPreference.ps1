@@ -353,6 +353,11 @@ $preview = Get-ShellPreview
 if ($Action -eq 'Inspect') {
     $preview.current = Get-ShellLabel $preview.current
     $preview.original = Get-ShellLabel $preview.original
+    # Each of these policies turns the feature off, whatever the saved preference says.
+    if ($preview.reason -ceq 'TweakShellManaged' -and $Id -in 'AppLaunchTracking','PersonalizedOffers','SettingsSuggestedContent') {
+        $preview.current = 'Off'
+        $preview.reason = 'TweakPolicyOff'
+    }
     return $preview
 }
 if (!$Expected -and $Action -eq 'Restore' -and $PSCommandPath -ieq $helper) { $Expected = $preview.token }

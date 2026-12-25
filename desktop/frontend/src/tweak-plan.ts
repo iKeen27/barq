@@ -37,6 +37,9 @@ export function matches(entry: Entry, state: Preview | null | undefined, target:
 // The recommended choice, when this PC offers it.
 export const preferred = (id: string, state: Preview | null | undefined) => state?.options.find(option => option.value === guide[id]?.best)?.value;
 
+// Reasons that mean the result is already there, whoever set it.
+const settled = ['TweakAlreadyApplied', 'TweakTemplateAlreadySet', 'TweakPolicyOff'];
+
 export type Standing = 'reading' | 'applied' | 'already' | 'ready' | 'blocked';
 export function standing(entry: Entry, state: Preview | null | undefined): Standing {
   if (state === undefined) return 'reading';
@@ -44,7 +47,7 @@ export function standing(entry: Entry, state: Preview | null | undefined): Stand
   if (state.hasRecovery) return 'applied';
   const best = guide[entry.Id]?.best;
   // The recommended state counts as done. Barq must not offer the way back as if it were an improvement.
-  if (state.reason === 'TweakAlreadyApplied' || best && matches(entry, state, best)) return 'already';
+  if (settled.includes(state.reason ?? '') || best && matches(entry, state, best)) return 'already';
   return state.options.length ? 'ready' : 'blocked';
 }
 
