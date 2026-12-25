@@ -72,6 +72,58 @@ internal static class SystemTools
         return Task.FromResult<object>(new { token });
     }
 
+    // Runs the embedded definitions only. The request carries tweak names and the state hashes the user reviewed.
+    internal static async Task<bool> RunMachineTweaks(string mode, string items)
+    {
+        using var input = typeof(SystemTools).Assembly.GetManifestResourceStream("Barq.RegistryTweaks.ps1") ?? throw new InvalidOperationException();
+        var body = await new StreamReader(input).ReadToEndAsync();
+        var sid = System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value;
+        var script = "& {\r\n" + body + $"\r\n}} -Scope Machine -Action {mode} -Sid {sid} -Items '{items}'";
+        if (script.Contains('"') || script.Length > 30000) throw new InvalidOperationException();
+        try
+        {
+            using var worker = Process.Start(new ProcessStartInfo(Path.Combine(SystemDir, @"WindowsPowerShell\v1.0\powershell.exe"))
+            {
+                WorkingDirectory = SystemDir, UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden,
+                Arguments = "-NoLogo -NoProfile -NonInteractive -Command \"" + script + "\""
+            }) ?? throw new InvalidOperationException();
+            await worker.WaitForExitAsync();
+            return true;
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return false; }
+    }
+
+    // Windows restarts the shell by itself. Start it only when that did not happen.
+    internal static async Task RestartExplorer()
+    {
+        using var current = Process.GetCurrentProcess();
+        var session = current.SessionId;
+        foreach (var shell in Process.GetProcessesByName("explorer"))
+            using (shell) if (shell.SessionId == session) shell.Kill();
+        for (var i = 0; i < 10; i++)
+        {
+            await Task.Delay(500);
+            var running = Process.GetProcessesByName("explorer");
+            var found = running.Any(p => p.SessionId == session);
+            foreach (var p in running) p.Dispose();
+            if (found) return;
+        }
+        using (Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"))) { }
+    }
+
+    internal static async Task<string> RestartToFirmware()
+    {
+        try
+        {
+            using var worker = Process.Start(new ProcessStartInfo(Path.Combine(SystemDir, "shutdown.exe"), "/r /fw /t 5")
+                { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden, WorkingDirectory = SystemDir })
+                ?? throw new InvalidOperationException();
+            await worker.WaitForExitAsync();
+            return worker.ExitCode == 0 ? "FirmwareRestarting" : "FirmwareUnsupported";
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return "Cancelled"; }
+    }
+
     internal static async Task<string> Run(string[]? ids,string? token)
     {
         var review = pending;

@@ -22,7 +22,7 @@ exports.check=async(p,shot)=>{
   await dialog.waitFor({state:'hidden'})
   await p.waitForFunction(()=>document.activeElement.matches('.updates-page .sys-item'))
  }
- await nav(7)
+ await nav(8)
  await wait('None')
  assert.equal(await page.locator('.sys-event').count(),2)
  assert.equal(await page.locator('.sys-grid button').count(),5)

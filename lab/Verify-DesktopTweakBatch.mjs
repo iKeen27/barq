@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { advancedReview, inspectBatch, planBatch, presets, runBatch, supportsBatch } from '../desktop/frontend/src/tweak-batch.ts';
+import { goals, goalProgress, matches, oneClick, plan, planned, run, standing } from '../desktop/frontend/src/tweak-plan.ts';
 import { referenceNames, searchTerms, matchesTweak } from '../desktop/frontend/src/tweak-search.ts';
 
 const root = resolve(import.meta.dirname, '..');
@@ -18,7 +18,7 @@ const env = { ...process.env };
 // Let Windows PowerShell resolve its own inbox modules when Node inherits PowerShell 7 paths.
 delete env.PSModulePath;
 const catalog = JSON.parse(execFileSync('powershell.exe', ['-NoProfile','-ExecutionPolicy','Bypass','-File', script, '-Action','Catalog'], { encoding:'utf8', env }));
-const entries = catalog.filter(supportsBatch);
+const entries = catalog.filter(oneClick);
 const find = id => catalog.find(entry => entry.Id === id);
 // Keep this inventory independent of search aliases so a deleted alias fails verification.
 const groups = {
@@ -49,7 +49,7 @@ function route(row) {
 }
 const report = ['# Tweaks screenshot coverage', '',
   'Source audit only. Reference names describe the screenshots. The Barq column shows the actual scope. Direct entries still require a supported device and a valid preview. Removal depends on Windows support and separate confirmation.',
-  '', 'Minimal and Standard propose values. Advanced queues reviews. Clear resets selection. Select backed-up tweaks finds Barq recovery files only. Group Apply and Restore cover ' + entries.length + ' eligible settings. DNS and removal remain separate.',
+  '', 'Goals propose a starting list that the user can edit. One review applies any mix of the ' + entries.length + ' eligible settings. DNS and removal remain separate.',
   '', 'Power plans are limited to available plans. The AI entry covers Copilot and Recall only. AppX and Widgets use Windows for removal. O&O opens the publisher site.'];
 const totals = {};
 for (const [group, ids] of Object.entries(groups)) {
@@ -60,7 +60,7 @@ for (const [group, ids] of Object.entries(groups)) {
     const kind = route(first);
     totals[kind]=(totals[kind] ?? 0)+1;
     assert.ok(rows.every(row => referenceNames[row.Id] === referenceNames[first.Id] && route(row) === kind));
-    report.push('| ' + [referenceNames[first.Id],rows.map(row=>locales[1][row.Label]).join(' / '),kind,rows.every(supportsBatch)?'Yes':'No'].join(' | ') + ' |');
+    report.push('| ' + [referenceNames[first.Id],rows.map(row=>locales[1][row.Label]).join(' / '),kind,rows.every(oneClick)?'Yes':'No'].join(' | ') + ' |');
   }
 }
 assert.equal(Object.values(totals).reduce((a,b)=>a+b,0),69);
@@ -73,106 +73,67 @@ assert.ok(matchesTweak(searchTerms('Right Click Menu Previous Layout'), 'Classic
 assert.ok(matchesTweak(searchTerms('تسارع الماوس'), 'PointerPrecision', [find('PointerPrecision').Aliases]));
 assert.ok(matchesTweak(searchTerms('الصفحة الرئيسية'), 'ExplorerHome', ['الصّفحة الرئيسية']));
 assert.ok(!matchesTweak(searchTerms('BitLocker'), 'RemoveEdge', []));
-assert.equal(entries.length, 17);
-for (const id of advancedReview) assert.equal(find(id).Category, 'Advanced');
-for (const name of ['Minimal','Standard','Competitive']) {
-  for (const id of Object.keys(presets[name])) assert.ok(supportsBatch(find(id)));
+assert.equal(entries.length, 71);
+
+const T = 'A'.repeat(64);
+const off = value => ({ token: T, current: 'Before', options: [{ value, label: value }], hasRecovery: false, canRestore: false });
+const applied = { token: T, current: 'TweakStateOn', options: [], hasRecovery: true, canRestore: true };
+for (const [name, goal] of Object.entries(goals)) {
+  for (const [id, target] of Object.entries(goal)) {
+    const entry = find(id);
+    assert.ok(entry && oneClick(entry), `${name} ${id}`);
+    if (entry.Engine === 'Registry') assert.equal(target, 'On', id);
+    assert.notEqual(entry.Category, 'Experimental', `${id} must stay a separate choice`);
+  }
+  const states = Object.fromEntries(Object.entries(goal).map(([id, target]) => [id, off(target)]));
+  assert.deepEqual(goalProgress(goal, catalog, states), { done: 0, missing: Object.keys(goal), total: Object.keys(goal).length });
+  const work = plan('Apply', Object.keys(goal), catalog, states, goal);
+  assert.deepEqual(work.skipped, {});
+  assert.deepEqual(planned(work).sort(), Object.keys(goal).sort());
+  for (const item of work.machine) assert.equal(find(item.split(':')[0]).Admin, true);
+  for (const item of work.account) assert.equal(find(item.split(':')[0]).Admin, false);
 }
-const source = ['tweak-batch.ts','tweak-batch-sheet.tsx','tweaks.tsx'].map(file =>
-  readFileSync(local('desktop/frontend/src/' + file), 'utf8')).join('\n');
-for (const language of ['ar', 'en']) {
-  const locale = JSON.parse(readFileSync(local('ui/' + language + '.json'), 'utf8').replace(/^\uFEFF/, ''));
-  const keys = [...source.matchAll(/['"](TweakBatch[A-Za-z]+)['"]/g)].map(match => match[1]);
-  for (const name of Object.keys(presets)) keys.push('TweakBatch' + name);
-  for (const row of entries) keys.push(row.Label, row.Restart, row.Warning, 'TweakHover' + row.Id);
-  for (const key of keys) assert.ok(locale[key], language + ' ' + key);
-}
-const token = 'A'.repeat(64);
-const preview = { token, current:'On', options:[{value:'Off', label:'Off'}], hasRecovery:false, canRestore:false };
-const saved = { ...preview, hasRecovery:true, canRestore:true, options:[] };
-const personal = {
-  WindowsColors: ['ColorsLight','TweakDarkWindows'],
-  ExplorerExtensions: ['ExplorerHide','ExplorerShow'],
-  ExplorerHiddenItems: ['ExplorerShow','ExplorerHide'],
-  TaskbarAlignment: ['ExplorerLeft','ExplorerCenter'],
-  TaskView: ['ExplorerShow','ExplorerHide'],
+
+// Every reason to leave an item alone is reported, and nothing unsafe reaches the bridge.
+const skip = (mode, id, state, choices = {}) => {
+  const work = plan(mode, [id], catalog, { [id]: state }, choices);
+  assert.deepEqual(planned(work), [], id);
+  return work.skipped[id];
 };
-const selected = [], backups = [];
-for (const [id, [current, value]] of Object.entries(personal)) {
-  const entry = find(id);
-  assert.ok(supportsBatch(entry));
-  assert.ok(Object.values(presets).every(preset => !(id in preset)));
-  const row = await inspectBatch(entry,'apply',undefined,async () =>
-    ({ ...preview, current, options:[{value,label:value}] }));
-  assert.deepEqual(planBatch([row],'apply'),[]);
-  selected.push({...row, choice:value});
-  const backup = await inspectBatch(entry,'restore',undefined,async () =>
-    ({ ...saved,current:value,original:current }));
-  backups.push(backup);
-  const conflict = await inspectBatch(entry,'restore',undefined,async () =>
-    ({ ...saved,canRestore:false,reason:'TweakExternalChange' }));
-  assert.equal(conflict.skip,'TweakExternalChange');
-  assert.deepEqual(planBatch([conflict],'restore'),[]);
+for (const entry of catalog.filter(row => !oneClick(row))) assert.equal(skip('Apply', entry.Id, off('On')), 'TweakBatchIndividual');
+assert.equal(skip('Apply', 'Unknown', off('On')), 'TweakBatchIndividual');
+assert.equal(skip('Apply', 'LongPaths', null), 'TweakError');
+assert.equal(skip('Apply', 'LongPaths', { ...off('On'), token: 'short' }), 'TweakError');
+assert.equal(skip('Apply', 'LongPaths', applied), 'TweakRestoreBefore');
+assert.equal(skip('Apply', 'LongPaths', { ...off('On'), current: 'TweakStateOn' }), 'TweakBatchSame');
+assert.equal(skip('Apply', 'Hvci', { ...off('On'), options: [], reason: 'TweakAntiCheat' }), 'TweakAntiCheat');
+assert.equal(skip('Apply', 'TaskbarSearch', { ...off('A'), options: [{ value: 'A' }, { value: 'B' }] }), 'TweakBatchPick');
+assert.equal(skip('Apply', 'LongPaths', off('On'), { LongPaths: 'Invalid' }), 'TweakBatchPick');
+assert.equal(skip('Restore', 'LongPaths', off('On')), 'TweakBatchNoBackup');
+assert.equal(skip('Restore', 'LongPaths', { ...applied, canRestore: false, reason: 'TweakExternalChange' }), 'TweakExternalChange');
+assert.deepEqual([undefined, null, applied, { ...off('On'), options: [], reason: 'TweakAlreadyApplied' }, off('On'), { ...off('On'), options: [] }].map(standing),
+  ['reading', 'blocked', 'applied', 'already', 'ready', 'blocked']);
+assert.ok(matches(find('PointerPrecision'), { ...off('0'), current: 'Off' }, '0'));
+
+// Machine work asks first. One failure is reported on its own and the rest continues.
+const ids = ['TelemetryService', 'LongPaths', 'MenuDelay', 'TaskView', 'EndTask'];
+const states = Object.fromEntries(ids.map(id => [id, off(id === 'TaskView' ? 'ExplorerHide' : 'On')]));
+for (const mode of ['Apply', 'Restore']) {
+  const seen = [], reports = {};
+  const work = plan(mode, [...ids, 'LongPaths'], catalog, mode === 'Apply' ? states : Object.fromEntries(ids.map(id => [id, applied])), {});
+  await run(mode, work, async (action, value, items) => {
+    seen.push([action, value, items]);
+    if (action === 'tweakGroup' && value.startsWith('Machine')) return { results: { TelemetryService: mode === 'Apply' ? 'ExplorerApplied' : 'ExplorerRestored', LongPaths: 'TweakCancelled' }, states: {} };
+    if (action === 'tweakGroup') throw Error();
+    if (action === 'tweakStates') return { [items[0]]: applied };
+    return { status: value === 'TaskView' ? 'TweakExternalChange' : mode === 'Apply' ? 'ExplorerApplied' : 'ExplorerRestored' };
+  }, (id, status, done) => { reports[id] = [status, done]; });
+  const good = mode === 'Apply' ? 'ExplorerApplied' : 'ExplorerRestored';
+  assert.deepEqual(reports, { TelemetryService: [good, true], LongPaths: ['TweakCancelled', false], MenuDelay: ['TweakError', false],
+    TaskView: ['TweakExternalChange', false], EndTask: [good, true] });
+  assert.deepEqual(seen.map(call => call[1]), [`Machine:${mode}`, `Account:${mode}`, 'TaskView', undefined, 'EndTask', undefined]);
+  assert.deepEqual(seen[0][2], ['TelemetryService:' + T, 'LongPaths:' + T]);
+  assert.deepEqual(seen[2][2], mode === 'Apply' ? [T, 'ExplorerHide'] : [T]);
 }
-for (const [mode, group] of [['apply',selected],['restore',backups]]) {
-  const operations = planBatch(group,mode);
-  assert.deepEqual(operations.map(op => op.id), Object.keys(personal));
-  assert.ok(await runBatch(mode,operations,async (action,id,args) => {
-    assert.equal(action,mode === 'apply' ? 'tweakApply' : 'tweakRestore');
-    assert.deepEqual(args,mode === 'apply' ? [token,personal[id][1]] : [token]);
-    return {status:mode === 'apply' ? 'ExplorerApplied' : 'ExplorerRestored'};
-  }, () => {}));
-}
-const rows = [];
-for (const entry of catalog.filter(row => !supportsBatch(row))) {
-  let inspected = false;
-  const row = await inspectBatch(entry,'apply','Off',async () => { inspected = true; return preview; });
-  assert.equal(inspected, false);
-  assert.deepEqual(planBatch([{...row, skip:undefined, preview, choice:'Off'}], 'apply'), []);
-}
-for (const [id, target] of Object.entries(presets.Standard)) {
-  rows.push(await inspectBatch(find(id), 'apply', target, async () => preview));
-}
-const entry = rows[0].entry;
-const manual = await inspectBatch(entry, 'apply', undefined, async () => preview);
-const same = await inspectBatch(entry, 'apply', 'Off', async () => ({...preview, current:'Off'}));
-const unreadable = await inspectBatch(entry, 'apply', 'Off', async () => { throw Error(); });
-const blocked = await inspectBatch(entry,'restore',undefined,async () => ({ ...saved,canRestore:false }));
-assert.equal(same.skip,'TweakBatchSame');
-assert.equal(unreadable.skip,'TweakError');
-assert.deepEqual(planBatch([manual, same, unreadable, {...manual,choice:'invalid'}],'apply'),[]);
-assert.deepEqual(planBatch([blocked, manual],'restore'),[]);
-const jobs = planBatch([...rows, rows[0]],'apply');
-assert.equal(jobs.length,4);
-const calls = [];
-const statuses = {};
-assert.equal(await runBatch('apply',jobs, async (action,id,args) => {
-  assert.equal(action,'tweakApply');
-  assert.deepEqual(args,[token,'Off']);
-  calls.push(id);
-  return { status:calls.length === 1 ? 'ExplorerApplied' : 'TweakExternalChange' };
-}, (id,status) => { statuses[id]=status; }), false);
-assert.equal(calls.length,2);
-assert.deepEqual(Object.values(statuses),['ExplorerApplied','TweakExternalChange','TweakBatchNotRun','TweakBatchNotRun']);
-const restore = await inspectBatch(entry,'restore',undefined,async () => saved);
-assert.equal(await runBatch('restore',planBatch([restore],'restore'),async (action,id,args) => {
-  assert.equal(action,'tweakRestore');
-  assert.equal(id,entry.Id);
-  assert.deepEqual(args,[token]);
-  return {status:'ExplorerRestored'};
-}, () => {}),true);
-const games = [];
-for (const [id, target] of Object.entries(presets.Competitive)) {
-  games.push(await inspectBatch(find(id),'apply',target,async () =>
-    ({ ...preview, current:'Unknown', options:[{value:target,label:target}] })));
-}
-const gameJobs = planBatch(games,'apply');
-assert.equal(gameJobs.length,3);
-const gameResults = {GameMode:'GameModeApplied',BackgroundRecording:'RecordingDisabled',FortniteGraphics:'GraphicsApplied'};
-assert.equal(await runBatch('apply', gameJobs, async (_,id) => ({status:gameResults[id]}), () => {}), true);
-assert.equal(await runBatch('apply', gameJobs, async () => ({status:'ExplorerApplied'}), () => {}), false);
-let attempts = 0;
-assert.equal(await runBatch('apply', jobs, async () => { attempts++; throw Error(); }, () => {}),false);
-assert.equal(attempts,1);
 if (process.argv.includes('--report')) writeFileSync(local('lab/TWEAK-COVERAGE.md'),report.join('\n')+'\n');
-console.log('PASS: catalog, 17 eligible settings, presets, EN/AR, exclusions, manual choices, partial stop and restore with simulated bridge.');
+console.log(`PASS: catalog, ${entries.length} eligible settings, goals, EN/AR, exclusions, skip reasons, independent failures and restore with simulated bridge.`);

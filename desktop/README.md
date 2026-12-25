@@ -60,11 +60,15 @@ Config filters the existing SystemTools actions in place. Checked features repre
 
 Run `node identity-check.cjs <staged-frontend-folder> --config` from desktop/frontend. The offline fixture supplies synthetic recovery entries and an inspection token. It checks keyboard selection, review cancellation, focus return, tool counts and both directions without launching Windows tools. Repeat the native review and recovery checks in a disposable guest before promotion.
 
-## Tweaks migration, 2026-12-15
+## Tweaks and PC check, 2026-12-25
 
-The desktop uses the staged DesktopTweaks.ps1 Catalog action. Selection stays independent of the observed Windows value. The review sheet and batch confirmation own all operations. Removing an app is never a batch checkbox. The delayed tooltip reads only local content, including published examples in src/tweak-impact.tsx. The same information is available in an expandable section of the review sheet. Keep missing measurements explicit and keep estimates out of receipts. Sources and their limits are in docs/history/PLAN.md. The Game Mode example now uses off to on to match the offered action. HAGS remains on to off.
+`DesktopTweaks.ps1` owns the catalog. `src/tweak-plan.ts` turns a selection into work and `src/tweaks.tsx` shows the confirmation, the result and the undo inside each row. The four goals are starting lists that the user can edit. Most entries use `RegistryTweaks.ps1`. The host embeds that file, runs account changes as the signed-in user and sends all machine changes through one administrator request that carries the reviewed state hashes. The elevated command never loads a file from the package folder, so the script must stay free of double quotes and below the command-line limit.
 
-From desktop/frontend run `node identity-check.cjs <staged-frontend-folder> --tweaks` with the actual staging path in place of the placeholder. The fixture calls only the packaged catalog action after comparing its script to the source. It checks both dictionaries and uses simulated inspection values, including a mock batch review. It does not validate a Windows write or recovery. Keep these tests out of customer archives.
+Each registry record stores the exact original types, absent values and the keys Barq created. Records live in `SOFTWARE\Barq\TweakRecovery` under HKLM or HKCU. A matching `.reg` undo file is kept in `%ProgramFiles%\Barq Recovery` or `%LOCALAPPDATA%\Barq\TweakRecovery` and works without Barq. Restore refuses a value that something else changed later. `lab/Verify-RegistryTweaks.ps1` applies and undoes every entry on a disposable CI runner. Do not run it on a personal PC.
+
+`DesktopHealth.ps1` only reads. A check that cannot be read reports unknown. `DesktopAppRemoval.ps1` removes packages from a fixed list for the current account only. Barq cannot restore a removed app, which can be installed again from Microsoft Store.
+
+Run `node identity-check.cjs <staged-frontend-folder>` with `--tweaks`, `--health` or `--apps` from desktop/frontend. These use simulated replies and do not validate a Windows write.
 
 ## Overview migration, 2026-12-15
 

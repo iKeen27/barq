@@ -185,64 +185,6 @@ select { @apply min-h-9 max-w-full rounded-md border border-input bg-background 
 .overview-event { @apply flex flex-wrap justify-between gap-x-2 border-b border-border py-1.5; }
 .overview-event span { color: #a1a1aa; }
 
-.tweaks-workspace { @apply space-y-4; }
-.tweaks-controls { @apply space-y-3 rounded-lg border border-border bg-card p-3.5; }
-.tweaks-search-wrap { @apply relative flex items-center; }
-.tweaks-search-icon { @apply pointer-events-none absolute start-3 size-4 text-muted-foreground; }
-.tweaks-search-input { @apply bg-background ps-9; }
-.tweaks-filter-row { @apply flex flex-wrap items-center justify-between gap-2; }
-.tweaks-filter-pills { @apply flex flex-wrap items-center gap-1.5; }
-.filter-pill {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-[#3f3f46] hover:text-foreground;
-}
-.filter-pill[data-active='true'] {
-  @apply border-primary bg-primary font-semibold text-primary-foreground;
-}
-.filter-pill-count { @apply text-[11px] opacity-75; }
-
-.tweaks-groups { @apply space-y-3; }
-.tweak-group { @apply overflow-hidden rounded-lg border border-border bg-card; }
-.tweak-group-header { @apply flex items-center justify-between border-b border-border bg-[#111114] px-3.5 py-2.5; }
-.tweak-group-header h2 { @apply text-xs font-semibold uppercase tracking-wider text-muted-foreground; }
-.tweak-group-count { @apply rounded bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground; }
-
-.tweak-row {
-  @apply grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-border/70 px-3.5 py-2.5 transition-colors last:border-b-0 hover:bg-accent/50;
-}
-.tweak-row[data-queued='true'] { @apply bg-accent/70; }
-.tweak-name { @apply flex w-full items-center gap-2 rounded text-start text-sm font-medium text-foreground hover:underline; }
-.tweak-reviewed-dot { @apply size-1.5 shrink-0 rounded-full bg-emerald-400; }
-.tweak-tooltip {
-  @apply z-40 rounded-md border border-border bg-popover px-3 py-2 text-start text-sm text-popover-foreground shadow-lg;
-  max-width: min(22rem, var(--radix-tooltip-content-available-width, 100vw));
-  overflow-wrap: anywhere;
-}
-.tweak-meta { @apply flex items-center gap-2; }
-.tweak-badge { @apply inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap; }
-.tweak-badge-direct { @apply border-emerald-500/25 bg-emerald-500/10 text-emerald-300; }
-.tweak-badge-guided { @apply border-border bg-secondary text-muted-foreground; }
-.tweak-badge-experimental { @apply border-amber-500/25 bg-amber-500/10 text-amber-300; }
-.tweak-scope { @apply hidden text-xs text-muted-foreground md:inline; }
-.tweak-chevron { @apply text-muted-foreground; }
-
-.tweaks-sticky-bar {
-  @apply sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3f3f46] bg-[#141417]/95 px-4 py-3 shadow-2xl backdrop-blur;
-}
-.tweaks-sticky-info { @apply flex min-w-0 flex-1 flex-col gap-1.5; }
-.tweaks-sticky-summary { @apply flex items-center gap-2 text-xs font-medium text-foreground; }
-.tweaks-sticky-chips { @apply flex max-h-20 flex-wrap items-center gap-1.5 overflow-y-auto; }
-.tweak-chip { @apply inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2 py-0.5 text-xs text-foreground; }
-.tweak-chip-open { @apply hover:underline; }
-.tweak-chip-remove { @apply rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground; }
-.tweaks-sticky-actions { @apply flex max-w-full flex-wrap items-center gap-2; }
-.tweaks-sticky-info { flex-basis: 15rem; }
-
-.tweak-sheet { @apply w-[min(100%,32rem)] gap-0! overflow-y-auto border-border bg-card sm:max-w-none!; }
-.tweak-sheet-body { @apply space-y-4 px-4 pb-5; }
-.tweak-summary { @apply grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-3 border-y border-border py-4; }
-.tweak-summary dt { @apply text-muted-foreground; }
-.tweak-summary dd { overflow-wrap: anywhere; }
-
 .maint-workspace { @apply space-y-4; }
 .maint-grid { @apply grid grid-cols-2 items-start gap-3; }
 .maint-card { @apply min-w-0 space-y-3.5 rounded-lg border border-border bg-card p-4; }
@@ -290,7 +232,6 @@ select { @apply min-h-9 max-w-full rounded-md border border-input bg-background 
   .apps-grid, .overview-layout, .support-grid, .maint-grid { @apply grid-cols-1; }
   .maint-metrics { @apply grid-cols-1; }
   .category-column { display: none; }
-  .tweak-row { @apply grid-cols-[1.25rem_minmax(0,1fr)_auto] gap-2 px-3; }
   h1 { @apply text-xl; }
 }
 @media (max-width: 640px) {

@@ -37,10 +37,6 @@ function Check($actual,$expected) {
 }
 $catalog=& $engine -Action Catalog | ConvertFrom-Json
 $routes=@{
-    EdgeStartupBoost='edge://settings/system'
-    EdgeBackgroundApps='edge://settings/system'
-    BraveBackgroundApps='brave://settings/system'
-    EdgeFeed='edge://newtab/'
     BraveBackground='brave://newtab/'
 }
 foreach ($id in $routes.Keys) {
@@ -100,4 +96,4 @@ foreach ($id in $routes.Keys) {
     Check $launches.Count 1
     Check $launches[0] $routes[$id]
 }
-'PASS: five browser routes, policy scopes, EN/AR, absent and untrusted browsers, stale tokens, no real launches.'
+'PASS: one browser route, EN/AR, absent and untrusted browsers, stale tokens, no real launches.'

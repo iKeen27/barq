@@ -1,26 +1,30 @@
 import { createRoot } from 'react-dom/client';
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
-import { Activity, Bookmark, Cpu, Settings, Languages, Package, RefreshCw, SlidersHorizontal, Sparkles, Settings2 } from 'lucide-react';
+import { Activity, HeartPulse, Bookmark, Cpu, Settings, Languages, Package, RefreshCw, SlidersHorizontal, Sparkles, Settings2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs';
 import { Apps, type Catalog, type Translate } from './apps';
 import { Overview } from './overview';
 import { Links } from './handoff';
 import { FileText } from 'lucide-react';
 import { ClientReport } from './report';
+import { MotionConfig } from 'motion/react';
 import { native } from './bridge';
 import './styles.css';
 import './barq.css';
+// Apps shares the search field and filter counts, so these load with the shell.
+import './tweaks.css';
 import { PanelLeft, Layers, LayoutGrid } from 'lucide-react';
 import { Preferences, Intro, usePreferences } from './preferences';
 import { LimitedMotion, useProximity } from './display';
 
 type Language = 'en' | 'ar';
 type Resources = Record<string, string>;
-const tabs = ['AppsTab', 'OverviewTab', 'TweaksTab', 'ConfigTab', 'MaintenanceTab', 'TestsTab', 'ObsTab', 'UpdatesTab', 'LinksTab'] as const;
+const tabs = ['AppsTab', 'HealthTab', 'OverviewTab', 'TweaksTab', 'ConfigTab', 'MaintenanceTab', 'TestsTab', 'ObsTab', 'UpdatesTab', 'LinksTab'] as const;
 type TabKey = typeof tabs[number];
 
 const tabIcons: Record<TabKey, typeof Package> = {
   AppsTab: LayoutGrid,
+  HealthTab: HeartPulse,
   OverviewTab: Cpu,
   TweaksTab: SlidersHorizontal,
   ConfigTab: Settings2,
@@ -32,6 +36,7 @@ const tabIcons: Record<TabKey, typeof Package> = {
 };
 
 const Tweaks = lazy(() => import('./tweaks').then(module => ({ default: module.Tweaks })));
+const Health = lazy(() => import('./health').then(module => ({ default: module.Health })));
 const Maintenance = lazy(() => import('./maintenance').then(module => ({ default: module.Maintenance })));
 const SystemTools = lazy(() => import('./system-tools'));
 const Tests = lazy(() => import('./tests'));
@@ -49,6 +54,7 @@ const desktopStrings = {
   ListView: ['List', 'قائمة'],
   CollapseMenu: ['Collapse sidebar', 'طي القائمة'],
   ExpandMenu: ['Expand sidebar', 'فتح القائمة'],
+  HealthTab: ['PC Check', 'فحص الأخطاء'],
   ConfigTab: ['Config', 'إعداد النظام'],
   OverviewTab: ['Device Overview', 'نظرة على الجهاز'],
   MaintenanceTab: ['Cleanup & Maintenance', 'التنظيف والصيانة'],
@@ -143,6 +149,7 @@ function App() {
 
   return (
     <LimitedMotion.Provider value={limited}>
+    <MotionConfig reducedMotion={limited ? 'always' : 'user'} {...(limited && { transition: { duration: 0 } })}>
     <Intro intro={prefs.intro}/>
     <Tabs orientation="vertical" value={tab} onValueChange={value => {
       setTab(value);
@@ -200,6 +207,12 @@ function App() {
         <TabsContent value="AppsTab" forceMount className="app-content">
           {catalog ? <Apps catalog={catalog} t={t} active={tab === 'AppsTab'} /> : !error && <p className="app-content-message" role="status">{t('LoadingCatalog')}</p>}
         </TabsContent>
+        <TabsContent value="HealthTab" forceMount className="app-content">
+          <Suspense fallback={null}><Health active={tab === 'HealthTab' && !!catalog} rtl={rtl} t={t} go={value => {
+            setTab(value);
+            if (value === 'MaintenanceTab') setVisitedMaintenance(true);
+          }} /></Suspense>
+        </TabsContent>
         <TabsContent value="OverviewTab" forceMount className="app-content">
           <Overview active={tab === 'OverviewTab'} language={language} ready={!!catalog} />
         </TabsContent>
@@ -223,6 +236,7 @@ function App() {
         </TabsContent>
       </main>
     </Tabs>
+    </MotionConfig>
     </LimitedMotion.Provider>
   );
 }

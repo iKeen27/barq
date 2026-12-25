@@ -78,13 +78,7 @@ internal sealed partial class AppsOperations
         switch (request.Action)
         {
             case "ownerLink":
-                OpenExternal(request.Value switch
-                {
-                    "barq" => "https://github.com/iKeen27/barq",
-                    "winutil" => "https://github.com/ChrisTitusTech/winutil",
-                    "massgrave" => "https://massgrave.dev/",
-                    _ => throw new ArgumentException()
-                });
+                OpenExternal(Links.Get(request.Value));
                 return null;
             case "benchmarkSource":
                 OpenExternal(request.Value switch
@@ -173,6 +167,16 @@ internal sealed partial class AppsOperations
                 return await InvokeScriptAsync("DesktopDns.ps1", arguments.ToArray());
             case "tweaksCatalog": return await InvokeScriptAsync("DesktopTweaks.ps1", "-Action", "Catalog");
             case "tweakRecoverySelection": return await InvokeScriptAsync("DesktopTweaks.ps1", "-Action", "RecoverySelection");
+            case "tweakStates":
+                return request.Ids == null ? await InvokeScriptAsync("DesktopTweaks.ps1", "-Action", "States") : await TweakStates(request.Ids);
+            case "tweakGroup": return await TweakGroup(request);
+            case "appsRemove":
+                return await InvokeScriptAsync("DesktopAppRemoval.ps1", "-Names", PackageIds(request));
+            case "healthRead": return await InvokeScriptAsync("DesktopHealth.ps1");
+            case "explorerRestart":
+                await SystemTools.RestartExplorer();
+                return null;
+            case "firmwareRestart": return await SystemTools.RestartToFirmware();
             case "tweakInspect": return await InvokeScriptAsync("DesktopTweaks.ps1", "-Action", "Inspect", "-Id", TweakId(request.Value));
             case "appReviewConfirm":
                 if (request.Ids is not [var reviewToken]) throw new ArgumentException();
@@ -203,6 +207,7 @@ internal sealed partial class AppsOperations
             case "package":
                 if (request.Value is not ("Check" or "Install" or "Uninstall" or "InstallBatch")) throw new ArgumentException();
                 return await InvokeAsync("StartRun", "-Operation", request.Value, "-Selection", PackageIds(request));
+            case "upgradeAll": return await InvokeAsync("UpgradeAll");
             case "retry":
                 if (!Guid.TryParseExact(request.Value, "N", out var runId)) throw new ArgumentException();
                 return await InvokeAsync("StartRun", "-Operation", "Retry", "-RunId", runId.ToString("N"), "-Selection", PackageIds(request));
@@ -260,10 +265,37 @@ internal sealed partial class AppsOperations
 
     private static string PackageIds(BridgeRequest request)
     {
-        if (request.Ids is not { Length: > 0 and <= 100 } || request.Ids.Any(id =>
+        if (request.Ids is not { Length: > 0 and <= 200 } || request.Ids.Any(id =>
             string.IsNullOrEmpty(id) || id.Length > 90 || id.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('.' or '_' or '-' or '+'))))
             throw new ArgumentException();
         return string.Join(',', request.Ids);
+    }
+
+    private Task<JsonElement> TweakStates(IEnumerable<string> ids) =>
+        InvokeScriptAsync("DesktopTweaks.ps1", "-Action", "States", "-Items", string.Join(',', ids.Select(TweakId)));
+
+    // One administrator prompt covers every device tweak in the group. Results come from a fresh read, not the exit code.
+    private async Task<object> TweakGroup(BridgeRequest request)
+    {
+        if (request.Value?.Split(':') is not [("Machine" or "Account") and var scope, ("Apply" or "Restore") and var mode] ||
+            request.Ids is not { Length: > 0 and <= 60 } items || items.Any(item => !Matches(item, "^[A-Za-z][A-Za-z0-9]{0,31}:[A-F0-9]{64}$")))
+            throw new ArgumentException();
+        var joined = string.Join(',', items);
+        var ids = items.Select(item => item.Split(':')[0]).ToArray();
+        if (ids.Distinct().Count() != ids.Length) throw new ArgumentException();
+        var cancelled = false;
+        if (scope == "Machine") cancelled = !await SystemTools.RunMachineTweaks(mode, joined);
+        else await InvokeScriptAsync("DesktopTweaks.ps1", "-Action", "Group", "-Mode", mode, "-Items", joined);
+        var states = await TweakStates(ids);
+        var results = ids.ToDictionary(id => id, id =>
+        {
+            var state = states.GetProperty(id);
+            var saved = state.GetProperty("hasRecovery").ValueKind == JsonValueKind.True;
+            var done = mode == "Apply" ? saved && state.GetProperty("current").GetString() == "TweakStateOn" : !saved;
+            return done ? mode == "Apply" ? "ExplorerApplied" : "ExplorerRestored" : cancelled ? "TweakCancelled" : "TweakError";
+        });
+        foreach (var (id, status) in results) outcomes.Add(new { id, status });
+        return new { results, states };
     }
 
     private string PickList(IWin32Window owner, bool save)
@@ -396,6 +428,11 @@ internal sealed partial class AppsOperations
             "LocationPrivacy" => "ms-settings:privacy-location",
             "DiagnosticsPrivacy" => "ms-settings:privacy-feedback",
             "PrivacyGeneral" => "ms-settings:privacy",
+            "Display" => "ms-settings:display-advanced",
+            "WindowsUpdate" => "ms-settings:windowsupdate",
+            "Activation" => "ms-settings:activation",
+            "Security" => "windowsdefender:",
+            "DeviceManager" => Path.Combine(Environment.SystemDirectory, "devmgmt.msc"),
             _ => throw new ArgumentException()
         };
         OpenExternal(target);
@@ -438,7 +475,7 @@ internal sealed partial class AppsOperations
         var errors = worker.StandardError.ReadToEndAsync();
         using var limit = new CancellationTokenSource(script switch
         {
-            "DesktopDns.ps1" or "DesktopAppReview.ps1" or "DesktopVisit.ps1" => Timeout.InfiniteTimeSpan,
+            "DesktopDns.ps1" or "DesktopAppRemoval.ps1" or "DesktopAppReview.ps1" or "DesktopVisit.ps1" => Timeout.InfiniteTimeSpan,
             "DesktopMaintenance.ps1" => TimeSpan.FromSeconds(90),
             _ => TimeSpan.FromSeconds(45)
         });

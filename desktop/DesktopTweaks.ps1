@@ -1,10 +1,13 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Catalog','RecoverySelection','Inspect','Apply','Restore')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('Catalog','RecoverySelection','States','Group','Inspect','Apply','Restore')][string]$Action,
     [ValidatePattern('^[A-Za-z][A-Za-z0-9]{0,31}$')][string]$Id,
     [ValidatePattern('^[a-zA-Z0-9]{1,24}$')][string]$Choice,
-    [ValidatePattern('^[A-F0-9]{64}$')][string]$Expected
+    [ValidatePattern('^[A-F0-9]{64}$')][string]$Expected,
+    # States: comma-separated tweak IDs. Group: account-scope Id:Token pairs.
+    [ValidatePattern('^[A-Za-z0-9:,]{1,8000}$')][string]$Items,
+    [ValidateSet('Apply','Restore')][string]$Mode
 )
 
 $ErrorActionPreference = 'Stop'
@@ -104,6 +107,52 @@ $advancedReviews = @(
     @{ Id='NotificationCenter'; Page='AdvancedReview'; Aliases='system tray notifications calendar disable toast'; Scope='TweakAccount'; Destination='NotificationSettings' }
     @{ Id='Teredo'; Page='AdvancedReview'; Aliases='teredo disable ipv6 tunnel xbox'; Scope='TweakDevice' }
 )
+# New entries with no earlier review page. Existing entries gain a real change through $registryRestart below.
+$essential += @(
+    @{ Id='TelemetryService'; Scope='TweakDevice'; Aliases='diagtrack connected user experiences telemetry service' }
+    @{ Id='FastStartup'; Scope='TweakDevice'; Aliases='fast startup hiberboot shutdown بدء التشغيل السريع' }
+    @{ Id='AutoEncryption'; Scope='TweakDevice'; Aliases='bitlocker automatic device encryption تشفير تلقائي' }
+    @{ Id='AutoReboot'; Scope='TweakDevice'; Aliases='windows update automatic restart reboot إعادة تشغيل التحديثات' }
+)
+$privacy += @(
+    @{ Id='WindowsSuggestions'; Aliases='ads tips suggestions lock screen start scoobe content delivery إعلانات اقتراحات' }
+    @{ Id='InputPrivacy'; Aliases='typing inking speech feedback personalization الكتابة الصوت' }
+)
+$personalization += @(
+    @{ Id='MenuDelay'; Aliases='menu show delay speed سرعة القوائم' }
+    @{ Id='StartupDelay'; Aliases='startup apps delay serialize تأخير برامج البداية' }
+)
+$preferences += @(
+    @{ Id='EdgeDebloat'; Scope='TweakDevice'; Aliases='microsoft edge debloat rewards shopping recommendations' }
+    @{ Id='BraveDebloat'; Scope='TweakDevice'; Aliases='brave debloat wallet rewards vpn leo news' }
+)
+$advanced += @(
+    @{ Id='GameBarController'; Aliases='xbox button controller game bar guide زر اليد' }
+)
+# Entries handled by RegistryTweaks.ps1 and when each change becomes visible.
+$registryRestart = @{
+    TweakRestartNone='AdvertisingId','WindowsSuggestions','InputPrivacy','GameBarController','NewOutlook','FastStartup','AutoEncryption','AutoReboot',
+        'StartupDelay','LogonBlur','LogonVerbose','CompanionApps','ActivityHistory','ConsumerFeatures','DeliveryOptimization','LocationAccess',
+        'OptionalDiagnostics','LockScreen','StartupNumLock','SettingsHome'
+    TweakRestartExplorer='ClassicContextMenu','StartBing','WidgetsButton'
+    TweakRestartSignOut='PerformanceEffects','MenuDelay'
+    TweakRestartBrowser='EdgeStartupBoost','EdgeBackgroundApps','EdgeFeed','EdgeDebloat','BraveBackgroundApps','BraveDebloat'
+    TweakRestartWindows='TelemetryService','LongPaths','BsodVerbose','Wpbt','RecallSnapshots','BackgroundApps','HardwareUtc','Hvci'
+}
+# These run as the signed-in account. Every other registry entry needs administrator approval.
+$accountRegistry = 'AdvertisingId','NewOutlook','ClassicContextMenu','WindowsSuggestions','InputPrivacy','PerformanceEffects','MenuDelay','StartupDelay','GameBarController'
+function Set-RegistryEntry($Setting) {
+    foreach ($restart in $registryRestart.Keys) {
+        if ($Setting.Id -notin $registryRestart[$restart]) { continue }
+        $Setting.Tier = 'Direct'
+        $Setting.Engine = 'Registry'
+        $Setting.Restart = $restart
+        $Setting.Warning = 'TweakHover' + $Setting.Id
+        $Setting.Admin = $Setting.Id -notin $accountRegistry
+        $Setting.Scope = if ($Setting.Admin -and $Setting.Id -ne 'StartBing') { 'TweakDevice' } else { 'TweakAccount' }
+        $Setting.Remove('Page')
+    }
+}
 $nativeGroups = @(
     @{ Category='Advanced'; LabelPrefix='TweakAdvanced'; Entries=$advancedReviews }
     @{ Category='Essential'; LabelPrefix='TweakEssential'; Entries=$essential }
@@ -128,15 +177,51 @@ foreach ($group in $nativeGroups) {
             $setting.Engine = 'ShellPreference'
         }
         if (!$setting.Scope) { $setting.Scope = 'TweakAccount' }
+        Set-RegistryEntry $setting
     }
 }
 $catalog = @((Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'lib\Barq.Tweaks.psd1')).Entries) + $personalization + $privacy + $maintenance + $advanced + $preferences + $removals + $essential + $advancedReviews + @(
     @{Id='AdapterDns'; Category='Network'; Label='TweakAdapterDns'; Tier='Dns'; Scope='TweakDevice'; Warning='TweakHoverAdapterDns'; Aliases='dns network adapter ethernet wifi ipv4 ipv6'}
 )
+# The classic window keeps Memory Integrity as information. The desktop app can change it behind an anti-cheat check.
+$integrity = $catalog | Where-Object { $_.Id -eq 'Hvci' }
+$integrity.Category = 'Experimental'
+$integrity.Label = 'TweakHvciOff'
+Set-RegistryEntry $integrity
+$registryScript = Join-Path $PSScriptRoot 'RegistryTweaks.ps1'
+
+if ($Action -eq 'Group') {
+    if (!$Mode -or !$Items) { throw 'Provide a mode and account tweaks.' }
+    ConvertTo-Json -InputObject (& $registryScript -Scope Account -Action $Mode -Items $Items) -Compress
+    return
+}
+if ($Action -eq 'States') {
+    $selected = if ($Items) { $Items.Split(',') } else { @($catalog | Where-Object { $_.Tier -in 'Direct','Setting' } | ForEach-Object Id) }
+    $registry = @{}
+    foreach ($scope in 'Account','Machine') {
+        $wanted = @($catalog | Where-Object { $_.Engine -eq 'Registry' -and $_.Id -in $selected -and [bool]$_.Admin -eq ($scope -eq 'Machine') } | ForEach-Object Id)
+        if (!$wanted.Count) { continue }
+        $read = & $registryScript -Scope $scope -Items ($wanted -join ',')
+        foreach ($key in $read.Keys) { $registry[$key] = ConvertTo-Json -InputObject $read[$key] -Depth 4 -Compress }
+    }
+    $parts = @(foreach ($name in $selected) {
+        if (!($catalog | Where-Object { $_.Id -ceq $name })) { throw 'Unknown Barq tweak.' }
+        $json = if ($registry.ContainsKey($name)) { $registry[$name] }
+            else { try { & $PSCommandPath -Action Inspect -Id $name } catch { 'null' } }
+        '"' + $name + '":' + $json
+    })
+    '{' + ($parts -join ',') + '}'
+    return
+}
 if ($Action -eq 'RecoverySelection') {
     # Discovery only. Each engine still validates the record and current state on review.
     $root = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Barq'
+    $saved = @(foreach ($scope in 'Account','Machine') {
+        $read = & $registryScript -Scope $scope
+        $read.Keys | Where-Object { $read[$_].hasRecovery }
+    })
     $ids = @(foreach ($row in $catalog) {
+        if ($row.Engine -eq 'Registry') { if ($row.Id -in $saved) { $row.Id }; continue }
         $files = @('Original.bin')
         if ($row.Engine -eq 'ShellPreference') { $folder = "ShellRecovery\$($row.Id)" }
         elseif ($row.Tier -eq 'Setting') { $folder = "GamingRecovery\$($row.Id)" }
@@ -172,6 +257,13 @@ if ($entry.Engine -eq 'ShellPreference') {
     return
 }
 
+if ($entry.Engine -eq 'Registry') {
+    # Changes go through the grouped host actions, which separate account and administrator work.
+    if ($Action -ne 'Inspect') { '{"status":"TweakUnavailable"}'; return }
+    $read = & $registryScript -Scope $(if ($entry.Admin) {'Machine'} else {'Account'}) -Items $Id
+    ConvertTo-Json -InputObject $read[$Id] -Depth 4 -Compress
+    return
+}
 if ($entry.Id -eq 'AdapterDns') { '{"status":"TweakUnavailable","options":[]}'; return }
 if ($entry.Tier -eq 'Native') {
     if ($Action -ne 'Inspect') { '{"status":"TweakUnavailable"}'; return }
@@ -187,6 +279,7 @@ if ($entry.Tier -eq 'Native') {
                     Where-Object { $_.NonRemovable -eq $false -and !$_.IsFramework -and !$_.IsResourcePackage -and
                         $_.SignatureKind -ne 'System' -and $_.Name -cmatch '\A[A-Za-z0-9.-]{3,50}\z' } |
                     Select-Object -ExpandProperty Name | Sort-Object -Unique)
+                $result.removable = @(& (Join-Path $PSScriptRoot 'DesktopAppRemoval.ps1') | Where-Object { $_ -in $result.packages })
                 $result.readings = @(@{label='TweakPackageCount';value="Value:$($result.packages.Count)"})
             }
         } catch {
@@ -330,7 +423,7 @@ function Get-Preview {
         } finally { $hash.Dispose() }
     }
     @{ state=$state; engine=$engine; current=$current; options=$options; recovery=$recovery; token=$token;
-        canRestore=[bool]$canRestore; hasRecovery=[bool]$saved; reason=$reason; context=$context }
+        canRestore=[bool]$canRestore; hasRecovery=[bool]$saved; reason=$(if ($reason) {[string]$reason} else {$null}); context=$(if ($context) {[string]$context} else {$null}) }
 }
 
 $preview = Get-Preview

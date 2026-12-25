@@ -81,7 +81,7 @@ function Get-Acl($LiteralPath,$ErrorAction) {
 $engine = "$stage\DesktopTweaks.ps1"
 $catalog = & $engine -Action Catalog | ConvertFrom-Json
 $rows = @($catalog | Where-Object Page -eq AdvancedReview)
-Assert-Equal $rows.Count 15
+Assert-Equal $rows.Count 11
 Assert-Equal @($catalog.Id | Sort-Object -Unique).Count $catalog.Count
 $locales = foreach ($language in 'en','ar') {
     Get-Content "$root\ui\$language.json" -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -96,9 +96,8 @@ function Read-Fixture($Name) {
     $result.readings
 }
 $expected = @{
-    BackgroundApps='TweakReviewForceAllow,TweakReviewUnset'; ClassicContextMenu='TweakReviewOn'
-    PerformanceEffects='TweakReviewAppearance,TweakReviewOn'; SearchIndexing='TweakReviewManual,TweakReviewRunning'
-    AdobeHosts='Value:2'; HardwareUtc='TweakReviewOn'; ReservedStorage='TweakReviewOn'
+    SearchIndexing='TweakReviewManual,TweakReviewRunning'
+    AdobeHosts='Value:2'; ReservedStorage='TweakReviewOn'
     Ipv6Components='TweakReviewOff,TweakReviewOff'; PreferIpv4='TweakReviewOn,TweakReviewIpv6'
     LogitechAssistant='TweakReviewPresent'; RazerInstaller='TweakReviewPresent,TweakReviewOn'
     RdpWarnings='Value:1,TweakReviewOn'; ServiceHostSplit='Value:1'
@@ -132,7 +131,7 @@ $priority = 40
 Assert-Equal ((Read-Fixture PreferIpv4).value -join ',') 'TweakReviewUnset,TweakReviewEqual'
 $savedMask = 'Value:256'
 $deny = $true
-foreach ($name in 'AdobeHosts','Ipv6Components','PreferIpv4','ReservedStorage','LogitechAssistant','Teredo','BackgroundApps','ClassicContextMenu','PerformanceEffects','SearchIndexing') {
+foreach ($name in 'AdobeHosts','Ipv6Components','PreferIpv4','ReservedStorage','LogitechAssistant','Teredo','SearchIndexing') {
     foreach ($reading in (Read-Fixture $name)) { Assert-Equal $reading.value TweakReviewUnknown }
 }
-"PASS: $($catalog.Count) entries, 15 advanced reviews, EN/AR, independent network flags, synthetic ACLs and redirects, denied reads and 30 rejected writes."
+"PASS: $($catalog.Count) entries, 11 advanced reviews, EN/AR, independent network flags, synthetic ACLs and redirects, denied reads and 22 rejected writes."

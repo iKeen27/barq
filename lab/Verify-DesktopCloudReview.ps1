@@ -64,11 +64,10 @@ $tasks='<t:StartupTask TaskId="Example.App"/>'
 $deny=$false
 $catalog=& $engine -Action Catalog | ConvertFrom-Json
 $entries=@($catalog | Where-Object Page -eq CloudReview)
-Check $entries.Count 3
+Check $entries.Count 2
 $expected=@{
     OneDriveSync='TweakReviewRunning,TweakReviewOn'
     CopilotStartup='TweakReviewInstalled,TweakReviewOn'
-    RecallSnapshots='TweakReviewOn,TweakReviewOn,TweakReviewUnset,TweakReviewOff'
 }
 $hostSource=Get-Content "$root\desktop\host\AppsOperations.cs" -Raw
 foreach ($row in $entries) {
@@ -90,9 +89,6 @@ foreach ($row in $entries) {
 }
 $running=$false
 Check (Inspect-CloudRow OneDriveSync)[0].value TweakReviewNotDetected
-foreach ($feature in 2,3,4) {
-    Check (Inspect-CloudRow RecallSnapshots)[0].value @('TweakReviewOff','TweakReviewNotDetected','TweakReviewUnknown')[$feature-2]
-}
 foreach ($taskState in 0..4) {
     Check (Inspect-CloudRow CopilotStartup)[1].value @('TweakReviewOff','TweakReviewOffByUser','TweakReviewOn','TweakReviewOffByPolicy','TweakReviewOnByPolicy')[$taskState]
 }
@@ -102,4 +98,4 @@ $tasks=''
 Check (Inspect-CloudRow CopilotStartup)[1].value TweakReviewNotDetected
 $fixtureFamily='Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe'
 Check (Inspect-CloudRow CopilotStartup)[0].value TweakReviewAbsent
-'PASS: eight cloud and startup readings, policy scope, consumer package isolation, EN/AR, denied access and six refused writes.'
+'PASS: four cloud and startup readings, policy scope, consumer package isolation, EN/AR, denied access and four refused writes.'

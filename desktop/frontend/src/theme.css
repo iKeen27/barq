@@ -51,3 +51,4 @@ html:is([data-glass=frosted],[data-glass=opaque]) .app-shell .app-sidebar,html:i
 html[data-glass=frosted] :is(.app-sidebar,.queue-panel,.pref-list,.owner-link){backdrop-filter:blur(46px) saturate(1.6)}
 html[data-glass=opaque] *{backdrop-filter:none!important}
 html[data-glass=opaque] .app-shell{background:var(--color-background)}
+html[data-theme=light] .maint-workspace :is(.maint-tool-list,.maint-metric,.maint-sample-list,.maint-service-list,.maint-inspector-list){background:#f6f6f9}

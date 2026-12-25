@@ -14,7 +14,7 @@ exports.check=async(p,out)=>{
   await p.reload()
   await p.locator('.readiness-pill-ok').first().waitFor()
   const images=[]
-  for(let i=0;i<11;i++){
+  for(let i=0;i<12;i++){
    await tabs.nth(i).click()
    await p.mouse.move(0,0)
    await p.waitForTimeout(350)
@@ -23,6 +23,9 @@ exports.check=async(p,out)=>{
    if(clipped.length)problems.push([lang,i,clipped])
    images.push((await p.screenshot({path:out+'DesktopReview-'+lang+i+'.png'})).toString('base64'))
    if(i===0){
+    // Scrolling clears the highlight, so bring the card into view before hovering.
+    await card.scrollIntoViewIfNeeded()
+    await p.waitForTimeout(150)
     await card.hover()
     await p.waitForFunction(shine,await card.elementHandle())
     await tabs.nth(1).hover()
@@ -36,7 +39,7 @@ exports.check=async(p,out)=>{
      await sheet.waitFor({state:'detached'})
     }
    }
-   if(i===7 && theme==='light'){
+   if(i===8 && theme==='light'){
     const risk=p.locator('article[data-profile=Disable]')
     assert.equal(await risk.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 241, 242)')
    }
@@ -64,5 +67,5 @@ exports.check=async(p,out)=>{
   assert.equal(await active.evaluate(e=>getComputedStyle(e).animationName),'none')
  }
  assert.deepEqual(problems,[])
- console.log('Visual review passed for eleven pages in Arabic and English.')
+ console.log('Visual review passed for twelve pages in Arabic and English.')
 }

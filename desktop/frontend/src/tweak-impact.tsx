@@ -1,5 +1,3 @@
-import {useEffect, useState, type RefObject} from 'react';
-
 type Evidence = {
   numbers: string[];
   source: string;
@@ -42,6 +40,19 @@ const published: Record<string,Evidence> = {
 };
 
 const notes: [string,string,string][] = [
+ ['Hvci', 'في قياس منشور على Windows 11 كان الفرق حوالي 5% كمتوسط في الألعاب، وعلى نسخ أقدم. النتيجة على جهازك ممكن تختلف.', 'One published Windows 11 comparison found about 5% on average in games, on older builds. Your PC may differ.'],
+ ['LongPaths', 'الفائدة تظهر فقط في التطبيقات اللي تدعم المسارات الطويلة. ما يغيّر السرعة.', 'Only apps that support long paths benefit. Speed does not change.'],
+ ['ConsumerFeatures CompanionApps Wpbt WindowsSuggestions', 'يمنع الجديد فقط. البرامج المثبتة أصلًا تبقى، واحذفها من قسم إزالة البرامج.', 'Prevents new items only. Apps that are already installed stay until you remove them in App removal.'],
+ ['RecallSnapshots', 'يمنع اللقطات الجديدة. راجع إعدادات Recall إذا فيه لقطات محفوظة تبي تحذفها.', 'Blocks new snapshots. Check Recall settings if saved snapshots need deleting.'],
+ ['NewOutlook GameBarController HardwareUtc', 'تغيير في السلوك فقط، بدون أثر على الأداء.', 'Changes behavior only. Performance stays the same.'],
+ ['StartBing', 'بحث ابدأ يصير محلي. ما فيه قياس موثّق لفرق السرعة.', 'Start search becomes local. No verified speed measurement.'],
+ ['WidgetsButton', 'عمليات اللوحة ما تعود تشتغل، فيقل استهلاك الذاكرة إذا كنت تفتحها. ما عندنا رقم موثّق.', 'The board processes no longer start, which saves memory if you opened it. No verified figure.'],
+ ['TelemetryService', 'خدمة خلفية وحدة أقل. الأثر على الأداء صغير وما يبان في الألعاب.', 'One less background service. The performance effect is small and not visible in games.'],
+ ['FastStartup', 'يفيد الاستقرار أكثر من السرعة. الإقلاع من SSD يطوّل ثواني قليلة.', 'Helps stability more than speed. Boot from an SSD takes a few seconds longer.'],
+ ['AutoEncryption', 'يفيد قبل ما يتشفر القرص. إذا كان مشفّر أصلًا راجع BitLocker.', 'Useful before the disk is encrypted. If it already is, review BitLocker.'],
+ ['AutoReboot', 'Windows يظل ينزّل التحديثات. تأجيل إعادة التشغيل فترة طويلة يأخّر الإصلاحات الأمنية.', 'Windows still downloads updates. Postponing the restart for long delays security fixes.'],
+ ['InputPrivacy EdgeDebloat BraveDebloat MenuDelay', 'يغيّر البيانات أو الواجهة. ما فيه مكسب FPS.', 'Changes data sharing or the interface. There is no FPS gain.'],
+ ['StartupDelay', 'يقرّب ظهور برامج البداية. ما يقلّل حملها.', 'Startup apps appear sooner. Their load stays the same.'],
  ["WindowedGames","قارن زمن الإطار في نفس المشهد ووضع النافذة. قد تختلف سلاسة العرض حتى لو تقارب متوسط الإطارات.","Compare frame times in the same scene and window mode. Similar average FPS can hide uneven frame delivery."],
  ["Vrr","راقب تمزّق الصورة عند نفس حد الإطارات. تحسّن السلاسة وحده ما يعني أن اللعبة تنتج إطارات أكثر.","Look for tearing at the same FPS cap. Smoother presentation alone does not mean the game renders more frames."],
  ["EthernetInterrupt","تقليل تجميع التنبيهات قد يسرّع معالجة الحزم ويزيد عمل المعالج. قارن التأخير واستهلاك CPU عند نفس حجم النقل.","Less batching may process packets sooner at a higher CPU cost. Compare latency and CPU use at the same traffic rate."],
@@ -49,29 +60,20 @@ const notes: [string,string,string][] = [
  ["TimerRequests","الطلب يتغيّر حسب التطبيقات المفتوحة. قارن استهلاك الطاقة وقت الخمول مع تشغيل التطبيق المعني ثم إغلاقه.","Requests vary with running apps. Compare idle power with the relevant app open and closed."],
  ["SysMain","راقب نشاط القرص ووقت فتح نفس التطبيق. انخفاض نشاط الخلفية قد يصاحبه بطء في فتح البرامج.","Compare disk activity and launch time for the same app. Less background activity may come with slower launches."],
  ["Mpo","راقب الوميض أثناء تكرار نفس الحركة في التطبيق المتأثر. اختفاء الوميض ما يثبت زيادة الإطارات.","Repeat the same action in the affected app and watch for flicker. A stable image alone does not establish an FPS gain."],
- ["Hvci","الفحص يعرض حالة حماية الذاكرة فقط. تعطيلها يقلّل الحماية، وما عندنا تقدير موثوق لمكسب الأداء على جهازك.","This check only reports Memory Integrity status. Turning it off reduces protection. There is no verified performance estimate for this PC."],
  ["MsiMode","طريقة إرسال التنبيه وحدها ما تحدد زمن الاستجابة. قارن تأخير الجهاز تحت نفس الحمل ومع نفس التعريف.","Interrupt mode alone cannot predict latency. Compare device response under the same load and driver version."],
- ["LongPaths","الفائدة تظهر إذا نجح التطبيق في فتح أو نسخ مسار طويل كان يرفضه. ما تنطبق هنا نسبة توفير للمساحة.","Check whether the app can open or copy a previously rejected long path. This compatibility setting has no disk savings percentage."],
  ["LockScreen","تقدر تختصر خطوة قبل تسجيل الدخول، وتظل المصادقة مطلوبة. ما فيه توفير موارد قابل للتقدير هنا.","This can save a step before sign-in. Authentication is still required. There is no meaningful resource estimate."],
  ["LogonBlur","يتغيّر وضوح خلفية تسجيل الدخول. ما عندنا دليل على أثر مستمر بعد دخول سطح المكتب.","This changes background clarity at sign-in. No ongoing desktop performance effect has been verified."],
- ["NewOutlook","وجود Outlook في حسابك ما يعني أنه شغّال. راجع استهلاك الذاكرة لعملياته في إدارة المهام.","Registration alone does not show whether Outlook is running. Check its active processes in Task Manager for memory use."],
- ["StartBing","قارن الاقتراحات عند البحث عن نفس العبارة. الإعداد المحفوظ وحده ما يحدد حجم البيانات المنقولة.","Compare suggestions for the same search. The saved setting alone cannot quantify network traffic."],
  ["ExplorerHome","إخفاء الصفحة يختصر قائمة التنقل. ملفاتك تبقى في مكانها، فلا تتحرر مساحة قرص.","Hiding Home shortens the navigation list. Your files stay in place, so this frees no disk space."],
  ["ExplorerGallery","إخفاء المعرض يغيّر قائمة التنقل فقط. حجم الصور على القرص يبقى نفسه.","Hiding Gallery changes navigation only. Your photos still occupy the same disk space."],
  ["ShutUp10","فتح موقع الناشر ما يطبّق إعدادات الخصوصية. الأثر يعتمد على الخيارات التي تختارها داخل الأداة.","Opening the publisher page applies no privacy settings. The effect depends on the options you choose in the tool."],
  ["PerformanceEffects","قارن استجابة النوافذ عند التصغير والتكبير. اختصار الحركة قد يعطي إحساسًا بالسرعة دون تغيير أداء اللعبة.","Compare minimizing and restoring windows. Shorter animations can feel faster without changing game performance."],
  ["EdgeFeed","قارن حجم البيانات عند فتح تبويب جديد بنفس إعدادات المتصفح. يتغير حجم الأخبار والصور مع كل تحميل.","Compare data transferred on new tabs with other browser settings held constant. News and image sizes vary between loads."],
- ["RecallSnapshots","افصل بين مساحة اللقطات الموجودة ونموها مستقبلًا. فحص السياسة ما يحذف اللقطات أو يقيس حجمها.","Separate existing snapshot storage from future growth. Reviewing policy neither measures nor deletes saved snapshots."],
  ["RestorePoint","إنشاء نقطة استعادة قد يستهلك مساحة إضافية. راجع المساحة المستخدمة في حماية النظام قبل الإنشاء وبعده.","Creating a restore point may use more disk space. Compare storage use in System Protection before and after creation."],
  ["BitLocker","قراءة حالة التشفير ما تفك تشفير القرص أو تحرّر مساحة. ما نقدر نستنتج سرعة القرص من حالة الحماية.","Checking protection leaves encryption and disk space unchanged. Protection status alone cannot predict disk speed."],
- ["ConsumerFeatures","راجع ظهور الاقتراحات الجديدة. تقييدها ما يزيل البرامج المثبتة أو يحرر مساحتها تلقائيًا.","Check whether new suggestions appear. Restricting promotions does not automatically remove existing apps or reclaim their space."],
  ["FolderDiscovery","قارن وقت ظهور محتويات نفس المجلد عند فتحه أكثر من مرة. عدد الملفات والصور المصغّرة يؤثر على النتيجة.","Time repeated opens of the same folder. File count and thumbnail generation can affect the result."],
  ["StoreSearch","وجود قيد على إنشاء الملفات ما يوضح عدد طلبات البحث أو حجم التنزيل. الفحص وحده ما يحرّر مساحة.","A file creation rule reveals neither search volume nor download size. The check itself frees no space."],
- ["CompanionApps","يعتمد حجم بيانات الجهاز على الملحق المتصل. قارن التنزيل عند توصيل نفس الملحق في ظروف متشابهة.","Device metadata varies by accessory. Compare downloads for the same accessory under similar conditions."],
  ["ServiceStartup","قارن الخدمات اللي تعمل الآن واستهلاكها الفعلي. وضع بدء التشغيل وحده ما يكفي لتقدير الذاكرة.","Check which services are running and their actual use. Startup mode alone cannot predict memory usage."],
- ["Wpbt","الفحص يعرض السياسة المحفوظة فقط. وجود القيد ما يثبت أن برنامج الشركة المصنّعة كان يعمل أو يستهلك موارد.","The check reports the saved policy. A restriction alone cannot show whether vendor software was running or using resources."],
  ["AdobeHosts","وجود إعادة توجيه محلية ما يثبت حصول اتصالات فعلية. قارن حركة الشبكة عند تنفيذ نفس المهمة في تطبيق Adobe.","Local redirects do not show actual connection attempts. Compare network traffic for the same task in the Adobe app."],
- ["HardwareUtc","راجع تطابق الوقت بعد تبديل نظام التشغيل. الفائدة هنا دقة الساعة، وما تنطبق نسبة توفير موارد.","Check clock accuracy after switching operating systems. A resource savings percentage does not apply."],
  ["ReservedStorage","الحجم المحجوز للتحديثات يختلف عن المساحة المتاحة الآن. راجع القراءتين في إعدادات التخزين.","Space reserved for updates differs from currently available disk space. Check both readings in Storage settings."],
  ["LogitechAssistant","قيد المجلد ما يوضح إذا كان المساعد يعمل حاليًا. راجع عمليات Logitech بعد تسجيل الدخول لقياس استهلاكها.","A folder rule cannot show whether the assistant is running. Check Logitech processes after sign-in for actual usage."],
  ["RazerInstaller","قيود التثبيت ما تقيس استهلاك برامج Razer الموجودة. راجع العمليات النشطة بعد توصيل الملحق.","Installer restrictions do not measure installed Razer software. Inspect running processes after connecting the accessory."],
@@ -84,7 +86,6 @@ const notes: [string,string,string][] = [
  ['DeliveryOptimization','راجع حجم الرفع للأجهزة الأخرى في مراقب النشاط. إيقاف المشاركة قد يزيد التنزيل المباشر.','Check peer uploads in Activity Monitor. Disabling sharing may increase direct downloads.'],
  ['PreferIpv4 Ipv6Components Teredo','يعتمد التأخير على المسار والخادم. قارن زمن الاتصال بنفس الوجهة قبل التعديل وبعده.','Latency varies by route and server. Compare the same destination before and after.'],
  ['PointerPrecision','قد تتجاهل ألعاب Raw Input تسارع المؤشر. ما فيه مكسب إطارات موثّق.','Raw-input games may bypass pointer acceleration. No verified FPS gain.'],
- ['WidgetsButton','إخفاء الزر ما يقيس استهلاك اللوحة ولا يثبت توقفها.','Hiding the button does not establish that the board stopped using resources.'],
  ['ActivityHistory LocationAccess OptionalDiagnostics AdvertisingId PersonalizedOffers AppLaunchTracking SettingsSuggestedContent','خيار خصوصية. ما وجدنا قياسًا يعزل أثره على الإطارات أو الذاكرة.','Privacy choice. No isolated frame-rate or memory result verified.'],
  ['TemporaryFiles StorageSense CleanupRecommendations','المساحة تعتمد على الملفات المحددة. راجع حجمها في صفحة الصيانة قبل التنظيف.','Space depends on the selected files. Review their size in Maintenance first.'],
  ['WindowsColors ExplorerExtensions ExplorerHiddenItems TaskbarAlignment TaskView EndTask AlwaysShowScrollbars StartRecommendations StickyKeys BatteryPercentage TaskbarSearch WindowSnapping ClassicContextMenu ExplorerStartup SettingsHome StartLayout StartupNumLock BsodVerbose LogonVerbose','يغيّر العرض أو طريقة الاستخدام. ما فيه نسبة توفير تنطبق هنا.','Changes presentation or input. A savings percentage does not apply.'],
@@ -94,14 +95,7 @@ const notes: [string,string,string][] = [
 ];
 const byId=new Map(notes.flatMap(([ids,ar,en])=>ids.split(' ').map(id=>[id,{ar,en}] as const)));
 
-export function Impact({id,rtl,start}:{id:string;rtl:boolean;start?:RefObject<number>}) {
-  const [shown,setShown]=useState(!start);
-  useEffect(()=>{
-    if(!start)return;
-    const timer=window.setTimeout(()=>setShown(true),Math.max(0,900-(performance.now()-start.current)));
-    return ()=>window.clearTimeout(timer);
-  },[start]);
-  if(!shown)return null;
+export function Impact({id,rtl}:{id:string;rtl:boolean}) {
   const example=published[id];
   const note=example??byId.get(id);
   return <span className="impact">

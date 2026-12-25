@@ -1,111 +1,104 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X, Zap } from 'lucide-react';
-import { Impact, gameSearch } from './tweak-impact';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BrushCleaning, Check, CheckCircle2, ChevronDown, CircleAlert, EyeOff, Gamepad2, LoaderCircle, MonitorCheck, RefreshCw, Search, ShieldAlert, Undo2, X } from 'lucide-react';
 import './tweaks.css';
-import { AdapterDns } from './adapter-dns';
-import { Tooltip } from 'radix-ui';
 import type { Translate } from './apps';
 import { native } from './bridge';
-import { BatchSheet, type Batch } from './tweak-batch-sheet';
 import { matchesTweak, searchTerms } from './tweak-search';
-import { advancedReview, presets, supportsBatch } from './tweak-batch';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from './components/alert-dialog';
+import { gameSearch } from './tweak-impact';
+import { TweakDetails } from './tweak-details';
+import { goalProgress, goals, oneClick, plan, planned, run, standing, type Mode, type States } from './tweak-plan';
 import { Checkbox } from './components/checkbox';
 import { Input } from './components/input';
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './components/sheet';
+import { ProgressRing } from './components/progress-ring';
+import { Reveal } from './components/reveal';
 
-export type Entry = { Id: string; Label: string; Category: string; Tier: string; Warning: string; Scope: string; Restart: string; Page?: string; Destination?: string; Aliases?: string };
-type Choice = { value: string; label: string };
-type Reading = { label: string; value: string };
-export type Preview = { token: string | null; current: string; original?: string | null; options: Choice[]; recovery: string | null; hasRecovery: boolean; canRestore: boolean; reason: string | null; context: string | null; readings?: Reading[]; packages?: string[] };
-type Decision = { action: 'tweakApply' | 'tweakRestore' | 'appReviewConfirm'; choice?: Choice; token: string };
-type TierFilter = 'all' | 'direct' | 'guided';
+export type Entry = { Id: string; Label: string; Category: string; Tier: string; Warning: string; Scope: string; Restart?: string;
+  Page?: string; Destination?: string; Aliases?: string; Engine?: string; Admin?: boolean };
+export type Change = { path: string; name: string; before: string; after: string };
+export type Preview = { token: string | null; current: string; original?: string | null; options: { value: string; label: string }[];
+  recovery: string | null; hasRecovery: boolean; canRestore: boolean; reason: string | null; context: string | null;
+  changes?: Change[]; readings?: { label: string; value: string }[]; packages?: string[]; removable?: string[] };
+type View = 'direct' | 'guided' | 'applied' | 'all';
+type Result = { status: string; ok: boolean; mode: Mode };
+type Goal = keyof typeof goals;
 
 const categories = ['Essential', 'Personalization', 'Privacy', 'Maintenance', 'Network', 'Competitive', 'Advanced', 'Removal', 'Experimental', 'Troubleshooting'];
-const isReview = (entry: Entry) => ['PreferenceReview','EssentialReview','AdvancedReview','PackageReview','PrivacyReview','CloudReview'].includes(entry.Page ?? '');
+const goalIcons = { NewPc: MonitorCheck, Privacy: EyeOff, Clean: BrushCleaning, Gaming: Gamepad2 };
 const copy = {
-  intro: ['Select a preset or build a list. Review values before applying.', 'اختر مجموعة جاهزة أو حدّد بنفسك، وراجع القيم قبل التطبيق.'],
-  review: ['Review', 'مراجعة'], current: ['Current value', 'القيمة الحالية'], proposed: ['Proposed value', 'القيمة المقترحة'],
-  scope: ['Scope', 'النطاق'], restart: ['Restart or reload', 'إعادة التشغيل أو التحميل'], recovery: ['Recovery', 'الاسترجاع'],
-  queue: ['Selected tweaks', 'التعديلات المحددة'], empty: ['Select tweaks to build a review list.', 'حدّد التعديلات اللي تبي تراجعها.'],
-  clear: ['Clear selection', 'امسح الاختيارات'],
-  next: ['Review next selected tweak', 'راجع التعديل المحدّد التالي'],
-  recoverySaved: ['The recovery copy remains available after you move Barq.', 'تبقى نسخة الاسترجاع متاحة حتى بعد نقل مجلد Barq.'],
-  recoveryOnApply: ['Barq creates the independent recovery copy before writing the setting.', 'Barq ينشئ نسخة الاسترجاع المستقلة قبل تغيير القيمة.'],
-  unavailable: ['This change is unavailable with the current device or permissions.', 'التعديل غير متاح مع حالة الجهاز أو الصلاحيات الحالية.'],
-  original: ['The original value stored by Barq', 'القيمة الأصلية التي حفظها Barq'],
-  classic: ['Open this tweak in classic Barq', 'افتح هذا التعديل في واجهة Barq السابقة'],
-  guided: ['Use classic Barq for this setting’s instructions and controls.', 'إرشادات هذا التعديل وتحكّماته متاحة في واجهة Barq السابقة.'],
-  apply: ['Apply this choice', 'طبّق هذا الاختيار'], refreshing: ['Reading the current setting…', 'جارٍ قراءة الإعداد الحالي…'],
-  refresh: ['Read again', 'اقرأ القيمة مجددًا'], close: ['Close', 'إغلاق'],
-  gameModeEffect: ['Turns on Windows Game Mode for this account.', 'يفعّل وضع اللعب في Windows لهذا الحساب.'],
-  powerPlanEffect: ['Switch between available plans. Ultimate Performance is offered only when installed and accessible. It can increase battery use. Restore returns to the previous plan.', 'بدّل بين الخطط المتاحة. تظهر Ultimate Performance إذا كانت مثبّتة ومسموح تفعيلها. قد تزيد استهلاك البطارية. الاسترجاع يعيد الخطة السابقة.'],
-  alreadyOn: ['Game Mode is already on.', 'وضع اللعب مفعّل بالفعل.'],
-  balanced: ['Balanced', 'متوازنة'], high: ['High performance', 'أداء عالٍ'], ultimate: ['Ultimate Performance', 'أقصى أداء'],
-  seconds: ['seconds', 'ثانية'], never: ['Never', 'أبدًا'],
-  allCategories: ['All', 'الكل'],
-  allTiers: ['All types', 'كل الأنواع'],
-  directOnly: ['Direct', 'مباشر'],
-  guidedOnly: ['Guided', 'إرشادي'],
-  badgeDirect: ['Direct', 'مباشر'],
-  badgeGuided: ['Guided', 'إرشادي'],
-  badgeExperimental: ['Experimental', 'تجريبي'],
-  selectedCount: ['selected', 'محدّد'],
-  reviewedCount: ['reviewed', 'تمت مراجعته'],
-  removeFromQueue: ['Remove from selection', 'إزالة من التحديد'],
+  intro: ['Apply or undo any tweak from its own row. Barq saves the original value first.', 'طبّق أو تراجع من نفس السطر. Barq يحفظ القيمة الأصلية قبل أي تغيير.'],
+  NewPc: ['New PC', 'جهاز جديد'], NewPcHint: ['The basics for a fresh setup', 'الأساسيات بعد الفورمات'],
+  Privacy: ['Privacy', 'خصوصية'], PrivacyHint: ['Less tracking and data collection', 'تتبّع وجمع بيانات أقل'],
+  Clean: ['Clean Windows', 'Windows نظيف'], CleanHint: ['No ads, widgets or Edge noise', 'بدون إعلانات وإزعاج Edge'],
+  Gaming: ['Gaming', 'ألعاب'], GamingHint: ['Fewer interruptions while you play', 'مقاطعات أقل وقت اللعب'],
+  goalDone: ['All set', 'كله مضبوط'], goalAdd: ['to apply', 'باقي'], goalReading: ['Reading…', 'جارٍ القراءة…'],
+  direct: ['One click', 'بضغطة'], guided: ['Guides', 'إرشادات'], applied: ['Applied by Barq', 'طبّقها Barq'], all: ['Everything', 'الكل'],
+  allCategories: ['All', 'الكل'], refresh: ['Read again', 'اقرأ من جديد'], reading: ['Reading', 'جارٍ القراءة'],
+  already: ['Already set', 'مضبوط أصلًا'], blocked: ['Unavailable', 'غير متاح'], choose: ['Choose…', 'اختر…'],
+  apply: ['Apply', 'طبّق'], undo: ['Undo', 'تراجع'], confirm: ['Confirm', 'أكّد'], confirmUndo: ['Confirm undo', 'أكّد التراجع'], cancel: ['Cancel', 'إلغاء'],
+  set: ['Set', 'خلّه'], open: ['Open', 'افتح'], admin: ['Needs administrator approval', 'يحتاج موافقة المسؤول'],
+  working: ['Working…', 'جارٍ التنفيذ…'], didApply: ['Applied and verified', 'تم التطبيق والتأكد منه'], didUndo: ['Original value is back', 'رجعت القيمة الأصلية'],
+  selected: ['selected', 'محدّد'], needAdmin: ['need administrator approval (one prompt)', 'تحتاج موافقة المسؤول (نافذة وحدة)'],
+  clear: ['Clear', 'امسح'], back: ['Back', 'رجوع'], close: ['Done', 'تمام'], skipped: ['Skipped', 'متخطّى'],
+  review: ['Check the list, then confirm', 'راجع القائمة ثم أكّد'], ok: ['Succeeded:', 'نجح:'], failed: ['Not changed:', 'ما تغيّر:'],
+  explorer: ['Restart File Explorer', 'أعد تشغيل مستكشف الملفات'], explorerDone: ['File Explorer restarted', 'اشتغل مستكشف الملفات من جديد'],
+  none: ['Barq has not applied any tweak on this PC.', 'Barq ما طبّق أي تعديل على هذا الجهاز.'], remove: ['Remove from selection', 'شيل من التحديد'],
+  selectApplied: ['Select all to undo', 'حدّد الكل للتراجع'], details: ['Details', 'التفاصيل'], values: ['values', 'قيم'],
+  seconds: ['seconds', 'ثانية'], never: ['Never', 'أبدًا'], balanced: ['Balanced', 'متوازنة'], high: ['High performance', 'أداء عالٍ'], ultimate: ['Ultimate Performance', 'أقصى أداء'],
 } as const;
+const plans: Record<string, 'balanced' | 'high' | 'ultimate'> = { 'Plan:Balanced': 'balanced', 'Plan:HighPerformance': 'high', 'Plan:UltimatePerformance': 'ultimate' };
 
 export function Tweaks({ locale, t, active, onSelection }: { locale: 'en' | 'ar'; t: Translate; active: boolean; onSelection: (ids: string[]) => void }) {
+  const rtl = locale === 'ar';
+  const arrow = rtl ? '←' : '→';
+  const say = (key: keyof typeof copy) => copy[key][rtl ? 1 : 0];
   const [entries, setEntries] = useState<Entry[]>();
+  const [states, setStates] = useState<States>({});
+  const [failed, setFailed] = useState(false);
+  const [reads, reread] = useState(0);
   const [query, setQuery] = useState('');
-  const [packageQuery, setPackageQuery] = useState('');
-  const [selectionStatus, setSelectionStatus] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [selectedTier, setSelectedTier] = useState<TierFilter>('direct');
+  const [category, setCategory] = useState('All');
+  const [view, setView] = useState<View>('direct');
   const [queue, setQueue] = useState<string[]>([]);
-  useEffect(() => onSelection(queue), [queue, onSelection]);
-  const [batch, setBatch] = useState<Batch>();
-  const [targets, setTargets] = useState<Record<string, string>>({});
-  const [reviewed, setReviewed] = useState<string[]>([]);
-  const [item, setItem] = useState<Entry>();
-  const [preview, setPreview] = useState<Preview>();
-  const [choice, setChoice] = useState<Choice>();
-  const [decision, setDecision] = useState<Decision>();
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [catalogError, setCatalogError] = useState(false);
-  const [hint, setHint] = useState('');
-  useEffect(() => { setHint(''); }, [active,query,selectedCategory,selectedTier]);
-  const hoverStart = useRef(0);
+  const [choices, setChoices] = useState<Record<string, string>>({});
+  const [expanded, setExpanded] = useState('');
+  const [asking, setAsking] = useState<{ id: string; mode: Mode }>();
+  const [running, setRunning] = useState<string[]>([]);
+  const [results, setResults] = useState<Record<string, Result>>({});
+  const [dock, setDock] = useState<{ mode: Mode; ids: string[]; finished: boolean }>();
+  const [explorer, setExplorer] = useState<'' | 'busy' | 'done' | 'failed'>('');
   const searchBox = useRef<HTMLInputElement>(null);
+  const busy = running.length > 0;
+  useEffect(() => onSelection(queue), [queue, onSelection]);
+
   useEffect(() => {
-    if (!active || item || batch) return;
-    function focusSearch(e: KeyboardEvent) {
-      if (e.ctrlKey && e.key.toLowerCase() === 'k' && !document.querySelector('[role="alertdialog"],[role="dialog"]')) {
-        e.preventDefault();
+    if (!active || entries) return;
+    let stopped = false;
+    native<Entry[]>('tweaksCatalog').then(rows => { if (!stopped) { setEntries(rows); setFailed(false); } })
+      .catch(() => { if (!stopped) setFailed(true); });
+    return () => { stopped = true; };
+  }, [active, entries, reads]);
+  useEffect(() => {
+    if (!entries) return;
+    let stopped = false;
+    setStates({});
+    // A row that cannot be read shows as unavailable. It never looks ready.
+    const blank = Object.fromEntries(entries.filter(oneClick).map(row => [row.Id, null]));
+    native<States>('tweakStates').then(found => { if (!stopped) setStates({ ...blank, ...found }); })
+      .catch(() => { if (!stopped) { setStates(blank); setFailed(true); } });
+    return () => { stopped = true; };
+  }, [entries, reads]);
+  useEffect(() => {
+    if (!active) return;
+    function focusSearch(event: KeyboardEvent) {
+      if (event.ctrlKey && event.key.toLowerCase() === 'k' && !document.querySelector('[role=alertdialog],[role=dialog]')) {
+        event.preventDefault();
         searchBox.current?.focus();
       }
     }
     window.addEventListener('keydown', focusSearch);
     return () => window.removeEventListener('keydown', focusSearch);
-  }, [active,item,batch]);
-  const origin = useRef<HTMLElement | null>(null);
-  const confirmOrigin = useRef<HTMLElement | null>(null);
-  const readVersion = useRef(0);
-  const rtl = locale === 'ar';
-  const Chevron = rtl ? ChevronLeft : ChevronRight;
-  const say = (key: keyof typeof copy) => copy[key][rtl ? 1 : 0];
-  const isDirect = (entry: Entry) => entry.Tier === 'Direct' || entry.Tier === 'Setting' || entry.Id === 'AdapterDns' ||
-    (entry.Category === 'Removal' && entry.Page === 'AppReview');
-  const isExperimental = (entry: Entry) => entry.Category === 'Experimental';
-
-  useEffect(() => {
-    if (!active || entries || catalogError) return;
-    let cancelled = false;
-    void native<Entry[]>('tweaksCatalog').then(result => { if (!cancelled) setEntries(result); })
-      .catch(() => { if (!cancelled) setCatalogError(true); });
-    return () => { cancelled = true; };
-  }, [active, entries, catalogError]);
+  }, [active]);
 
   function label(value: string) {
     if (value.startsWith('Value:')) return value.slice(6);
@@ -113,353 +106,260 @@ export function Tweaks({ locale, t, active, onSelection }: { locale: 'en' | 'ar'
       const seconds = Number(value.slice(8));
       return seconds ? `${seconds.toLocaleString(locale)} ${say('seconds')}` : say('never');
     }
-    const plans: Record<string, 'balanced' | 'high' | 'ultimate'> = { 'Plan:Balanced': 'balanced', 'Plan:HighPerformance': 'high', 'Plan:UltimatePerformance': 'ultimate' };
     return plans[value] ? say(plans[value]) : t(value);
   }
+  const name = (id: string) => t(entries?.find(row => row.Id === id)?.Label ?? id);
+  const chosen = (id: string) => choices[id] ?? (states[id]?.options.length === 1 ? states[id]?.options[0].value : undefined);
+  const target = (id: string) => states[id]?.options.find(option => option.value === chosen(id))?.label;
+  function transition(id: string, mode: Mode) {
+    const state = states[id];
+    const from = label(state?.current ?? 'TweakUnknownState');
+    const to = label(mode === 'Restore' ? state?.original || 'TweakStateOriginal' : target(id) ?? 'TweakUnknownState');
+    return <><bdi>{from}</bdi> {arrow} <strong><bdi>{to}</bdi></strong></>;
+  }
 
+  async function execute(mode: Mode, ids: string[]) {
+    if (busy || !entries) return;
+    const work = plan(mode, ids, entries, states, choices);
+    const targets = planned(work);
+    if (!targets.length) return;
+    setAsking(undefined);
+    setExplorer('');
+    setRunning(targets);
+    setResults(previous => Object.fromEntries(Object.entries(previous).filter(([id]) => !targets.includes(id))));
+    await run(mode, work, native, (id, status, ok, state) => {
+      setResults(previous => ({ ...previous, [id]: { status, ok, mode } }));
+      if (state !== undefined) setStates(previous => ({ ...previous, [id]: state }));
+      setRunning(previous => previous.filter(value => value !== id));
+      if (ok) {
+        setQueue(previous => previous.filter(value => value !== id));
+        setChoices(previous => { const next = { ...previous }; delete next[id]; return next; });
+      }
+    });
+    setRunning([]);
+  }
+  async function executeDock() {
+    if (!dock) return;
+    await execute(dock.mode, dock.ids);
+    setDock(previous => previous && { ...previous, finished: true });
+  }
+  function ask(id: string, mode: Mode) {
+    setResults(previous => { const next = { ...previous }; delete next[id]; return next; });
+    setAsking({ id, mode });
+  }
+  function cancel(ids: string[]) {
+    setAsking(undefined);
+    void native('tweakCancelled', undefined, ids).catch(() => { /* The receipt is optional */ });
+  }
   function toggle(id: string) {
-    if (selectionStatus !== 'TweakBatchReading') setSelectionStatus('');
-    setTargets(previous => { const updated = { ...previous }; delete updated[id]; return updated; });
+    setDock(undefined);
     setQueue(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]);
-    setReviewed(previous => previous.filter(value => value !== id));
   }
-
-  async function selectSaved() {
-    setSelectionStatus('TweakBatchReading');
-    try {
-      const ids = await native<string[]>('tweakRecoverySelection');
-      const saved = entries?.filter(row => ids.includes(row.Id) && ['Direct','Setting'].includes(row.Tier)).map(row => row.Id) ?? [];
-      setQueue(previous => [...new Set([...previous, ...saved])]);
-      setReviewed(previous => previous.filter(id => !saved.includes(id)));
-      setSelectionStatus(saved.length ? 'TweakSavedAdded' : 'TweakSavedNone');
-    } catch { setSelectionStatus('TweakError'); }
+  function choose(id: string, value: string) {
+    setChoices(previous => ({ ...previous, [id]: value }));
+    if (value) ask(id, 'Apply'); else setAsking(undefined);
   }
-
-  function reviewBatch(mode: Batch['mode'], scan = false) {
-    origin.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const selected = scan ? entries?.filter(supportsBatch) ?? [] :
-      queue.flatMap(id => entries?.filter(entry => entry.Id === id) ?? []);
-    setBatch({ entries: selected, mode, targets, scan });
-  }
-
-  async function read(row: Entry) {
-    const version = ++readVersion.current;
-    setPreview(undefined);
-    setChoice(undefined);
-    try {
-      const result = await native<Preview>('tweakInspect', row.Id);
-      if (readVersion.current === version) { setPreview(result); setChoice(result.options[0]); }
-    } catch { if (readVersion.current === version) setNotice('TweakError'); }
-  }
-
-  function open(row: Entry) {
-    origin.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setReviewed(previous => [...new Set([...previous, row.Id])]);
-    setItem(row);
-    setPackageQuery('');
-    setNotice('');
-    setPreview(undefined);
-    setChoice(undefined);
-    if (row.Id !== 'AdapterDns' && row.Page !== 'ShutUpPublisher') void read(row);
-  }
-
-  function choose(action: Decision['action']) {
-    if (!preview?.token) return;
-    confirmOrigin.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setDecision({ action, choice: action === 'tweakApply' ? choice : undefined, token: preview.token });
-  }
-
-  async function perform(row: Entry, request: Decision) {
-    setDecision(undefined);
-    setBusy(true);
-    try {
-      const args = request.choice ? [request.token, request.choice.value] : [request.token];
-      const result = await native<{ status: string }>(request.action, row.Id, args);
-      setNotice(result.status);
-    } catch { setNotice('TweakError'); }
-    finally { await read(row); setBusy(false); }
-  }
-
-  async function openSettings(page: string) {
-    setBusy(true);
-    setNotice('');
-    try { await native('tweakOpenSettings', page, item ? [item.Id] : undefined); }
-    catch { setNotice(page === 'ShutUpPublisher' ? 'TweakPublisherError' : 'TweakPersonalOpenError'); }
-    finally { setBusy(false); }
+  async function restartExplorer() {
+    setExplorer('busy');
+    try { await native('explorerRestart'); setExplorer('done'); } catch { setExplorer('failed'); }
   }
 
   const words = searchTerms(query);
-  const tierAndQueryEntries = entries?.filter(entry => {
-    // Search covers every type so a guided entry is never reported as missing.
-    if (selectedTier === 'direct' && !query.trim() && !isDirect(entry)) return false;
-    if (selectedTier === 'guided' && isDirect(entry)) return false;
-    if (!words.length) return true;
-    return matchesTweak(words, entry.Id, [t(entry.Label), t(`TweakCategory${entry.Category}`), entry.Aliases, gameSearch[entry.Id]]);
-  }) ?? [];
-  const visibleEntries = selectedCategory === 'All'
-    ? tierAndQueryEntries
-    : tierAndQueryEntries.filter(entry => entry.Category === selectedCategory);
-  const next = entries?.find(entry => queue.includes(entry.Id) && !reviewed.includes(entry.Id));
-  const reviewedInQueue = queue.filter(id => reviewed.includes(id)).length;
-  const inDesktop = item?.Tier === 'Direct' || item?.Tier === 'Setting';
-  const proposed = decision?.action === 'tweakRestore' ? preview?.original : decision?.choice?.label;
-  const confirmKey = decision?.action === 'appReviewConfirm' ? item?.Label + 'Confirm'
-    : decision?.action === 'tweakRestore' ? (item?.Id === 'StorageSense' ? 'TweakStorageConfirmRestore' : 'TweakConfirmRestore')
-    : 'TweakConfirmApply';
-  const page = item?.Page;
-  const packages = preview?.packages?.filter(name => name.toLowerCase().includes(packageQuery.trim().toLowerCase())) ?? [];
-  const removal = item?.Category === 'Removal';
-  const windowsOnly = preview?.current === 'TweakAppWindowsOnly';
-  const reviewReady = preview?.current === 'TweakAppReady' || windowsOnly;
-  const tierFilters: { key: TierFilter; label: string }[] = [
-    { key: 'all', label: say('allTiers') },
-    { key: 'direct', label: say('directOnly') },
-    { key: 'guided', label: say('guidedOnly') },
-  ];
+  const applied = entries?.filter(row => states[row.Id]?.hasRecovery) ?? [];
+  const inView = (row: Entry, filter: View) => filter === 'all' || (filter === 'applied' ? !!states[row.Id]?.hasRecovery
+    : (oneClick(row) || row.Tier === 'Dns' || row.Category === 'Removal') === (filter === 'direct'));
+  // Search covers every type so a guide is never reported as missing.
+  const found = entries?.filter(row => words.length
+    ? matchesTweak(words, row.Id, [t(row.Label), t(`TweakCategory${row.Category}`), row.Aliases, gameSearch[row.Id]])
+    : inView(row, view)) ?? [];
+  const visible = category === 'All' ? found : found.filter(row => row.Category === category);
+  const ready = useMemo(() => entries ? plan('Apply', queue, entries, states, choices) : undefined, [entries, queue, states, choices]);
+  const undo = useMemo(() => entries ? plan('Restore', queue, entries, states, choices) : undefined, [entries, queue, states, choices]);
+  const readyIds = ready ? planned(ready) : [];
+  const undoIds = undo ? planned(undo) : [];
+  const isReading = !!entries && !Object.keys(states).length;
+
+  const explorerButton = <button type="button" className="secondary" disabled={!!explorer && explorer !== 'failed'} onClick={() => void restartExplorer()}>
+    {explorer === 'busy' ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : explorer === 'done' ? <Check className="size-4" aria-hidden="true" /> : <RefreshCw className="size-4" aria-hidden="true" />}
+    {explorer === 'failed' ? t('TweakError') : say(explorer === 'done' ? 'explorerDone' : 'explorer')}
+  </button>;
+
+  function row(entry: Entry) {
+    const id = entry.Id;
+    const state = states[id];
+    const direct = oneClick(entry);
+    const place = standing(state);
+    const result = results[id];
+    const isRunning = running.includes(id);
+    const isOpen = expanded === id;
+    const confirming = asking?.id === id ? asking.mode : undefined;
+    const pickable = direct && (place === 'ready' || (place === 'applied' && state?.canRestore));
+    const many = direct && place === 'ready' && (state?.options.length ?? 0) > 1;
+    const showState = entry.Engine === 'Registry' ? place === 'already' ? say('already') : label(state?.current ?? '') : label(state?.current ?? '');
+    return <div key={id} className="tweak-row" data-id={id} data-standing={direct ? place : 'guide'} data-queued={queue.includes(id) || undefined} data-open={isOpen || undefined}>
+      <div className="tweak-line">
+        {direct ? <Checkbox aria-label={t(entry.Label)} checked={queue.includes(id)} disabled={!pickable || busy} onCheckedChange={() => toggle(id)} /> : <span aria-hidden="true" />}
+        <button type="button" className="tweak-name" aria-expanded={isOpen} aria-label={`${say('details')}: ${t(entry.Label)}`} onClick={() => setExpanded(isOpen ? '' : id)}>
+          <strong>{t(entry.Label)}</strong>
+          <small>{t(`TweakHover${id}`)}</small>
+        </button>
+        <div className="tweak-side">
+          {entry.Category === 'Experimental' && <span className="tweak-badge" data-kind="risk">{t('TweakCategoryExperimental')}</span>}
+          {direct && (place === 'reading' ? <span className="tweak-state" data-kind="reading">{say('reading')}</span> :
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span key={place + state?.current} className="tweak-state" data-kind={place} initial={{ scale: .7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 24 }}>
+                {place === 'applied' && <Check className="size-3" aria-hidden="true" />}
+                <bdi>{state ? showState : say('blocked')}</bdi>
+              </motion.span>
+            </AnimatePresence>)}
+          {many && <select aria-label={`${say('choose')} ${t(entry.Label)}`} value={choices[id] ?? ''} disabled={busy} onChange={event => choose(id, event.target.value)}>
+            <option value="">{say('choose')}</option>
+            {state!.options.map(option => <option key={option.value} value={option.value}>{label(option.label)}</option>)}
+          </select>}
+          {isRunning ? <span className="tweak-act" role="status"><LoaderCircle className="size-4 animate-spin" aria-label={say('working')} /></span>
+            : direct && place === 'ready' && !many ? <button type="button" className="tweak-act primary" disabled={busy} onClick={() => ask(id, 'Apply')}>
+              {entry.Admin && <ShieldAlert className="size-3.5" aria-label={say('admin')} />}
+              {entry.Engine === 'Registry' ? say('apply') : `${say('set')}: ${label(state!.options[0].label)}`}
+            </button>
+            : direct && place === 'applied' && state?.canRestore ? <button type="button" className="tweak-act secondary" disabled={busy} onClick={() => ask(id, 'Restore')}>
+              {entry.Admin ? <ShieldAlert className="size-3.5" aria-label={say('admin')} /> : <Undo2 className="size-3.5" aria-hidden="true" />}{say('undo')}
+            </button>
+            : !direct && <button type="button" className="tweak-act secondary" onClick={() => setExpanded(isOpen ? '' : id)}>{say('open')}</button>}
+          <button type="button" className="tweak-more" aria-hidden="true" tabIndex={-1} onClick={() => setExpanded(isOpen ? '' : id)}><ChevronDown className="size-4" /></button>
+        </div>
+      </div>
+      <Reveal show={!!confirming || (!!result && !dock)} className="tweak-strip" >
+        {confirming ? <>
+          <p>{transition(id, confirming)}{entry.Admin && <span className="tweak-note"><ShieldAlert className="size-3.5" aria-hidden="true" />{say('admin')}</span>}
+            {entry.Restart && entry.Restart !== 'TweakRestartNone' && <span className="tweak-note"><RefreshCw className="size-3.5" aria-hidden="true" />{t(entry.Restart)}</span>}</p>
+          <div className="actions">
+            <button type="button" className="primary" autoFocus onClick={() => void execute(confirming, [id])}>{say(confirming === 'Apply' ? 'confirm' : 'confirmUndo')}</button>
+            <button type="button" className="quiet" onClick={() => cancel([id])}>{say('cancel')}</button>
+          </div>
+        </> : result && <>
+          <p role="status" data-ok={result.ok}>
+            {result.ok ? <motion.span className="tweak-tick" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 15 }}><CheckCircle2 className="size-5" aria-hidden="true" /></motion.span>
+              : <CircleAlert className="size-5" aria-hidden="true" />}
+            <span>{result.ok ? say(result.mode === 'Apply' ? 'didApply' : 'didUndo') : t(result.status)}
+              {result.ok && entry.Restart && entry.Restart !== 'TweakRestartNone' && <> · {t(entry.Restart)}</>}</span>
+          </p>
+          <div className="actions">
+            {result.ok && entry.Restart === 'TweakRestartExplorer' && explorerButton}
+            <button type="button" className="tweak-close" aria-label={say('close')} onClick={() => setResults(previous => { const next = { ...previous }; delete next[id]; return next; })}><X className="size-4" /></button>
+          </div>
+        </>}
+      </Reveal>
+      <Reveal show={isOpen} className="tweak-details"><TweakDetails entry={entry} state={state} locale={locale} t={t} label={label} /></Reveal>
+    </div>;
+  }
+
+  const dockWork = dock?.mode === 'Restore' ? undo : ready;
+  const dockResults = dock?.ids.filter(id => results[id]) ?? [];
+  const good = dockResults.filter(id => results[id].ok).length;
+  const adminCount = (dock ? dockWork?.machine.length : (ready?.machine.length ?? 0) + (undo?.machine.length ?? 0)) ?? 0;
+  const wantsExplorer = dockResults.some(id => results[id].ok && entries?.find(row => row.Id === id)?.Restart === 'TweakRestartExplorer');
 
   return <div className="tweak-frame">
-    <div className="tweak-scroll">
-    <div className="apps-workspace tweaks-workspace">
-    <div className="work-heading">
-      <div><h1>{t('TweaksTab')}</h1><p>{say('intro')}</p></div>
-      <div className="actions flex-wrap">
-        {(['Minimal','Standard','Competitive'] as const).map(key =>
-          <button key={key} type="button" className="secondary" disabled={!entries} onClick={() => {
-            const ids = Object.keys(presets[key]).filter(id => entries?.some(row => row.Id === id && supportsBatch(row)));
-            setQueue(previous => [...new Set([...previous, ...ids])]);
-            setTargets(previous => ({ ...previous, ...presets[key] }));
-            setReviewed(previous => previous.filter(id => !ids.includes(id)));
-          }}>{key === 'Competitive' && <Zap className="size-4" aria-hidden="true" />}{t('TweakBatch' + key)}</button>)}
-        <button type="button" className="secondary" disabled={!entries} onClick={() => {
-          const ids = advancedReview.filter(id => entries?.some(row => row.Id === id && row.Category === 'Advanced'));
-          setQueue(previous => [...new Set([...previous, ...ids])]);
-          setReviewed(previous => previous.filter(id => !ids.includes(id)));
-        }}>{t('TweakBatchAdvanced')}</button>
-        <button type="button" className="secondary" disabled={!entries || selectionStatus === 'TweakBatchReading'} onClick={() => void selectSaved()}>{t('TweakSelectSaved')}</button>
-        <button type="button" className="quiet" disabled={!entries} onClick={() => reviewBatch('restore', true)}>{t('TweakBatchSaved')}</button>
+    <div className="tweak-scroll"><div className="apps-workspace tweaks-workspace">
+      <div className="work-heading">
+        <div><h1>{t('TweaksTab')}</h1><p>{say('intro')}</p></div>
+        <button type="button" className="secondary" disabled={busy || isReading} onClick={() => { setFailed(false); reread(value => value + 1); }}>
+          <RefreshCw className={isReading ? 'size-4 animate-spin' : 'size-4'} aria-hidden="true" />{say(isReading ? 'reading' : 'refresh')}
+        </button>
       </div>
-    </div>
-    {catalogError && <p role="alert">{t('TweakError')}</p>}
-    {selectionStatus && <p role="status">{t(selectionStatus)}</p>}
-    {!entries && !catalogError && <p role="status">{say('refreshing')}</p>}
-    {entries && <>
-      <div className="tweaks-controls">
-        <div className="tweaks-search-wrap">
-          <Search className="tweaks-search-icon" aria-hidden="true" />
-          <Input ref={searchBox} aria-keyshortcuts="Control+k" type="search" className="tweaks-search-input" aria-label={t('TweakPersonalSearch')} placeholder={t('TweakPersonalSearch')}
-            value={query} onChange={event => setQuery(event.target.value)} />
+      {failed && <p role="alert">{t('TweakError')}</p>}
+      {entries && <>
+        <div className="tweak-goals">
+          {(Object.keys(goals) as Goal[]).map(key => {
+            const Icon = goalIcons[key];
+            const { done, missing, total } = goalProgress(goals[key], entries, states);
+            return <button key={key} type="button" className="tweak-goal" data-goal={key} data-done={!isReading && !missing.length || undefined} disabled={isReading || !missing.length || busy} onClick={() => {
+              setDock(undefined);
+              setQueue(previous => [...new Set([...previous, ...missing])]);
+              setChoices(previous => ({ ...previous, ...Object.fromEntries(missing.map(id => [id, goals[key][id]])) }));
+            }}>
+              <ProgressRing value={total ? done / total : 0} size={46}>{!isReading && !missing.length ? <Check className="size-5" /> : <Icon className="size-5" />}</ProgressRing>
+              <span><strong>{say(key)}</strong><small>{say(`${key}Hint`)}</small>
+                <em>{isReading ? say('goalReading') : missing.length ? <><bdi>{missing.length}</bdi> {say('goalAdd')}</> : say('goalDone')}</em></span>
+            </button>;
+          })}
         </div>
-          <div className="tweaks-filter-pills tiers" role="group" aria-label={say('allTiers')}>
-            {tierFilters.map(filter => (
-              <button key={filter.key} type="button" className="filter-pill"
-                data-active={selectedTier === filter.key} aria-pressed={selectedTier === filter.key}
-                onClick={() => setSelectedTier(filter.key)}>
-                {filter.label}
-              </button>
-            ))}
+        <div className="tweaks-controls">
+          <div className="tweaks-search-wrap">
+            <Search className="tweaks-search-icon" aria-hidden="true" />
+            <Input ref={searchBox} aria-keyshortcuts="Control+k" type="search" className="tweaks-search-input" aria-label={t('TweakPersonalSearch')} placeholder={t('TweakPersonalSearch')}
+              value={query} onChange={event => setQuery(event.target.value)} />
           </div>
-        <div className="tweaks-filter-row">
-          <div className="tweaks-filter-pills" role="group" aria-label={t('TweaksTab')}>
-            <button type="button" className="filter-pill" data-active={selectedCategory === 'All'} aria-pressed={selectedCategory === 'All'}
-              onClick={() => setSelectedCategory('All')}>
-              <span>{say('allCategories')}</span>
-              <span className="filter-pill-count"><bdi>{tierAndQueryEntries.length}</bdi></span>
-            </button>
-            {categories.map(category => {
-              const totalInCategory = entries.filter(entry => entry.Category === category).length;
-              if (!totalInCategory) return null;
-              const matchCount = tierAndQueryEntries.filter(entry => entry.Category === category).length;
-              return <button key={category} type="button" className="filter-pill"
-                data-active={selectedCategory === category} aria-pressed={selectedCategory === category}
-                onClick={() => setSelectedCategory(category)}>
-                <span>{t(`TweakCategory${category}`)}</span>
-                <span className="filter-pill-count"><bdi>{matchCount}</bdi></span>
+          <div className="tweaks-filter-pills tiers" role="group">
+            {(['direct', 'applied', 'guided', 'all'] as const).map(key => <button key={key} type="button" className="filter-pill" data-view={key} data-active={view === key} aria-pressed={view === key} onClick={() => { setView(key); setCategory('All'); }}>
+              {view === key && <motion.span layoutId="tweak-view" className="pill-glide" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              <span>{say(key)}</span>{key === 'applied' && applied.length > 0 && <bdi className="filter-pill-count">{applied.length}</bdi>}
+            </button>)}
+          </div>
+          <div className="tweaks-filter-pills tweaks-filter-row" role="group" aria-label={t('TweaksTab')}>
+            {['All', ...categories].map(key => {
+              const count = key === 'All' ? found.length : found.filter(row => row.Category === key).length;
+              if (!count && category !== key) return null;
+              return <button key={key} type="button" className="filter-pill" data-active={category === key} aria-pressed={category === key} onClick={() => setCategory(key)}>
+                <span>{key === 'All' ? say('allCategories') : t(`TweakCategory${key}`)}</span><bdi className="filter-pill-count">{count}</bdi>
               </button>;
             })}
           </div>
         </div>
-      </div>
-
-      <div className="tweaks-groups">
-        {!visibleEntries.length && <div className="tweak-group"><p className="p-4" role="status">{t('TweakPersonalSearchEmpty')}</p></div>}
-        <Tooltip.Provider delayDuration={400}>
-          {categories.map(category => {
-            const rows = visibleEntries.filter(entry => entry.Category === category);
-            if (!rows.length) return null;
-            return <section key={category} className="tweak-group" aria-label={t(`TweakCategory${category}`)}>
-              <header className="tweak-group-header">
-                <h2>{t(`TweakCategory${category}`)}</h2>
-                <span className="tweak-group-count"><bdi>{rows.length}</bdi></span>
-              </header>
-              {rows.map(entry => {
-                const queued = queue.includes(entry.Id);
-                const isReviewed = reviewed.includes(entry.Id);
-                return <div key={entry.Id} className="tweak-row" data-id={entry.Id} data-queued={queued ? 'true' : undefined} data-reviewed={isReviewed ? 'true' : undefined}>
-                  {entry.Category === 'Removal' ? <span aria-hidden="true" /> :
-                    <Checkbox aria-label={t(entry.Label)} checked={queued} onCheckedChange={() => toggle(entry.Id)} />}
-                  <Tooltip.Root disableHoverableContent open={active && hint === entry.Id}
-                    onOpenChange={show => setHint(current => show ? entry.Id : current === entry.Id ? '' : current)}>
-                    <Tooltip.Trigger asChild>
-                      <button type="button" className="tweak-name" onPointerEnter={() => hoverStart.current = performance.now()}
-                        onFocus={() => hoverStart.current = performance.now()} aria-label={`${say('review')} ${t(entry.Label)}`} onClick={() => open(entry)}>
-                        {isReviewed && <span className="tweak-reviewed-dot" aria-hidden="true" />}
-                        <span>{t(entry.Label)}</span>
-                      </button>
-                    </Tooltip.Trigger>
-                    <Tooltip.Portal>
-                      <Tooltip.Content aria-label={t(`TweakHover${entry.Id}`)} className="tweak-tooltip" dir={rtl ? 'rtl' : 'ltr'} align="start" sideOffset={5} collisionPadding={12}>
-                        {t(`TweakHover${entry.Id}`)}
-                        <Impact id={entry.Id} rtl={rtl} start={hoverStart}/>
-                      </Tooltip.Content>
-                    </Tooltip.Portal>
-                  </Tooltip.Root>
-                  <div className="tweak-meta">
-                    <span className="tweak-scope">{t(entry.Scope)}</span>
-                    {entry.Category === 'Removal' && entry.Page !== 'PackageReview'
-                      ? <span className="tweak-badge tweak-badge-experimental">{t('TweakCategoryRemoval')}</span>
-                      : isExperimental(entry)
-                      ? <span className="tweak-badge tweak-badge-experimental">{say('badgeExperimental')}</span>
-                      : isDirect(entry)
-                        ? <span className="tweak-badge tweak-badge-direct">{say('badgeDirect')}</span>
-                        : <span className="tweak-badge tweak-badge-guided">{isReview(entry) && !entry.Destination ? t('TweakReviewBadge') : say('badgeGuided')}</span>}
-                    <Chevron className="tweak-chevron size-4" aria-hidden="true" />
-                  </div>
-                </div>;
-              })}
+        {view === 'applied' && !words.length && applied.length > 0 && <button type="button" className="secondary" disabled={busy} onClick={() => { setDock(undefined); setQueue(applied.filter(row => states[row.Id]?.canRestore).map(row => row.Id)); }}><Undo2 className="size-4" aria-hidden="true" />{say('selectApplied')}</button>}
+        <div className="tweaks-groups">
+          {!visible.length && <div className="tweak-group"><p className="p-4" role="status">{view === 'applied' && !words.length ? isReading ? say('reading') : say('none') : t('TweakPersonalSearchEmpty')}</p></div>}
+          {categories.map(key => {
+            const rows = visible.filter(entry => entry.Category === key);
+            return rows.length > 0 && <section key={key} className="tweak-group" aria-label={t(`TweakCategory${key}`)}>
+              <header className="tweak-group-header"><h2>{t(`TweakCategory${key}`)}</h2><bdi className="tweak-group-count">{rows.length}</bdi></header>
+              {rows.map(row)}
             </section>;
           })}
-        </Tooltip.Provider>
-      </div>
-
-    </>}
-    </div>
-    </div>
-      {entries && queue.length > 0 && <aside className="tweaks-sticky-bar" aria-label={say('queue')}>
-        <div className="tweaks-sticky-info">
-          <div className="tweaks-sticky-summary">
-            <SlidersHorizontal className="size-3.5 text-muted-foreground" aria-hidden="true" />
-            <span><bdi>{queue.length}</bdi> {say('selectedCount')}</span>
-            {reviewedInQueue > 0 && <span className="text-muted-foreground">· <bdi>{reviewedInQueue}</bdi> {say('reviewedCount')}</span>}
-          </div>
-          <div className="tweaks-sticky-chips">
-            {queue.map(id => {
-              const row = entries.find(entry => entry.Id === id);
-              const labelText = t(row?.Label ?? id);
-              return <span key={id} className="tweak-chip">
-                <button type="button" className="tweak-chip-open" onClick={() => { if (row) open(row); }}>{labelText}</button>
-                <button type="button" className="tweak-chip-remove" aria-label={`${say('removeFromQueue')}: ${labelText}`} onClick={() => toggle(id)}>
-                  <X className="size-3" aria-hidden="true" />
-                </button>
-              </span>;
-            })}
-          </div>
         </div>
-        <div className="tweaks-sticky-actions">
-          {entries.some(row => queue.includes(row.Id) && supportsBatch(row)) && <>
-            <button className="primary" onClick={() => reviewBatch('apply')}>{t('TweakBatchReview')}</button>
-            <button className="secondary" onClick={() => reviewBatch('restore')}>{t('TweakBatchReviewRestore')}</button>
-          </>}
-          {next && <button type="button" className="quiet" onClick={() => open(next)}>{say('next')}</button>}
-          <button type="button" className="quiet" disabled={selectionStatus === 'TweakBatchReading'} onClick={() => { setQueue([]); setTargets({}); setReviewed([]); setSelectionStatus(''); }}>{say('clear')}</button>
-        </div>
-      </aside>}
+      </>}
+    </div></div>
 
-    {batch && <BatchSheet batch={batch} t={t} rtl={rtl} close={() => { setBatch(undefined); origin.current?.focus(); }} />}
-    <Sheet open={!!item} onOpenChange={open => { if (!open && !busy) { ++readVersion.current; setItem(undefined); } }}>
-      {item && <SheetContent side={rtl ? 'left' : 'right'} className="tweak-sheet" showCloseButton={false}
-        onCloseAutoFocus={event => { event.preventDefault(); origin.current?.focus(); }}>
-        <SheetHeader><SheetTitle>{t(item.Label)}</SheetTitle><SheetDescription>{item.Id === 'PowerPlans' ? say('powerPlanEffect') : item.Id === 'GameMode' ? say('gameModeEffect') : t(item.Warning)}</SheetDescription></SheetHeader>
-        <div className="tweak-sheet-body">
-          <details className="impact-details">
-            <summary>{rtl?'شرح الخيار وأثره المتوقع':'How this works and expected impact'}</summary>
-            <p>{t(`TweakHover${item.Id}`)}</p>
-            <Impact id={item.Id} rtl={rtl}/>
-          </details>
-          {item.Id === 'AdapterDns' ? <AdapterDns locale={locale} busy={busy} setBusy={setBusy} /> : inDesktop ? <>
-            <dl className="tweak-summary">
-              <dt>{say('current')}</dt><dd><bdi>{preview ? label(preview.current) : notice ? '—' : say('refreshing')}</bdi></dd>
-              <dt>{say('proposed')}</dt><dd>
-                {preview?.options.length ? <select aria-label={say('proposed')} disabled={busy} value={choice?.value ?? ''}
-                  onChange={event => setChoice(preview.options.find(option => option.value === event.target.value))}>
-                  {preview.options.map(option => <option key={option.value} value={option.value}>{label(option.label)}</option>)}
-                </select> : <span>{preview?.original ? label(preview.original) : preview?.canRestore ? say('original') : '—'}</span>}
-              </dd>
-              <dt>{say('scope')}</dt><dd>{t(item.Scope)}</dd>
-              <dt>{say('restart')}</dt><dd>{t(item.Restart)}</dd>
-            </dl>
-            {preview?.context && <code dir="ltr">{preview.context}</code>}
-            {preview?.recovery && (preview.hasRecovery || preview.options.length > 0) && <section className="support-panel">
-              <h2>{say('recovery')}</h2><p>{say(preview.hasRecovery ? 'recoverySaved' : 'recoveryOnApply')}</p>
-              <code dir="ltr">{preview.recovery}</code>
-            </section>}
-            {preview?.reason && <p>{t(preview.reason)}</p>}
-            {preview && !preview.options.length && !preview.canRestore && !preview.reason && <p>{preview.current === 'GameModeOn' ? say('alreadyOn') : say('unavailable')}</p>}
-            <div className="actions">
-              {choice && <button className="primary" disabled={busy} onClick={() => choose('tweakApply')}>{say('apply')}</button>}
-              {preview?.canRestore && <button className="secondary" disabled={busy} onClick={() => choose('tweakRestore')}>{t('TweakRestoreChoice')}</button>}
-              <button className="quiet" disabled={busy} onClick={() => { setNotice(''); void read(item); }}>{say('refresh')}</button>
-            </div>
-          </> : page === 'AppReview' ? <>
-            <p role="status">{preview ? t(preview.current) : notice ? '—' : say('refreshing')}</p>
-            {!!preview?.readings?.length && <>
-              <p>{t('TweakBrowserPolicyNote')}</p>
-              <dl className="tweak-summary">
-                {preview.readings.map(reading => <div key={reading.label} className="contents">
-                  <dt>{t(reading.label)}</dt><dd>{t(reading.value)}</dd>
-                </div>)}
-              </dl>
-            </>}
-            {removal && <section className="support-panel">
-              <h2>{say('recovery')}</h2><p>{t(item.Label + 'Recovery')}</p>
-            </section>}
-            <button className="quiet" disabled={busy} onClick={() => { setNotice(''); void read(item); }}>{say('refresh')}</button>
-          </> : page ? <>
-            {isReview(item) && page !== 'PackageReview' && <p>{t('TweakReviewNote')}</p>}
-            {page === 'ShutUpPublisher' && <code dir="ltr">www.oo-software.com/en/shutup10</code>}
-            {preview?.readings?.length ? <dl className="tweak-summary">
-              {preview.readings.map(reading => <div key={reading.label} className="contents">
-                <dt>{t(reading.label)}</dt><dd><bdi>{label(reading.value)}</bdi></dd>
-              </div>)}
-            </dl> : isReview(item) ? <p role="status">{preview || notice ? t('TweakReviewUnknown') : say('refreshing')}</p>
-              : item.Category === 'Maintenance' || item.Category === 'Advanced' ? null : <p>{preview ? t(item.Category === 'Privacy' ? 'TweakPrivacyCheckInSettings' : 'TweakPersonalCheckInSettings') : notice ? '—' : say('refreshing')}</p>}
-            {!!preview?.packages?.length && <div className="space-y-2">
-              <Input type="search" aria-label={t('TweakPackageSearch')} placeholder={t('TweakPackageSearch')}
-                value={packageQuery} onChange={event => setPackageQuery(event.target.value)} />
-              {packages.length ? <ul dir="ltr" tabIndex={0} aria-label={t('TweakPackageCount')}
-                className="max-h-64 overflow-y-auto divide-y divide-border rounded-md border border-border text-sm">
-                {packages.map(name => <li key={name} className="break-all px-3 py-2 select-text">{name}</li>)}
-              </ul> : <p role="status">{t('TweakPersonalSearchEmpty')}</p>}
-            </div>}
-          </> : <p>{say('guided')}</p>}
+    <AnimatePresence>
+      {entries && (queue.length > 0 || dock) && <motion.aside className="tweak-dock" aria-label={say('selected')} data-phase={dock ? dock.finished ? 'done' : busy ? 'running' : 'confirm' : 'select'}
+        initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={{ type: 'spring', stiffness: 360, damping: 32 }}>
+        {dock ? <>
+          <p className="dock-title" role="status">{dock.finished ? <>{say('ok')} <bdi>{good}</bdi>{dockResults.length > good && <> · {say('failed')} <bdi>{dockResults.length - good}</bdi></>}</>
+            : busy ? <>{say('working')} <bdi>{dockResults.length}/{dock.ids.length}</bdi></> : say('review')}</p>
+          {(busy || dock.finished) && <span className="dock-bar" aria-hidden="true"><motion.span animate={{ scaleX: dockResults.length / dock.ids.length }} /></span>}
+          <ul className="dock-list">
+            {dock.ids.map(id => <li key={id} data-id={id}>
+              {running.includes(id) ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : results[id] ? results[id].ok
+                ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} data-ok="true"><CheckCircle2 className="size-4" aria-hidden="true" /></motion.span>
+                : <CircleAlert className="size-4 text-red-300" aria-hidden="true" /> : <span className="dock-dot" aria-hidden="true" />}
+              <strong>{name(id)}</strong>
+              <span>{results[id] ? results[id].ok ? say(results[id].mode === 'Apply' ? 'didApply' : 'didUndo') : t(results[id].status) : transition(id, dock.mode)}</span>
+            </li>)}
+          </ul>
           <div className="actions">
-            {isReview(item) ? <>
-              {item.Destination && <button className="primary" disabled={busy} onClick={() => void openSettings(item.Destination!)}>{t(page === 'PrivacyReview' ? 'TweakOpenSettings' : item.Label + 'Open')}</button>}
-              <button className="quiet" disabled={busy || (!preview && !notice)} onClick={() => { setNotice(''); void read(item); }}>{say('refresh')}</button>
-            </>
-            : page === 'AppReview' ? <button className="primary" disabled={busy || !reviewReady} onClick={() => {
-              if (!preview?.token) return;
-              if (removal) choose('appReviewConfirm');
-              else void perform(item, { action: 'appReviewConfirm', token: preview.token });
-            }}>{t(windowsOnly ? 'TweakAppWindowsButton' : item.Label + 'Open')}</button> : page ? <button className="primary" disabled={busy} onClick={() => void openSettings(page)}>
-              {item.Category === 'Advanced' || page === 'FolderOptions' ? t(item.Label + 'Open') : t(page === 'TempPreview' ? 'TweakOpenTempPreview' : page === 'Explorer' ? 'TweakPersonalOpenExplorer' : 'TweakOpenSettings')}
-            </button> : item.Id === 'AdapterDns' ? null : <button className="secondary" disabled={busy} onClick={() => void native('tweakClassic', item.Id).catch(() => setNotice('TweakError'))}>{say('classic')}</button>}
-            <SheetClose asChild><button className="quiet" disabled={busy}>{say('close')}</button></SheetClose>
+            {!dock.finished && !busy && adminCount > 0 && <span className="tweak-note"><ShieldAlert className="size-3.5" aria-hidden="true" /><bdi>{adminCount}</bdi> {say('needAdmin')}</span>}
+            {dock.finished ? <>{wantsExplorer && explorerButton}<button type="button" className="primary" onClick={() => {
+              setResults(previous => Object.fromEntries(Object.entries(previous).filter(([id]) => !dock.ids.includes(id)))); setDock(undefined);
+            }}>{say('close')}</button></> : <>
+              <button type="button" className="primary" autoFocus disabled={busy} onClick={() => void executeDock()}>{say(dock.mode === 'Apply' ? 'confirm' : 'confirmUndo')} (<bdi>{dock.ids.length}</bdi>)</button>
+              <button type="button" className="quiet" disabled={busy} onClick={() => { cancel(dock.ids); setDock(undefined); }}>{say('back')}</button>
+            </>}
           </div>
-          {!!notice && <p role="status">{notice === 'TweakUnavailable' ? say('unavailable') : t(notice)}</p>}
-        </div>
-      </SheetContent>}
-    </Sheet>
-    <AlertDialog open={!!decision} onOpenChange={open => { if (!open) setDecision(undefined); }}>
-      {item && decision && <AlertDialogContent onEscapeKeyDown={() => void native('tweakCancelled', item.Id).catch(() => setNotice('TweakError'))} onCloseAutoFocus={event => { event.preventDefault(); confirmOrigin.current?.focus(); }}>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t(item.Label)}</AlertDialogTitle>
-          <AlertDialogDescription>{t(confirmKey)}{proposed && <span className="block pt-2">{label(preview?.current ?? 'TweakUnknownState')} {rtl ? '←' : '→'} {label(proposed)}</span>}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => void native('tweakCancelled', item.Id).catch(() => setNotice('TweakError'))}>{t('DesktopCancel')}</AlertDialogCancel>
-          <AlertDialogAction onClick={() => void perform(item, decision)}>{t(removal ? windowsOnly ? 'TweakAppWindowsButton' : 'TweakAppConfirm' : 'DesktopConfirm')}</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>}
-    </AlertDialog>
+        </> : <>
+          <p className="dock-title"><bdi>{queue.length}</bdi> {say('selected')}{adminCount > 0 && <span className="tweak-note"><ShieldAlert className="size-3.5" aria-hidden="true" /><bdi>{adminCount}</bdi> {say('needAdmin')}</span>}</p>
+          <div className="dock-chips">{queue.map(id => {
+            const reason = readyIds.includes(id) || undoIds.includes(id) ? undefined : ready?.skipped[id];
+            return <span key={id} className="tweak-chip" title={reason && t(reason)} data-skip={reason ? true : undefined}>{name(id)}
+              <button type="button" aria-label={`${say('remove')}: ${name(id)}`} disabled={busy} onClick={() => toggle(id)}><X className="size-3" aria-hidden="true" /></button></span>;
+          })}</div>
+          <div className="actions">
+            {readyIds.length > 0 && <button type="button" className="primary" disabled={busy} onClick={() => { setAsking(undefined); setResults({}); setDock({ mode: 'Apply', ids: readyIds, finished: false }); }}>{say('apply')} (<bdi>{readyIds.length}</bdi>)</button>}
+            {undoIds.length > 0 && <button type="button" className="secondary" disabled={busy} onClick={() => { setAsking(undefined); setResults({}); setDock({ mode: 'Restore', ids: undoIds, finished: false }); }}><Undo2 className="size-4" aria-hidden="true" />{say('undo')} (<bdi>{undoIds.length}</bdi>)</button>}
+            <button type="button" className="quiet" disabled={busy} onClick={() => { setQueue([]); setChoices({}); }}>{say('clear')}</button>
+          </div>
+        </>}
+      </motion.aside>}
+    </AnimatePresence>
   </div>;
 }

@@ -13,6 +13,8 @@ Earlier batch records are in [docs/history/PLAN.md](docs/history/PLAN.md).
 ## After it
 
 - [ ] One-line launch that downloads the latest release and checks its hash.
-- [ ] Save a selection of apps and tweaks to a file and load it on another PC.
+- [ ] Save a selection of apps and tweaks to a file, load it on another PC and run it in one review.
+- [ ] Back up and restore drivers.
+- [ ] Create a Windows installation USB.
 - [ ] Apply for free code signing through SignPath Foundation once the project has users.
 - [ ] Retire the classic window after the desktop app covers Ethernet and the remaining guided settings on real hardware.

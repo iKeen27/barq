@@ -1,0 +1,71 @@
+.health-page{height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent}
+.health-workspace{display:grid;gap:16px;align-content:start}
+.health-workspace .work-heading{margin:0;gap:16px}
+.health-switch{display:flex;padding:3px;border-radius:14px;border:1px solid var(--edge);background:#ffffff06;flex:none}
+.health-switch button{position:relative;padding:8px 16px;font-size:14px;border-radius:11px;color:#c7c7cc}
+.health-switch button>*{position:relative}
+.health-switch [aria-pressed=true]{color:var(--sun)}
+.health-page .primary{background:var(--sun);color:#19170d;border-radius:11px}
+.health-page .primary:hover{background:#ffe782}
+.health-hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px;padding:20px 24px;border-radius:24px;border:1px solid var(--edge);background:radial-gradient(ellipse 60% 120% at 0 0,#ffda4517,transparent),#1a1b1e}
+.health-hero h2{font-size:21px;font-weight:650}
+.health-hero p{display:flex;flex-wrap:wrap;gap:2px 16px;color:#a9abb6;font-size:13px;margin-top:3px}
+.health-hero .progress-ring strong{font-size:29px;font-weight:700;line-height:1}
+.health-hero .progress-ring small{font-size:15px;color:#a9abb6}
+.health-hero[data-clean] .progress-ring{color:var(--good)}
+.scanning:after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 60%,var(--sun));mask:radial-gradient(closest-side,transparent 88%,#000 89%);animation:health-spin 1s linear infinite}
+@keyframes health-spin{to{transform:rotate(1turn)}}
+.health-list{display:grid;gap:9px}
+.health-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:15px;padding:13px 17px;border-radius:17px;border:1px solid var(--edge);background:#1a1b1e}
+.health-list strong{font-size:14.5px;font-weight:600}
+.health-list p{font-size:13.5px;color:#bcbec8;line-height:1.6;overflow-wrap:anywhere}
+.health-icon{width:34px;height:34px;padding:8px;border-radius:12px;background:#ffffff0c;color:#b8bac5}
+[data-level=problem]>.health-icon{background:#e11d4829;color:var(--bad)}
+[data-level=warn]>.health-icon{background:#f59e0b26;color:var(--color-amber-300,#fcd34d)}
+[data-level=info]>.health-icon{background:#38bdf821;color:#7dd3fc}
+[data-level=ok]>.health-icon{background:#10b9811c;color:var(--good)}
+.health-list li[data-level=problem]{border-color:#fb718547}
+.health-list li[data-level=ok]{padding-block:8px;background:none}
+.health-list li.health-skeleton{height:62px;background:linear-gradient(100deg,#ffffff08 30%,#ffffff14 50%,#ffffff08 70%) 0/300% 100%;animation:health-shimmer 1.4s linear infinite}
+@keyframes health-shimmer{from{background-position:100% 0}to{background-position:0 0}}
+.bios-guide{display:grid;gap:14px}
+.bios-facts,.bios-steps,.bios-group{padding:17px 20px;border-radius:20px;border:1px solid var(--edge);background:#1a1b1e}
+.bios-facts dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;margin-bottom:16px}
+.bios-facts dt{font-size:12px;color:#a9abb6}
+.bios-facts dd{font-size:14px;font-weight:550;overflow-wrap:anywhere}
+[dir=rtl] .bios-facts dd{text-align:right}
+.bios-guide h2{font-size:16px;font-weight:650}
+.bios-steps ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 20px;margin-block:11px 8px}
+.bios-steps li{display:flex;gap:10px;font-size:13.5px;line-height:1.6}
+.bios-steps b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffda4520;color:var(--sun);font-size:12px}
+.bios-group header{padding-bottom:9px}
+.bios-group header p{font-size:13px;color:#a9abb6}
+.bios-group[data-group=do] h2{color:var(--good)}
+.bios-group[data-group=expert] h2{color:var(--color-amber-300,#fcd34d)}
+.bios-group[data-group=avoid] h2{color:var(--bad)}
+.bios-item{border-top:1px solid var(--edge)}
+.bios-item>button{display:flex;align-items:center;gap:11px;width:100%;text-align:start;padding-block:12px}
+.bios-item>button:hover strong{color:var(--sun)}
+.bios-item strong{flex:1;font-size:14.5px;font-weight:600;min-width:0}
+[dir=rtl] .bios-item strong{text-align:right}
+.bios-gain{font-size:12.5px;color:#bcbec8}
+.bios-item em{font-style:normal;font-size:12px;padding:2px 9px;border-radius:99px;background:#f59e0b21;color:var(--color-amber-300,#fcd34d)}
+.bios-item em[data-ok=true]{background:#10b9811c;color:var(--good)}
+.bios-item>button svg{color:#9d9fac;transition:transform .2s;flex:none}
+.bios-item [aria-expanded=true] svg{transform:rotate(180deg)}
+.bios-text{padding-bottom:13px;font-size:13.5px;line-height:1.75;color:#d2d3da}
+.bios-text .quiet{padding-inline:0}
+@media(max-width:900px){
+ .health-hero{grid-template-columns:auto minmax(0,1fr);padding:14px}
+ .health-hero>.primary{grid-column:1/-1}
+ .bios-facts dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bios-steps ol{grid-template-columns:minmax(0,1fr)}
+ .health-list li{padding:10px 12px;gap:10px}
+ .health-list li .secondary{grid-column:2;justify-self:start}
+ .bios-item>button{flex-wrap:wrap}
+}
+html[data-theme=light] :is(.health-hero,.health-list li,.bios-facts,.bios-steps,.bios-group){background-color:#fff}
+html[data-theme=light] .health-list li[data-level=ok]{background:none}
+html[data-theme=light] :is(.health-list p,.health-hero p,.health-hero small,.bios-text,.bios-gain,.bios-facts dt,.bios-group header p,.health-switch button){color:#545761}
+html[data-theme=light] .health-switch [aria-pressed=true]{color:#744800}
+html[data-theme=light] [data-level=info]>.health-icon{color:#00658d}

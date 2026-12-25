@@ -26,6 +26,9 @@ jobs:
       - name: Run synthetic fixtures
         if: ${{ !cancelled() }}
         run: .\lab\Verify-Fixtures.ps1
+      - name: Apply and undo every registry tweak on this disposable runner
+        if: ${{ !cancelled() }}
+        run: .\lab\Verify-RegistryTweaks.ps1
       - name: Check the packaged interface
         if: ${{ !cancelled() }}
         working-directory: desktop/frontend
@@ -34,7 +37,7 @@ jobs:
           $lines | Out-Host
           $failed = @()
           if ($LASTEXITCODE) { $failed += 'handoff' } else { $env:BARQ_REPORT_SAMPLES = $lines[-1] }
-          foreach ($flag in '','--readiness','--tweaks','--config','--maintenance','--updates','--presets','--tests','--links','--preferences','--overview','--report') {
+          foreach ($flag in '','--readiness','--apps','--health','--tweaks','--config','--maintenance','--updates','--presets','--tests','--links','--preferences','--overview','--report') {
               Write-Host "== identity-check $flag"
               $options = @('identity-check.cjs','..\..\.verification\ci\Barq-Desktop\frontend') + @($flag | Where-Object { $_ })
               & node @options

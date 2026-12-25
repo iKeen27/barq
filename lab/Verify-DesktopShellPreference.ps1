@@ -64,7 +64,7 @@ $items = @($catalog | Where-Object Engine -EQ ShellPreference)
 Assert-Equal $items.Count 20
 $classicNames = @{ExplorerExtensions='Extensions';ExplorerHiddenItems='HiddenItems';TaskbarAlignment='TaskbarAlignment';TaskView='TaskView'}
 $classicFolder = New-Item -ItemType Directory -Path "$stage\Barq\ExplorerOptionsRecovery" -Force
-Assert-Equal ($catalog | Where-Object Id -EQ AdvertisingId).Tier Native
+Assert-Equal ($catalog | Where-Object Id -EQ AdvertisingId).Engine Registry
 $names = 'SubscribedContent-338393Enabled','SubscribedContent-353694Enabled','SubscribedContent-353696Enabled'
 $cases = @{
     ExplorerExtensions=@('HideFileExt','ExplorerShow',0,1)

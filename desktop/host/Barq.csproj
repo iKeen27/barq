@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="SystemActions.ps1" LogicalName="Barq.SystemActions.ps1" />
+    <EmbeddedResource Include="..\RegistryTweaks.ps1" LogicalName="Barq.RegistryTweaks.ps1" />
     <EmbeddedResource Include="$(BarqCatalog)" LogicalName="Barq.Catalog.json" Condition="'$(BarqCatalog)' != ''" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
   </ItemGroup>

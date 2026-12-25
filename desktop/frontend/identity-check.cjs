@@ -2,8 +2,8 @@
 const {chromium}=require('playwright-core')
 const fs=require('node:fs'), assert=require('node:assert/strict'), path=require('node:path')
 const packaged=process.argv.slice(2).find(a=>!a.startsWith('--'))
-const entries=[...fs.readFileSync('../../WingetCatalog.ps1','utf8').matchAll(/name='([^']+)'; id='([^']+)'; source='winget'; category='([^']+)'/g)]
-const apps=entries.map(([,name,id,category])=>({name,id,category,source:'winget',
+const entries=[...fs.readFileSync('../../WingetCatalog.ps1','utf8').matchAll(/name='([^']+)'; id='([^']+)'; source='winget'; category='([^']+)'(?:; note='([^']+)')?/g)]
+const apps=entries.map(([,name,id,category,note])=>({name,id,category,note,source:'winget',
  hasIcon:fs.existsSync(path.join(packaged||'../../ui','app-icons',id+'.png'))}))
 assert(apps.length>5)
 const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
@@ -109,6 +109,58 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
       {canSave:true,at:new Date().toISOString(),comparisons:action==='overviewSave'?{}:{gameMode:{changed:true,at:new Date().toISOString(),value:0,status:'read'}}}
      queueMicrotask(()=>receive({data:{id,result}}))
      return
+    }
+    if(action==='tweakStates'||action==='tweakGroup'||(action==='tweakApply'||action==='tweakRestore')){
+      const direct=tweaks.filter(e=>['Direct','Setting'].includes(e.Tier))
+      const states=window.tweakStates??=Object.fromEntries(direct.map((e,i)=>[e.Id,{token:'A'.repeat(64),
+       current:e.Engine==='Registry'?'TweakStateOff':'Value:Other',original:null,hasRecovery:false,canRestore:false,context:null,
+       reason:e.Id==='Hvci'?'TweakAntiCheat':null,recovery:'C:/Fixture/'+e.Id+'.reg',
+       options:e.Id==='Hvci'?[]:e.Engine==='Registry'?[{value:'On',label:'TweakStateOn'}]:e.Id==='GameMode'?[{value:'On',label:'On'}]:['Off','On','0','HighPerformance','ExplorerShow'].map(v=>({value:v,label:'Value:'+v})),
+       changes:e.Engine==='Registry'?[{path:'HKLM/Fixture/'+e.Id,name:'Value'+i,before:'absent',after:'DWord:1'}]:undefined}]))
+      const change=(tweak,mode)=>{const s=states[tweak];if(mode==='Apply')Object.assign(s,{hasRecovery:true,canRestore:true,options:[],original:'TweakStateOriginal',current:s.changes?'TweakStateOn':'Value:On'})
+       else Object.assign(s,{hasRecovery:false,canRestore:false,original:null,current:s.changes?'TweakStateOff':'Value:Other',options:[{value:'On',label:'TweakStateOn'}]})}
+      let result=ids?Object.fromEntries(ids.map(x=>[x,states[x]])):states
+      ;(window.tweakCalls??=[]).push([action,value??null,ids??null])
+      if(action==='tweakGroup'){
+        const mode=value.split(':')[1],names=ids.map(x=>x.split(':')[0]),cancelled=window.cancelTweaks&&value.startsWith('Machine')
+        if(!cancelled)names.forEach(x=>change(x,mode))
+        result={results:Object.fromEntries(names.map(x=>[x,cancelled?'TweakCancelled':mode==='Apply'?'ExplorerApplied':'ExplorerRestored'])),states:Object.fromEntries(names.map(x=>[x,states[x]]))}
+      }else if(action!=='tweakStates'){
+        const mode=action==='tweakApply'?'Apply':'Restore',fail=window.failTweak===value
+        if(!fail)change(value,mode)
+        result={status:fail?'TweakExternalChange':mode==='Apply'?'ExplorerApplied':'ExplorerRestored'}
+      }
+      result=JSON.parse(JSON.stringify(result))
+      setTimeout(()=>receive({data:{id,result}}),120)
+      return
+    }
+    if(action==='healthRead'){
+      const checks=window.healthy?[{id:'refresh',level:'ok',data:{current:240,best:240,width:1920,height:1080}}]:[
+       {id:'refresh',level:'problem',data:{current:60,best:165,width:2560,height:1440}},{id:'refresh',level:'ok',data:{current:60,best:60,width:1920,height:1080}},
+       {id:'displayCable',level:'problem',data:{gpu:'NVIDIA GeForce RTX 4070'}},{id:'memorySpeed',level:'problem',data:{running:4800,rated:6000}},
+       {id:'memoryChannel',level:'problem',data:{modules:1}},{id:'gpuDriver',level:'warn',data:{gpu:'NVIDIA GeForce RTX 4070',months:14}},
+       {id:'devices',level:'problem',data:{count:2,names:['ACPI/MBID0001','ACPI/INTC1056']}},{id:'systemDisk',level:'problem',data:{type:'HDD',health:'Healthy'}},
+       {id:'diskSpace',level:'warn',data:{free:12,percent:6}},{id:'crashes',level:'warn',data:{hardware:1,power:2,display:0,disk:0}},
+       {id:'power',level:'warn',data:{limit:80,saver:false}},{id:'ethernet',level:'warn',data:{mbps:100}},{id:'rebar',level:'warn',data:{size:256}},
+       {id:'microcode',level:'problem',data:{revision:'0x11D'}},{id:'secureBoot',level:'warn',data:{}},{id:'tpm',level:'warn',data:{}},
+       {id:'bootOptions',level:'warn',data:{names:['NUMPROC']}},{id:'antivirus',level:'warn',data:{names:['Example AV','Other AV']}},
+       {id:'restart',level:'warn',data:{pending:true,days:12}},{id:'activation',level:'unknown',data:null}]
+      const result={checks,facts:{board:'ASUSTeK ROG STRIX B760-F',vendor:'asus',biosVersion:'1656',biosDate:'2024-04-19',cpu:'Intel Core i7-14700K',smt:true,portable:false,virtualization:true,iommu:null,integrity:false}}
+      setTimeout(()=>receive({data:{id,...(window.failHealth?{error:'failed'}:{result})}}),200)
+      return
+    }
+    if(action==='appsRemove'){
+      window.removedApps=ids
+      queueMicrotask(()=>receive({data:{id,result:Object.fromEntries(ids.map((x,i)=>[x,i?'failed':'removed']))}}))
+      return
+    }
+    if(action==='tweakInspect'&&value==='AppxRemoval'){
+      queueMicrotask(()=>receive({data:{id,result:{options:[],readings:[{label:'TweakPackageCount',value:'Value:3'}],packages:['Clipchamp.Clipchamp','Example.Own','Microsoft.BingNews'],removable:['Clipchamp.Clipchamp','Microsoft.BingNews']}}}))
+      return
+    }
+    if(action==='firmwareRestart'||action==='explorerRestart'){
+      queueMicrotask(()=>receive({data:{id,result:action==='firmwareRestart'?'Cancelled':null}}))
+      return
     }
     if(action==='language'&&(window.persistLang||sessionStorage.getItem('fixtureLanguage')))sessionStorage.setItem('fixtureLanguage',value)
     const result={systemRecords:window.records??[],systemInspect:{token:'fixture'},tweaksCatalog:tweaks,tweakRecoverySelection:['GameMode'],tweakInspect:{token:'A'.repeat(64),current:'Value:Off',options:[{value:'On',label:'Value:On'}],hasRecovery:false,canRestore:false,recovery:null,context:null},bootstrap:{language:sessionStorage.getItem('fixtureLanguage')||'ar',catalog:{apps,tools:[]}},runStatus:{status:'',run:null,retryIds:[]},readiness:{client:'WingetClientResponded',source:'WingetSourceResponded'},language:true,openList:{apps:[apps[1]]}}[action]
@@ -235,7 +287,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  if(process.argv.includes('--links')){
   await el('.readiness-pill-ok').waitFor()
   const nav=p.locator('.app-nav button'), page=p.locator('.owner-links'), rows=page.locator('button')
-  await nav.nth(8).click()
+  await nav.nth(9).click()
   await page.waitFor()
   assert.equal(await rows.count(),2)
   assert.equal(await page.locator('input,textarea,a,[contenteditable]').count(),0)
@@ -260,7 +312,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
   assert.equal(await page.locator('[role=alert]').innerText(),'')
   assert.deepEqual(await p.evaluate(()=>linkRequests),[['winutil',null],['massgrave',null],['massgrave',null]])
   await nav.first().click()
-  await nav.nth(8).click()
+  await nav.nth(9).click()
   await p.setViewportSize({width:720,height:500})
   for(const lang of ['ar','en']){
     if(lang==='en')await p.locator('.lang-toggle').last().click()
@@ -310,6 +362,18 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
   assert.deepEqual(errors,[])
   return
  }
+ if(process.argv.includes('--apps')){
+  await el('.readiness-pill-ok').waitFor()
+  await require('./apps-check.cjs').check(p,shot,apps)
+  assert.deepEqual(errors,[])
+  return
+ }
+ if(process.argv.includes('--health')){
+  await el('.readiness-pill-ok').waitFor()
+  await require('./health-check.cjs').check(p,shot)
+  assert.deepEqual(errors,[])
+  return
+ }
  if(process.argv.includes('--overview')){
   const {check}=require('./overview-check.cjs')
   await el('.readiness-pill-ok').waitFor()
@@ -325,13 +389,13 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  assert.equal(await p.locator('.program-card').count(),apps.length)
  async function verifyArtwork(container){
   const images=p.locator(container+' .catalog-app img')
-  assert.equal(await images.count(),apps.length)
+  assert.equal(await images.count(),apps.filter(app=>app.hasIcon).length)
   const files=await images.evaluateAll(async list=>Promise.all(list.map(async img=>{
    await img.decode()
    if(img.naturalWidth!==64 || img.naturalHeight!==64) throw Error(img.src)
    return decodeURIComponent(new URL(img.src).pathname)
   })))
-  assert.deepEqual(files,apps.map(app=>'/app-icons/'+app.id+'.png'))
+  assert.deepEqual(files,apps.filter(app=>app.hasIcon).map(app=>'/app-icons/'+app.id+'.png'))
  }
  await verifyArtwork('.program-card')
  const seen=new Set()
@@ -363,7 +427,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  }
  await search.fill('')
  await shot('DesktopQueue')
- await p.locator('.app-nav button').nth(1).click()
+ await p.locator('.app-nav button').nth(2).click()
  await p.locator('.app-nav button').first().click()
  assert.equal(await p.locator('.program-card[data-queued=true]').count(),2)
  await el('.readiness-pill-ok').waitFor()

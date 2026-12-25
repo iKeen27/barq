@@ -47,7 +47,7 @@ function Get-Acl($LiteralPath,$ErrorAction) {
 $engine = "$stage\DesktopTweaks.ps1"
 $catalog = & $engine -Action Catalog | ConvertFrom-Json
 $rows = @($catalog | Where-Object Page -eq EssentialReview)
-Assert-Equal $rows.Count 10
+Assert-Equal $rows.Count 6
 Assert-Equal ($catalog | Where-Object Id -eq FolderDiscovery).Tier Direct
 Assert-Equal @($catalog.Id | Sort-Object -Unique).Count $catalog.Count
 $locales = foreach ($language in 'en','ar') {
@@ -64,7 +64,6 @@ foreach ($row in $rows) {
     switch ($row.Id) {
         'RestorePoint' { Assert-Equal $result.readings[0].value 'Value:12' }
         'BitLocker' { Assert-Equal $result.readings[0].value TweakReviewOff }
-        'DeliveryOptimization' { Assert-Equal $result.readings[0].value TweakReviewHttpOnly }
         'StoreSearch' { Assert-Equal $result.readings[0].value TweakReviewPresent }
         'ServiceStartup' {
             Assert-Equal ($result.readings.value -join ',') 'TweakReviewManual,TweakReviewRunning,TweakReviewAuto,TweakReviewStopped,TweakReviewUnknown,TweakReviewUnknown'
@@ -88,4 +87,4 @@ foreach ($id in 'BitLocker','ServiceStartup','RestorePoint','StoreSearch') {
     $result = & $engine -Action Inspect -Id $id | ConvertFrom-Json
     foreach ($reading in $result.readings) { Assert-Equal $reading.value TweakReviewUnknown }
 }
-"PASS: $($catalog.Count) entries, 10 Essential reviews, EN/AR, fixed destinations, 20 rejected writes and synthetic access failures."
+"PASS: $($catalog.Count) entries, 6 Essential reviews, EN/AR, fixed destinations, 12 rejected writes and synthetic access failures."

@@ -44,8 +44,8 @@ foreach ($items in @($apps,$tools)) {
     }
 }
 foreach ($app in $apps) {
-    if (![IO.File]::Exists((Join-Path $root "ui\app-icons\$($app.id).png"))) { throw "Missing icon for $($app.id)" }
-    $app | Add-Member -NotePropertyName hasIcon -NotePropertyValue $true
+    # An app without publisher artwork shows its initials.
+    $app | Add-Member -NotePropertyName hasIcon -NotePropertyValue ([IO.File]::Exists((Join-Path $root "ui\app-icons\$($app.id).png")))
 }
 $manifest = Join-Path $output 'Barq.Catalog.json'
 $json = ConvertTo-Json -InputObject @{apps=$apps; tools=$tools} -Depth 8 -Compress
@@ -60,23 +60,12 @@ $legacy = & (Join-Path $root 'Build-Barq.ps1') -OutputDirectory (Join-Path $outp
 $windows = Join-Path $package 'windows'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::ExtractToDirectory($legacy.FullName, $windows)
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopApps.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopHistory.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopVisit.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopHandoff.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'frontend\src\paper.css') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopUpdateProfile.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopRecoveryGuide.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopOverview.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopTweaks.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopShellPreference.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopAdvanced.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopEssential.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopPreferences.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopCloudReview.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopAppReview.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopDns.ps1') -Destination $windows
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DesktopMaintenance.ps1') -Destination $windows
+foreach ($name in 'DesktopApps.ps1','DesktopHistory.ps1','DesktopVisit.ps1','DesktopHandoff.ps1','frontend\src\paper.css',
+    'DesktopUpdateProfile.ps1','DesktopRecoveryGuide.ps1','DesktopOverview.ps1','DesktopTweaks.ps1','DesktopShellPreference.ps1',
+    'DesktopAdvanced.ps1','DesktopEssential.ps1','DesktopPreferences.ps1','DesktopCloudReview.ps1','DesktopAppReview.ps1',
+    'DesktopDns.ps1','DesktopMaintenance.ps1','RegistryTweaks.ps1','DesktopAppRemoval.ps1','DesktopHealth.ps1') {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $windows
+}
 
 $webroot = Join-Path $package 'frontend'
 Copy-Item -LiteralPath (Join-Path $frontend 'dist') -Destination $webroot -Recurse
