@@ -184,3 +184,23 @@ Publisher pages, official repositories and product CDNs. Battle.net uses the [Bl
 | AutoHotkey.AutoHotkey | [AutoHotkey](https://www.autohotkey.com/static/ahk76.png) |
 | Notion.Notion | [Notion](https://www.notion.com/front-static/logo-ios-v2.png) |
 | Mega.MEGASync | [MEGA](https://mega.io/wp-content/uploads/logo-mega-300x300.png) |
+| tecwindow.Albayan | [Al-Bayan](https://raw.githubusercontent.com/tecwindow/albayan/master/Albayan.ico) |
+| Mostaqem.Mostaqem | [Mostaqem](https://raw.githubusercontent.com/Mostaqem/mostaqem_desktop/main/windows/runner/resources/app_icon.ico) |
+| Rakuten.Viber | [Viber](https://avatars.githubusercontent.com/u/966410?v=4) |
+| Overwolf.CurseForge | [CurseForge](https://curseforge.overwolf.com/downloads/curseforge-latest-win64.exe), embedded in the program |
+| Guru3D.RTSS | [RivaTuner Statistics Server](https://ftp.nluug.nl/pub/games/PC/guru3d/afterburner/%5BGuru3D%5D-RTSSSetup737Build28314.zip), embedded in the program |
+| SteelSeries.GG | [SteelSeries GG](https://steelseries.com/gg), embedded in the program |
+| Corsair.iCUE.5 | [Corsair iCUE](https://www3.corsair.com/software/CUE_V5/public/modules/windows/installer/Install%20iCUE.exe), embedded in the program |
+| Rem0o.FanControl | [FanControl](https://github.com/Rem0o/FanControl.Releases/releases/download/V291/FanControl_291_net_4_8.zip), embedded in the program |
+| LibreHardwareMonitor.LibreHardwareMonitor | [LibreHardwareMonitor](https://raw.githubusercontent.com/LibreHardwareMonitor/LibreHardwareMonitor/master/LibreHardwareMonitor.Windows.Forms/Resources/icon.ico) |
+| Resplendence.LatencyMon | [LatencyMon](https://www.resplendence.com/latencymon), embedded in the program |
+| lostindark.DriverStoreExplorer | [Driver Store Explorer](https://raw.githubusercontent.com/lostindark/DriverStoreExplorer/master/Rapr/icon.ico) |
+| VB-Audio.Voicemeeter.Banana | [Voicemeeter Banana](https://voicemeeter.com/android-icon-192x192.png) |
+| amir1376.ABDownloadManager | [AB Download Manager](https://raw.githubusercontent.com/amir1376/ab-download-manager/master/desktop/app/icons/icon.png) |
+| Eassos.DiskGenius | [DiskGenius](https://download2.eassos.com/DGEng6301909_x64.zip), embedded in the program |
+| Veeam.VeeamAgent | [Veeam Agent](https://www.veeam.com/icons/icon-192x192.png) |
+| PuTTY.PuTTY | [PuTTY](https://the.earth.li/~sgtatham/putty/0.85/w64/putty.exe), embedded in the program |
+| Henry++.simplewall | [simplewall](https://raw.githubusercontent.com/henrypp/simplewall/master/src/res/100.ico) |
+| PrimateLabs.Geekbench.6 | [Geekbench 6](https://cdn.geekbench.com/Geekbench-6.4.0-WindowsSetup.exe), embedded in the program |
+| GlennDelahoy.SnappyDriverInstallerOrigin | [Snappy Driver Installer Origin](https://www.glenn.delahoy.com/snappy-driver-installer-origin/), embedded in the program |
+| CreativeTechnology.OpenAL | [OpenAL](https://openal.org/downloads/oalinst.zip), embedded in the program |
