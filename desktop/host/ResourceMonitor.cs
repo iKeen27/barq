@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 
 namespace Barq;
 
@@ -62,7 +63,7 @@ internal sealed class ResourceMonitor
 
     private static async Task<object> MeasureAsync()
     {
-        using var gpu = new GpuQuery();
+        using var counters = new CounterQuery();
         var first = Network();
         var start = CpuTimes();
         var timer = Stopwatch.StartNew();
@@ -72,6 +73,8 @@ internal sealed class ResourceMonitor
         double? cpu = null;
         if (start is { } a && end is { } b && b.Total > a.Total && b.Idle >= a.Idle && b.Idle-a.Idle <= b.Total-a.Total)
             cpu = 100 * (1 - (double)(b.Idle-a.Idle)/(b.Total-a.Total));
+        counters.Collect();
+        if (BoostedCpu && counters.Cpu() is { } utility) cpu = utility;
         double? down = null, up = null;
         foreach (var (key, last) in Network())
         {
@@ -83,12 +86,59 @@ internal sealed class ResourceMonitor
         double? ram = GlobalMemoryStatusEx(ref mem) && mem.Physical > 0 && mem.Available <= mem.Physical
             ? 100d*(mem.Physical-mem.Available)/mem.Physical : null;
         var disk = Volume();
-        return new { cpu, ram, gpu = gpu.Read(), down, up, free = disk?.Free, capacity = disk?.Size };
+        var card = NvidiaDriver.Read();
+        return new { cpu, ram, gpu = card ?? counters.Gpu(), gpuSource = card == null ? "windows" : "nvidia", down, up, free = disk?.Free, capacity = disk?.Size };
     }
 
-    private sealed class GpuQuery : IDisposable
+    // Task Manager multiplied the busy time by the clock speed until Windows 11 24H2 revision 4061, then switched to
+    // plain busy time. Follow the installed version, so both windows show the same number.
+    private static readonly bool BoostedCpu = Environment.OSVersion.Version.Build is var build &&
+        (build < 26100 || build == 26100 && Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "UBR", null) is int revision && revision < 4061);
+
+    // The Windows counter includes time a program only waits on the card. With OBS open it can say 88% while the card
+    // itself is 10% busy. The NVIDIA driver reports the card's own figure, so it comes first.
+    private static class NvidiaDriver
     {
-        private nint query, counter;
+        [StructLayout(LayoutKind.Sequential)] private struct Rates { public uint Gpu, Memory; }
+        private delegate int Start();
+        private delegate int Count(out uint count);
+        private delegate int Handle(uint index, out nint device);
+        private delegate int Utilization(nint device, out Rates rates);
+        private static readonly nint library = Load();
+        private static readonly nint[] devices = Open();
+
+        private static nint Load() =>
+            NativeLibrary.TryLoad(Path.Combine(Environment.SystemDirectory, "nvml.dll"), out var handle) ? handle : 0;
+        private static T? Entry<T>(string name) where T : Delegate =>
+            library != 0 && NativeLibrary.TryGetExport(library, name, out var address) ? Marshal.GetDelegateForFunctionPointer<T>(address) : null;
+        private static readonly Utilization? read = Entry<Utilization>("nvmlDeviceGetUtilizationRates");
+
+        private static nint[] Open()
+        {
+            if (Entry<Start>("nvmlInit_v2") is not { } start || start() != 0 ||
+                Entry<Count>("nvmlDeviceGetCount_v2") is not { } count || count(out var total) != 0 ||
+                Entry<Handle>("nvmlDeviceGetHandleByIndex_v2") is not { } open) return [];
+            var found = new List<nint>();
+            for (uint i = 0; i < Math.Min(total, 8); i++) if (open(i, out var device) == 0) found.Add(device);
+            return [.. found];
+        }
+
+        public static double? Read()
+        {
+            double? busiest = null;
+            foreach (var device in devices)
+                if (read != null && read(device, out var rates) == 0 && rates.Gpu <= 100) busiest = Math.Max(busiest ?? 0, rates.Gpu);
+            return busiest;
+        }
+    }
+
+    private sealed class CounterQuery : IDisposable
+    {
+        private readonly nint query, counter, utility;
+        private bool collected;
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Single { public uint Status; public double Value; }
+        [DllImport("pdh.dll")] private static extern uint PdhGetFormattedCounterValue(nint counter, uint format, nint type, out Single value);
         [DllImport("pdh.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
         private static extern uint PdhOpenQueryW(string? source, nuint user, out nint query);
         [DllImport("pdh.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
@@ -100,20 +150,26 @@ internal sealed class ResourceMonitor
         [StructLayout(LayoutKind.Sequential)]
         private struct Item { public nint Name; public uint Status; public double Value; }
 
-        public GpuQuery()
+        public CounterQuery()
         {
             try
             {
-                if (PdhOpenQueryW(null, 0, out query) == 0 &&
-                    PdhAddEnglishCounterW(query, @"\GPU Engine(*)\Utilization Percentage", 0, out var handle) == 0 &&
-                    PdhCollectQueryData(query) == 0) counter = handle;
+                if (PdhOpenQueryW(null, 0, out query) != 0) return;
+                if (PdhAddEnglishCounterW(query, @"\GPU Engine(*)\Utilization Percentage", 0, out var gpu) == 0) counter = gpu;
+                if (PdhAddEnglishCounterW(query, @"\Processor Information(_Total)\% Processor Utility", 0, out var cpu) == 0) utility = cpu;
+                PdhCollectQueryData(query);
             }
             catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { }
         }
 
-        public double? Read()
+        public void Collect() => collected = query != 0 && PdhCollectQueryData(query) == 0;
+
+        public double? Cpu() => collected && utility != 0 && PdhGetFormattedCounterValue(utility, 0x200, 0, out var value) == 0 &&
+            value.Status <= 1 && double.IsFinite(value.Value) && value.Value >= 0 ? Math.Min(100, value.Value) : null;
+
+        public double? Gpu()
         {
-            if (counter == 0 || PdhCollectQueryData(query) != 0) return null;
+            if (counter == 0 || !collected) return null;
             const uint format = 0x200, moreData = 0x800007D2;
             uint size = 0;
             if (PdhGetFormattedCounterArrayW(counter, format, ref size, out _, 0) != moreData || size is 0 or > 16777216) return null;

@@ -34,6 +34,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  }
  await p.addInitScript(({apps,tweaks,reports})=>{
   const calls=window.calls=[]
+  window.pixel='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
   let receive
   window.chrome.webview={
    addEventListener:(_,handler)=>receive=handler,
@@ -102,26 +103,29 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
       queueMicrotask(()=>receive({data:{id,result:{token:'fixture',data}}}))
       return
     }
-    if(/^(clean|driveSpace|startup|repairRun|maintRepair|systemFeatures|explorerRestart)/.test(action)){
+    if(/^(clean|memory|driveSpace|startup|repairRun|maintRepair|systemFeatures|explorerRestart)/.test(action)){
       ;(window.careCalls??=[]).push([action,value??null,ids??null])
       const GB=2**30,row=(id,files,bytes,more)=>({id,status:'Ready',running:false,roots:['C:\\Fixture\\'+id],files,bytes,kept:0,skipped:0,largest:[{path:'C:\\Fixture\\'+id+'\\'+'a'.repeat(90)+'.bin',bytes}],...more})
       const drive=window.drive??={name:'C:\\',free:41*GB,total:476*GB,old:true}
       const cache=window.cache??=Object.fromEntries([row('Temp',1204,.9*GB,{kept:312}),row('Edge',0,0),row('Chrome',5210,1.4*GB),row('Brave',900,.6*GB,{running:true}),row('Firefox',0,0),row('Discord',700,.3*GB),
        row('Teams',0,0),row('Spotify',0,0),row('Shaders',340,7.8*GB),row('CrashDumps',4,.2*GB),row('RecycleBin',31,2.2*GB)].map(r=>[r.id,r]))
       const startup=window.startup??=[['Steam','Valve Corporation','Account',true],['OneDrive','Microsoft Corporation','Account',true],['SecurityHealth','Microsoft Corporation','Machine',true],['LogiOptions','Logitech','Machine',true],
-       ['MysteryTool',null,'Account',true],['Discord','Discord Inc.','Account',false]].map(([name,publisher,scope,on],i)=>({id:String(i).repeat(24),name,title:name,publisher,scope,on,program:'C:/Fixture/'+name+'.exe',source:'UserRun',value:'absent',changed:false,missing:false,locked:false,picture:null}))
+       ['MysteryTool',null,'Account',true],['Discord','Discord Inc.','Account',false]].map(([name,publisher,scope,on],i)=>({id:String(i).repeat(24),name,title:name,publisher,scope,on,program:'C:/Fixture/'+name+'.exe',source:'UserRun',value:'absent',changed:false,missing:false,locked:false,picture:name==='Steam'?window.pixel:null}))
+      const programs=window.programs??=[['Brave Browser',2.6,35,true],['Rust compiler',1.4,1,false],['OBS Studio',.4,2,true],['Windows Explorer',.13,1,false]].map(([name,gb,count,closable],i)=>({path:'C:/Fixture/'+name+'.exe',name,bytes:gb*GB,count,closable,system:i===3,picture:i?null:window.pixel}))
       const wiped=id=>{const r=cache[id]??row(id,12,.4*GB);if(window.failClean===id)return{...r,status:'Failed',bytes:0};drive.free+=r.bytes;cache[id]={...r,files:0,bytes:0};return{...r,status:'Cleaned',skipped:id==='Temp'?3:0}}
       const make={
        driveSpace:()=>({...drive}),cleanScan:()=>({items:Object.values(cache)}),
        cleanRun:()=>({items:ids.map(wiped)}),
        cleanRunMachine:()=>window.refuse?{status:'Cancelled'}:{status:'Cleaned',items:ids.map(wiped).map(({roots,largest,...r})=>r)},
        startupList:()=>({items:structuredClone(startup)}),
+       memoryRead:()=>({total:16*GB,available:16*GB-11.5*GB-programs.reduce((sum,p)=>sum+p.bytes,0)*.6,items:structuredClone(programs)}),
+       memoryClose:()=>{if(window.stayOpen)return'StillOpen';programs.splice(programs.findIndex(p=>p.path===value),1);return'Closed'},
        startupSet:()=>{if(window.refuse)return{status:'Cancelled'};const e=startup.find(x=>x.id===ids[1]);e.on=ids[2]==='On';e.changed=!e.changed;e.value=e.changed?'03'+'0'.repeat(22):'absent';return{status:'Changed'}},
        repairRun:()=>window.repairResult??'Fixed',maintRepair:()=>({status:value+'Started'}),explorerRestart:()=>null,
        systemFeatures:()=>({restart:!!window.pendingRestart,build:26200,states:{NetFx3:1,DirectPlay:2,WindowsMediaPlayer:2,'NetFx4-AdvSrvs':1,'Microsoft-Windows-Subsystem-Linux':2,VirtualMachinePlatform:2,'ServicesForNFS-ClientOnly':2,'Microsoft-Hyper-V-All':2}}),
       }
       const result=make[action]()
-      setTimeout(()=>receive({data:{id,result}}),action.startsWith('clean')?160:20)
+      setTimeout(()=>receive({data:{id,result}}),action==='cleanScan'?window.slow??160:action.startsWith('clean')?160:20)
       return
     }
     if(action.startsWith('overview')||action==='resourceSample'){
@@ -174,7 +178,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
        {id:'bootOptions',level:'warn',data:{names:['NUMPROC']}},{id:'antivirus',level:'warn',data:{names:['Example AV','Other AV']}},
        {id:'restart',level:'warn',data:{pending:true,days:12}},{id:'activation',level:'unknown',data:null}]
       const result={checks,facts:{board:'ASUSTeK ROG STRIX B760-F',vendor:'asus',biosVersion:'1656',biosDate:'2024-04-19',cpu:'Intel Core i7-14700K',smt:true,portable:false,virtualization:true,iommu:null,integrity:false}}
-      setTimeout(()=>receive({data:{id,...(window.failHealth?{error:'failed'}:{result})}}),200)
+      setTimeout(()=>receive({data:{id,...(window.failHealth?{error:'failed'}:{result})}}),window.slow??(sessionStorage.getItem('slowBoot')?2500:200))
       return
     }
     if(action==='appsRemove'){

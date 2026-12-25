@@ -1,0 +1,30 @@
+.scan-scene{--turn:2.8s;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px 18px;border:1px solid var(--edge);border-radius:20px;background:radial-gradient(60% 90% at 50% 40%,#ffd43b12,transparent),#ffffff05}
+.scan-stage{position:relative;width:min(100%,460px);overflow:hidden;border-radius:18px}
+.scan-stage svg{display:block;width:100%}
+.scan-stage .pcb{fill:#ffffff06;stroke:#ffffff1c}
+.scan-stage .traces{fill:none;stroke:#ffd43b55;stroke-width:1.5;stroke-dasharray:5 7}
+.scan-stage .part{fill:#ffffff0b;stroke:#8d8f9b;stroke-width:1.4}
+.scan-beam{position:absolute;inset-block:0;left:0;width:34%;background:linear-gradient(90deg,transparent,#ffd43b2b 85%,#ffd43b);opacity:0}
+.scan-words{height:24px;overflow:hidden;font-size:15px;font-weight:600}
+.scan-words span{display:block}
+.disk-blocks{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;padding:8px}
+.disk-blocks i{aspect-ratio:1;border-radius:5px;background:#ffffff14}
+.disk-blocks i[data-junk]{background:#ffd43b66}
+html[data-theme=light] .scan-scene{background:#ffffffb0}
+html[data-theme=light] .scan-stage .pcb{fill:#00000005;stroke:#00000022}
+html[data-theme=light] .scan-stage .part{fill:#00000008;stroke:#6d707c}
+html[data-theme=light] .scan-stage .traces{stroke:#b98d00}
+html[data-theme=light] .disk-blocks i{background:#00000014}
+html[data-theme=light] .disk-blocks i[data-junk]{background:#d9a900aa}
+html[data-motion=full] .scan-beam{animation:scan-beam var(--turn) linear infinite}
+html[data-motion=full] .scan-stage .part{animation:scan-part var(--turn) linear infinite;animation-delay:calc(var(--turn)*(var(--x)*.8 + .02 - 1))}
+html[data-motion=full] .scan-stage .traces{animation:scan-flow .9s linear infinite}
+html[data-motion=full] .scan-stage .fan{transform-box:fill-box;transform-origin:center;animation:health-spin .9s linear infinite}
+html[data-motion=full] .disk-blocks i{animation:scan-block var(--turn) linear infinite;animation-delay:calc(var(--turn)*(var(--x)*.8 + .02 - 1))}
+html[data-motion=full] .disk-blocks i[data-junk]{animation-name:scan-junk}
+@keyframes scan-beam{0%{opacity:0;transform:translateX(-100%)}4%,78%{opacity:1}84%,100%{opacity:0;transform:translateX(196%)}}
+@keyframes scan-part{0%{fill:#ffd43b66;stroke:#ffd43b}45%,100%{fill:#ffffff0b;stroke:#8d8f9b}}
+@keyframes scan-flow{to{stroke-dashoffset:-12}}
+@keyframes scan-block{0%{opacity:1;transform:scale(1.12)}25%,100%{opacity:.7;transform:none}}
+@keyframes scan-junk{0%{opacity:1;transform:translateY(-9px) scale(1.18);box-shadow:0 0 16px #ffd43b}40%,100%{opacity:.8;transform:none;box-shadow:none}}
+.health-workspace>.scan-scene{margin-top:0}

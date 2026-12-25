@@ -5,7 +5,7 @@ exports.check=async(p,shot)=>{
  const calls=name=>p.evaluate(name=>(window.careCalls??[]).filter(c=>c[0]===name),name)
  const row=id=>page.locator('[data-item='+id+']'),box=id=>row(id).locator('[data-slot=checkbox]')
  const dialog=p.getByRole('alertdialog'),dock=page.locator('.space-dock')
- const wide=()=>p.evaluate(()=>[...document.querySelectorAll('.care-page,.care-page button,.space-row,.startup-row,.fix-panel,.drive-hero')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).map(e=>e.className+' '+e.innerText.slice(0,40)))
+ const wide=()=>p.evaluate(()=>[...document.querySelectorAll('.care-page,.memory-row,.care-page button,.space-row,.startup-row,.fix-panel,.drive-hero')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).map(e=>e.className+' '+e.innerText.slice(0,40)))
 
  await nav(5)
  await page.waitFor()
@@ -13,7 +13,12 @@ exports.check=async(p,shot)=>{
  await p.waitForFunction(()=>window.careCalls?.some(c=>c[0]==='driveSpace'))
  assert.equal((await calls('cleanScan')).length,0)
  await shot('Care-start')
+ await p.evaluate(()=>window.slow=1200)
  await page.locator('[data-action=scan]').click()
+ await page.locator('.scan-scene[data-kind=disk]').waitFor()
+ await p.waitForTimeout(600)
+ await shot('Care-scan')
+ await p.evaluate(()=>delete window.slow)
  await row('Temp').waitFor()
  const ticked=async()=>page.locator('[data-ticked]').evaluateAll(e=>e.map(x=>x.dataset.item))
  // Only the safe group starts ticked. An open browser and empty rows stay out.
@@ -57,9 +62,29 @@ exports.check=async(p,shot)=>{
  assert.equal(await page.locator('[data-result=Skipped]').count(),3)
  assert.equal((await calls('cleanRunMachine')).length,1)
 
+ // Memory: what uses it, a polite close after a warning, and an honest answer when a program stays open.
+ await view('memory')
+ const program=name=>page.locator('[data-program="'+name+'"]')
+ await program('OBS Studio').waitFor()
+ await p.waitForFunction(()=>document.querySelector('[data-program="Brave Browser"] img')?.naturalWidth>0)
+ assert.equal(await program('Windows Explorer').locator('button').count(),0)
+ await shot('Care-memory')
+ await program('OBS Studio').locator('button').click()
+ assert.match(await program('OBS Studio').innerText(),/يبث/)
+ assert.equal((await calls('memoryClose')).length,0)
+ await p.evaluate(()=>window.stayOpen=true)
+ await program('OBS Studio').locator('.primary').click()
+ await page.locator('.memory-notice[role=alert]').waitFor()
+ await p.evaluate(()=>window.stayOpen=false)
+ await program('OBS Studio').locator('button').click()
+ await program('OBS Studio').locator('.primary').click()
+ await program('OBS Studio').waitFor({state:'detached'})
+ assert.match(await page.locator('.memory-notice').innerText(),/زاد الفاضي/)
  await view('startup')
  const entry=name=>page.locator('[data-entry='+name+']'),flip=name=>entry(name).locator('[role=switch]')
  await entry('Steam').waitFor()
+ // The page's own security rule once blocked these pictures, so check that one is really drawn.
+ await p.waitForFunction(()=>document.querySelector('[data-entry=Steam] img')?.naturalWidth>0)
  assert(await flip('SecurityHealth').isDisabled())
  assert.match(await entry('MysteryTool').innerText(),/الناشر/)
  await shot('Care-startup')
@@ -111,12 +136,12 @@ exports.check=async(p,shot)=>{
  await p.setViewportSize({width:720,height:560})
  for(const lang of ['ar','en']){
   if(lang==='en'){await p.locator('.lang-toggle').last().click();await p.waitForFunction(()=>document.documentElement.dir==='ltr')}
-  for(const key of ['space','startup','fix']){
+  for(const key of ['space','memory','startup','fix']){
    await view(key)
    await p.waitForTimeout(350)
    await shot('Care-'+key+'-'+lang)
    assert.deepEqual(await wide(),[],lang+' '+key)
   }
  }
- console.log('Maintenance passed: scan before delete, safe defaults, open program blocked, refusal, stop, failure, startup switch and undo, 12 problems, compact AR/EN')
+ console.log('Maintenance passed: scan before delete, safe defaults, open program blocked, refusal, stop, failure, memory, startup pictures, switch and undo, 12 problems, compact AR/EN')
 }

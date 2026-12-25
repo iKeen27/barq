@@ -2,7 +2,8 @@ const assert=require('node:assert/strict')
 exports.check=async (p,shot)=>{
  const callCount=key=>p.evaluate(key=>window.calls.filter(s=>s===key).length,key)
  const nav=n=>p.locator('.app-nav button').nth(n).click()
- assert.equal(await callCount('resourceSample'),0)
+ // One sample is read while Barq opens. Nothing more until the page is visible.
+ assert.equal(await callCount('resourceSample'),1)
  await nav(2)
  await p.locator('.meter.cpu .trend-dot').waitFor()
  await p.waitForFunction(()=>window.calls.filter(c=>c==='resourceSample').length>=6,null,{timeout:11000})

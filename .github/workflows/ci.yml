@@ -35,6 +35,14 @@ jobs:
       - name: Check cleanup, startup switches and repairs on this disposable runner
         if: ${{ !cancelled() }}
         run: .\lab\Verify-Maintenance.ps1
+      - name: Check live readings and the polite close
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet build lab\host-probe -c Release -o .verification\host-probe
+          if ($LASTEXITCODE) { throw 'Probe build failed' }
+          $probe = Start-Process .verification\host-probe\host-probe.exe -Wait -PassThru
+          Get-Content host-probe.log
+          if ($probe.ExitCode) { throw 'Probe failed' }
       - name: Check the packaged interface
         if: ${{ !cancelled() }}
         working-directory: desktop/frontend
@@ -57,7 +65,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: start-screenshot
-          path: .verification/start.png
+          path: .verification/start*.png
           include-hidden-files: true
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

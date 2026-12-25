@@ -7,7 +7,7 @@ import {LimitedMotion} from './display';
 import {NumberTicker} from './components/number-ticker';
 import {ProgressRing} from './components/progress-ring';
 
-type Sample = Record<'cpu'|'gpu'|'ram'|'capacity'|'free'|'up'|'down',number|null>;
+type Sample = Record<'cpu'|'gpu'|'ram'|'capacity'|'free'|'up'|'down',number|null>&{gpuSource?:string};
 type Props = {
   active:boolean; rtl:boolean; title:string; intro:string; processor:string;
   memory:string; speed:string; build:string; arch:string; boot:string; bootOn:boolean|null;
@@ -78,7 +78,7 @@ export function ResourceCards({active,rtl,title,intro,processor,memory,speed,bui
   const series=(name:'cpu'|'gpu'|'ram'|'down')=>samples.map(s=>s?.[name]??null);
   const resources=[
     {key:'cpu',icon:Cpu,name:t('المعالج','Processor'),detail:processor},
-    {key:'gpu',icon:Gpu,name:t('معالج الرسوم','Graphics'),detail:t('أكثر محركات GPU انشغالًا','Busiest GPU engine')},
+    {key:'gpu',icon:Gpu,name:t('معالج الرسوم','Graphics'),detail:latest?.gpuSource==='nvidia'?t('من تعريف NVIDIA مباشرة','Straight from the NVIDIA driver'):t('أكثر محركات GPU انشغالًا','Busiest GPU engine')},
     {key:'ram',icon:MemoryStick,name:t('الذاكرة','Memory'),detail:memory+' · '+speed}
   ] as const;
   const running=active&&visible&&!paused;

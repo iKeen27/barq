@@ -1,6 +1,9 @@
 /dist/
 /.verification/
 *.tmp
+/lab/host-probe/bin/
+/lab/host-probe/obj/
+/host-probe.log
 .env
 .env.*
 *.pfx

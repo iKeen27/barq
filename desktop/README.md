@@ -43,6 +43,14 @@ From desktop/frontend run `node identity-check.cjs <staged-frontend-folder> --li
 
 Company-managed devices are refused. `lab/Verify-UpdateMode.ps1` performs real switches on the disposable CI runner only. It proves the registry state, not that Windows skips updates over months. Whether Defender definitions keep arriving while updates are off is not confirmed, so the page shows their real age.
 
+## Loading screen, readings and memory, 2026-12-25
+
+`boot.tsx` starts every slow first read through `warm()` in `bridge.ts`, three at a time. The first page that needs a read takes the stored answer. Any action that changes Windows drops the stored answers. The screen closes when all reads end, after 15 seconds, or on a click or key.
+
+`ResourceMonitor.cs` takes graphics load from the NVIDIA driver library in System32 when it exists, because the Windows engine counter also counts waiting time. AMD and Intel cards use the Windows counter. Processor load follows the formula Task Manager uses on the installed Windows revision.
+
+`MemoryUse.cs` lists private working sets by program and sends the normal close message. It never ends a process or empties memory. `lab/host-probe` tests both files on the CI runner.
+
 ## Settings the user already made
 
 `RegistryTweaks.ps1` treats a tweak as done when its essential values match, or when `$otherWays` finds the same result through another policy or setting. Rows in `$extras` only polish the result. An app that is not installed reads as `TweakNotInstalled`. These answers come from Inspect. Applying still captures and verifies each exact value.

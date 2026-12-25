@@ -1,0 +1,28 @@
+.barq-intro{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 38%,#ffce3622,transparent 55%),var(--color-background);color:var(--color-foreground);cursor:pointer}
+.boot-mark{position:relative;display:grid;place-items:center;width:210px;height:190px}
+.boot-mark svg{overflow:visible}
+.boot-empty{fill:#ffd43b1c;stroke:#ffd43b88;stroke-width:.5}
+.boot-wave{fill:#ffd43b}
+.boot-ring{position:absolute;inset:0;margin:auto;width:150px;height:150px;border-radius:50%;border:2px solid #ffd43b66;opacity:0}
+.boot-name{font:720 44px Geist,sans-serif;letter-spacing:-.06em}
+.boot-stages{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;max-width:640px;margin-top:10px;font-size:13px;color:#8d8f9b}
+.boot-stages li{display:flex;align-items:center;gap:7px;transition:color .3s}
+.boot-stages li[data-done]{color:var(--color-foreground)}
+.boot-stages span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffffff0f;transition:background-color .3s}
+.boot-stages li[data-done] span{background:#ffd43b;color:#1b1600}
+.boot-stages i{display:grid}
+.boot-stages svg{width:14px;height:14px}
+.barq-intro p{font-size:13px;color:#8d8f9b}
+html[data-theme=light] .boot-stages span{background:#0000000d}
+html[data-theme=light] :is(.boot-stages,.barq-intro p){color:#5b5e6b}
+html[data-theme=light] .boot-empty{fill:#d9a90022;stroke:#b98d00}
+html[data-motion=full] .boot-wave{animation:boot-wave 1.6s linear infinite}
+html[data-motion=full] .boot-ring{animation:boot-ring 2.2s ease-out infinite}
+html[data-motion=full] .boot-ring+.boot-ring{animation-delay:1.1s}
+html[data-motion=full] .barq-intro:not([data-ready]) .boot-stages li:not([data-done]) svg{animation:boot-breathe 1.2s ease-in-out infinite alternate}
+html[data-motion=full] .barq-intro[data-ready] .boot-mark svg{animation:boot-flash .35s ease-out}
+@keyframes boot-wave{to{transform:translateX(48px)}}
+@keyframes boot-ring{0%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes boot-breathe{from{opacity:.35}}
+@keyframes boot-flash{40%{transform:scale(1.14);filter:drop-shadow(0 0 28px #ffcd32)}}
+@media print{.barq-intro{display:none}}

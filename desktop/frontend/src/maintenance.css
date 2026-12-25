@@ -139,3 +139,19 @@ html[data-theme=light]{
  & .fix-list [aria-selected=true]{color:#6b4b00}
  & :is(.fix-chips [data-loses],.care-loses,.care-list small,.space-text p[role=alert]){color:#8a5200}
 }
+.memory-row{align-items:center}
+.memory-bar{height:5px;margin-top:7px;border-radius:9px;background:#ffffff12;overflow:hidden}
+.memory-bar i{display:block;height:100%;border-radius:9px;background:var(--sun);transform-origin:left}
+[dir=rtl] .memory-bar i{transform-origin:right}
+.memory-size{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.memory-act{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:132px}
+.memory-act small{font-size:12px;color:#8d8f9b;text-align:end}
+.memory-notice{margin:12px 2px;font-size:14px}
+.memory-page .progress-ring{flex:none;color:var(--sun)}
+.memory-page [data-tight] .progress-ring{color:#ff8f7a}
+.memory-page [data-tight] .ring-value{stroke:#ff8f7a}
+.memory-myth{margin-top:18px;padding:14px 16px;border:1px solid var(--edge);border-radius:16px;font-size:14px}
+.memory-myth summary{cursor:pointer;font-weight:600}
+.memory-myth p{margin-top:8px;line-height:1.8;color:#c0c1ca}
+html[data-theme=light] .memory-bar{background:#0000001a}
+html[data-theme=light] :is(.memory-myth p,.memory-act small){color:#545761}

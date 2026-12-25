@@ -5,6 +5,7 @@ import { native } from './bridge';
 import { Confirm } from './care-dialog';
 import type { Say, View } from './maintenance';
 import { Checkbox } from './components/checkbox';
+import { ScanScene } from './scan-scene';
 import { NumberTicker } from './components/number-ticker';
 import { Reveal } from './components/reveal';
 
@@ -142,7 +143,7 @@ export function CleanSpace({ rtl, say, busy, setBusy, go, active }: { rtl: boole
 
     {phase === 'idle' && <div className="space-preview stagger">{groups.map(group => <article key={group.id} data-group={group.id}><header><group.Icon className="size-5" aria-hidden="true" /><h2>{pick(group.title)}</h2></header><p>{pick(group.text)}</p>
       <ul>{order.filter(id => items[id].group === group.id).map(id => <li key={id}>{pick(items[id].title)}</li>)}</ul></article>)}</div>}
-    {phase === 'scan' && !rows && <ul className="space-skeletons">{[0, 1, 2, 3].map(key => <li key={key} className="health-skeleton" />)}</ul>}
+    {phase === 'scan' && <ScanScene kind="disk" steps={rtl ? ['الملفات المؤقتة', 'كاش المتصفحات', 'كاش الألعاب', 'ملفات الأعطال', 'سلة المحذوفات'] : ['Temporary files', 'Browser caches', 'Game caches', 'Crash files', 'Recycle Bin']} />}
     {rows && phase !== 'failed' && groups.map(group => {
       const ids = listed(group.id);
       return ids.length > 0 && <section key={group.id} className="space-group" data-group={group.id}>

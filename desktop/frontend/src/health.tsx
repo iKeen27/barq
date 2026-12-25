@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, CircleHelp, Info, LoaderCircle, OctagonAlert, Scan
 import type { Translate } from './apps';
 import { native } from './bridge';
 import { BiosGuide } from './bios-guide';
+import { ScanScene } from './scan-scene';
 import { NumberTicker } from './components/number-ticker';
 import { ProgressRing } from './components/progress-ring';
 import './health.css';
@@ -148,8 +149,9 @@ export function Health({ active, rtl, t, go }: { active: boolean; rtl: boolean; 
         <button type="button" className="primary" disabled={phase === 'reading'} onClick={() => void scan()}>{phase === 'reading' && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}{rtl ? 'افحص من جديد' : 'Check again'}</button>
       </div>
       {notice && <p role="alert">{t('TweakPersonalOpenError')}</p>}
+      {phase === 'reading' && <ScanScene kind="board" steps={rtl ? ['المعالج والبايوس', 'سرعة الرام وقنواتها', 'كرت الشاشة وتعريفه', 'تردد الشاشات', 'الأقراص والمساحة', 'سجل الأعطال'] : ['Processor and BIOS', 'Memory speed and channels', 'Graphics card and driver', 'Monitor refresh rates', 'Disks and free space', 'Error history']} />}
       <ul className="health-list">
-        {phase === 'reading' ? Array.from({ length: 6 }, (_, index) => <li key={index} className="health-skeleton" aria-hidden="true" />) : <AnimatePresence>
+        {phase !== 'reading' && <AnimatePresence>
           {checks.map((check, index) => {
             const rule = rules[check.id], Icon = icons[check.level];
             const fix = check.level === 'ok' || check.level === 'unknown' ? undefined : typeof rule.fix === 'function' ? rule.fix(check.data ?? {}) : rule.fix;

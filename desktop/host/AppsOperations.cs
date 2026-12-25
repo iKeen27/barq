@@ -237,6 +237,8 @@ internal sealed partial class AppsOperations
                 var drive = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!);
                 return new { name = drive.Name, free = drive.AvailableFreeSpace, total = drive.TotalSize,
                     old = Directory.Exists(Path.Combine(drive.Name, "Windows.old")) };
+            case "memoryRead": return await Task.Run(MemoryUse.Read);
+            case "memoryClose": return await Task.Run(() => MemoryUse.Close(request.Value));
             case "startupList": return await InvokeScriptAsync("StartupEngine.ps1");
             case "startupSet":
                 if (request.Ids is not [("Account" or "Machine") and var startupScope, var entry, ("On" or "Off") and var to] ||

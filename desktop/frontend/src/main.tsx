@@ -16,7 +16,8 @@ import './tweaks.css';
 import './apps.css';
 import './life.css';
 import { PanelLeft, Layers, LayoutGrid } from 'lucide-react';
-import { Preferences, Intro, usePreferences } from './preferences';
+import { BootScreen, beginLoading } from './boot';
+import { Preferences, usePreferences } from './preferences';
 import { LimitedMotion, useProximity } from './display';
 
 type Language = 'en' | 'ar';
@@ -124,6 +125,8 @@ function App() {
         const dictionary = await loadResources(data.language);
         if (stopped) return;
         setResources(dictionary);
+        // Before the pages render, so each of them finds its first read already on the way.
+        beginLoading();
         setCatalog(data.catalog);
       } catch (failure) {
         if (stopped) return;
@@ -157,7 +160,7 @@ function App() {
   return (
     <LimitedMotion.Provider value={limited}>
     <MotionConfig reducedMotion={limited ? 'always' : 'user'} {...(limited && { transition: { duration: 0 } })}>
-    <Intro intro={prefs.intro}/>
+    <BootScreen intro={prefs.intro} limited={limited} close={prefs.closeIntro} rtl={rtl} failed={!!error}/>
     <Tabs orientation="vertical" value={tab} onValueChange={setTab} dir={rtl ? 'rtl' : 'ltr'} activationMode="manual" className={'app-shell' + (folded ? ' folded' : '')}>
       <div className="aurora" aria-hidden="true"><i /><i /></div>
       <aside className="app-sidebar">

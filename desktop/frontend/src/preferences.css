@@ -22,15 +22,8 @@
  .pref-row{flex-direction:column;align-items:stretch;gap:7px;padding:10px}
  .pref-choices span{min-width:0;padding-inline:5px}
 }
-.barq-intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 45%,#ffce3622,transparent 50%),var(--color-background);color:var(--color-foreground);z-index:9999;font:720 54px Geist,sans-serif;letter-spacing:-.06em}
-.barq-intro img{filter:drop-shadow(0 0 25px #ffcd3266)}
-html[data-motion=full] .barq-intro{animation:intro-fade 1s ease both}
-html[data-motion=full] .barq-intro img{animation:intro-mark .55s cubic-bezier(.2,.8,.2,1) both}
-@keyframes intro-fade{0%,74%{opacity:1}100%{opacity:0}}
-@keyframes intro-mark{from{opacity:0;transform:translateX(-18px) scale(.86)}}
 html:is([data-motion=reduced],[data-motion=none]) :is(*,*::before,*::after){animation:none!important;transition-duration:0s!important;scroll-behavior:auto!important}
 html[data-motion=reduced] :is(button,.pref-choices span){transition:background-color .1s,color .1s!important}
-@media print{.barq-intro{display:none}}
 @media screen{
  html[data-scale=small]{--scale:.92}
  html[data-scale=large]{--scale:1.1}

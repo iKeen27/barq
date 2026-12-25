@@ -60,6 +60,6 @@ exports.check=async(p,shot)=>{
    assert.deepEqual(await c.evaluate(e=>[e,...e.querySelectorAll('button,li')].filter(a=>a.offsetParent&&!a.matches('.shimmer')&&a.scrollWidth>a.clientWidth+1).map(a=>a.innerText)),[],lang+' '+key)
   }
  }
- assert.deepEqual(await p.evaluate(()=>calls.filter(a=>a.startsWith('system')&&!['systemRecords','systemInspect','systemFeatures'].includes(a))),[])
+ assert.deepEqual(await p.evaluate(()=>calls.filter(a=>a.startsWith('system')&&!['systemRecords','systemInspect','systemFeatures','systemHistory'].includes(a))),[])
  console.log('Config passed: 9 features with state, 15 shortcuts, search, 6 expert tools, undo, compact AR/EN')
 }

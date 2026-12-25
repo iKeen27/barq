@@ -15,13 +15,16 @@ try {
         if ($browser -and $app.MainWindowHandle -ne [IntPtr]::Zero) { break }
     }
     if (!$browser) { throw 'The WebView2 process did not start.' }
-    Start-Sleep -Seconds 12
-    $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
-    $image = [Drawing.Bitmap]::new($area.Width,$area.Height)
-    $graphics = [Drawing.Graphics]::FromImage($image)
-    $graphics.CopyFromScreen($area.Location,[Drawing.Point]::Empty,$area.Size)
-    $image.Save($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Screenshot))
-    $graphics.Dispose(); $image.Dispose()
+    # First the loading screen, then the open application. Loading ends after 15 seconds at the latest.
+    foreach ($shot in @(2,'-loading.png'),@(18,'.png')) {
+        Start-Sleep -Seconds $shot[0]
+        $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+        $image = [Drawing.Bitmap]::new($area.Width,$area.Height)
+        $graphics = [Drawing.Graphics]::FromImage($image)
+        $graphics.CopyFromScreen($area.Location,[Drawing.Point]::Empty,$area.Size)
+        $image.Save($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(($Screenshot -replace '\.png$',$shot[1])))
+        $graphics.Dispose(); $image.Dispose()
+    }
     if ($app.HasExited) { throw 'Barq closed after startup.' }
     "Started with $($browser.ExecutablePath)"
 } finally { if (!$app.HasExited) { & taskkill.exe /PID $app.Id /T /F | Out-Null } }

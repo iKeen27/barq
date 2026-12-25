@@ -52,27 +52,13 @@ export function usePreferences(){
   },[settings,theme,motion]);
   // The Windows title bar follows the page theme.
   useEffect(()=>{void native('windowTheme',theme).catch(()=>{});},[theme]);
-  useEffect(()=>{
-    if(!intro)return;
-    const close=()=>show(0);
-    const timer=setTimeout(close,motion==='full'?1050:550);
-    const dismiss=(event:KeyboardEvent)=>{event.preventDefault();event.stopPropagation();close()};
-    window.addEventListener('keydown',dismiss,true);
-    window.addEventListener('pointerdown',close);
-    return ()=>{clearTimeout(timer);window.removeEventListener('keydown',dismiss,true);window.removeEventListener('pointerdown',close)};
-  },[intro,motion]);
   function save(next:Settings){
     set(next);
     try{localStorage.setItem(key,JSON.stringify(next));warn(false)}catch{warn(true)}
   }
-  return {settings,temporary,reduce,motion,intro,save,folded,narrow,replay:()=>show(n=>n+1)};
+  return {settings,temporary,reduce,motion,intro,save,folded,narrow,replay:()=>show(n=>n+1),closeIntro:()=>show(0)};
 }
 type Prefs=ReturnType<typeof usePreferences>;
-export function Intro({intro}:{intro:number}){
-  return intro?<div key={intro} className="barq-intro" aria-hidden="true" dir="ltr">
-    <img src="/Barq.svg" width="70" height="70" alt=""/><strong>Barq</strong>
-  </div>:null;
-}
 export function Preferences({prefs,rtl,language,legacy,legacyLabel,busy,about,onContact}:{
   prefs:Prefs;rtl:boolean;language:()=>void;legacy:()=>void;legacyLabel:string;busy:boolean;
   about:{version:string;contact:string};onContact:(value:string)=>void
