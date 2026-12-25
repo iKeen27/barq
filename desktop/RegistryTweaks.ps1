@@ -129,6 +129,18 @@ function Get-MissingKeys($Path) {
     }
     $missing
 }
+# Several tweaks can share a key that Barq created. Each one records it, so the last undo removes it.
+function Get-SharedKeys($Paths) {
+    $key = Open-TweakKey $recordKey
+    if (!$key) { return }
+    try { $saved = @($key.GetValueNames() | ForEach-Object { [string]$key.GetValue($_) }) } finally { $key.Dispose() }
+    foreach ($text in $saved) {
+        try { $keys = @(($text | ConvertFrom-Json).created) } catch { continue }
+        foreach ($shared in $keys) {
+            if ($shared -and @($Paths | Where-Object { $_ -ceq $shared -or $_.StartsWith($shared+'\',[StringComparison]::Ordinal) }).Count) { $shared }
+        }
+    }
+}
 function Remove-EmptyKeys($Paths) {
     foreach ($path in @($Paths | Sort-Object Length -Descending -Unique)) {
         $key = Open-TweakKey $path
@@ -246,7 +258,7 @@ function Set-Tweak($Id,$Expected) {
     } else {
         if (!$preview.options.Count) { throw 'Apply unavailable' }
         $plan = $preview.changes
-        $created = @($plan | ForEach-Object { Get-MissingKeys $_.path } | Sort-Object -Unique)
+        $created = @(@($plan | ForEach-Object { Get-MissingKeys $_.path }) + @(Get-SharedKeys @($plan.path)) | Sort-Object -Unique)
         $record = [pscustomobject]@{schema=1;id=$Id;time=[DateTime]::UtcNow.ToString('s');items=$plan;created=$created}
         $null = [IO.Directory]::CreateDirectory($undoFolder)
         [IO.File]::WriteAllText($undo,(ConvertTo-UndoText $Id $record),[Text.Encoding]::Unicode)

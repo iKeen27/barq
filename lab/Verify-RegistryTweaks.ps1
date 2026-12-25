@@ -30,11 +30,18 @@ function Invoke-Change($Scope,$Mode,$States) {
     if ($Scope -eq 'Machine') { $null = Invoke-Machine $Mode $items } else { $null = & $engine -Scope Account -Action $Mode -Items $items }
 }
 
+# The runner image already holds these values. Give each tweak a different starting state so nothing is skipped.
+Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location' Value Allow
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\DiagTrack' Start 2 -Type DWord
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' HiberbootEnabled 1 -Type DWord
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled 0 -Type DWord
+Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' NoAutoRebootWithLoggedOnUsers,AUOptions -ErrorAction SilentlyContinue
+
 $tested = 0
 foreach ($scope in 'Account','Machine') {
     $all = & $engine -Scope $scope -Sid $sid
     $ready = @($all.Keys | Where-Object { $all[$_].options.Count })
-    foreach ($id in $all.Keys) { if ($id -notin $ready) { Write-Host "SKIP ${id}: $($all[$id].current) $($all[$id].reason)" } }
+    foreach ($id in $all.Keys) { if ($id -notin $ready) { $problems.Add("${id}: not tested"); Write-Host "SKIP ${id}: $($all[$id].current) $($all[$id].reason)" } }
     if (!$ready.Count) { throw "Nothing to test in $scope." }
     foreach ($pass in 'Restore','RegFile') {
         $before = [ordered]@{}; $values = @{}; $keys = @{}
