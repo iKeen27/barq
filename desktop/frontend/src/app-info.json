@@ -1,0 +1,3192 @@
+{
+  "7zip.7zip": {
+    "ar": {
+      "what": "برنامج لفك وضغط الملفات المضغوطة زي ZIP وRAR و7z، ويشتغل بدون إعلانات أو نوافذ مزعجة.",
+      "features": [
+        "يفك أغلب صيغ الملفات المضغوطة",
+        "يضغط الملفات بصيغة 7z بحجم أصغر",
+        "يدعم تشفير الملفات بكلمة مرور"
+      ],
+      "forWho": "أي شخص يتعامل مع ملفات مضغوطة على Windows.",
+      "tip": "خيار مجاني بالكامل وبديل مباشر لـ WinRAR إذا كنت ما تحتاج تعدّل ملفات RAR."
+    },
+    "en": {
+      "what": "Packs and extracts compressed archives like ZIP, RAR, and 7z without ads or nag screens.",
+      "features": [
+        "Opens most common archive formats",
+        "Creates compact 7z archives",
+        "Protects archives with password encryption"
+      ],
+      "forWho": "Anyone who opens or sends compressed files on Windows.",
+      "tip": "Completely free and open source, and a direct alternative to WinRAR for everyday use."
+    }
+  },
+  "Notepad++.Notepad++": {
+    "ar": {
+      "what": "محرر نصوص وكود خفيف بديل للمفكرة العادية، يفتح الملفات الكبيرة بسرعة ويلوّن الأكواد.",
+      "features": [
+        "تلوين تلقائي لأغلب لغات البرمجة",
+        "تبويبات لفتح عدة ملفات بنفس النافذة",
+        "بحث واستبدال متقدم باستخدام Regex"
+      ],
+      "forWho": "المستخدمين والمبرمجين اللي يكتبون أو يعدّلون ملفات نصية.",
+      "tip": "ما يشغّل الكود لحاله، هو محرر نصوص بس."
+    },
+    "en": {
+      "what": "Lightweight text and code editor that replaces basic Notepad with tabs and syntax highlighting.",
+      "features": [
+        "Syntax highlighting for many languages",
+        "Tabbed interface for multiple files",
+        "Find and replace with regex support"
+      ],
+      "forWho": "Anyone who edits plain text, configs, or small code files.",
+      "tip": "It only edits text and does not run or compile code on its own."
+    }
+  },
+  "VideoLAN.VLC": {
+    "ar": {
+      "what": "يشغّل أي فيديو أو ملف صوتي تقريباً بدون ما تحتاج تنزّل حزم codecs إضافية.",
+      "features": [
+        "يدعم أغلب صيغ الفيديو والصوت والترجمة",
+        "يتحكم بسرعة التشغيل وتأخير الترجمة",
+        "يفتح روابط البث المباشر والشبكة المحلية"
+      ],
+      "forWho": "أي شخص يبي مشغل وسائط يفتح كل شي بدون وجع راس.",
+      "tip": "تأكد إنك تختاره كمشغل افتراضي من إعدادات Windows لو تبغاه يفتح تلقائياً."
+    },
+    "en": {
+      "what": "Plays almost any video or audio file without needing extra codec packs.",
+      "features": [
+        "Plays most video, audio, and subtitle formats",
+        "Adjusts playback speed and subtitle timing",
+        "Opens network streams and local playlists"
+      ],
+      "forWho": "Anyone who wants a media player that opens every file.",
+      "tip": "Set it as the default player in Windows settings if you want it to open files automatically."
+    }
+  },
+  "Google.Chrome": {
+    "ar": {
+      "what": "متصفح الإنترنت من Google، يزامن مفضلاتك وكلمات المرور والإضافات مع حسابك.",
+      "features": [
+        "مزامنة المفضلة والسجل عبر الأجهزة",
+        "مكتبة واسعة من إضافات Chrome Web Store",
+        "أداة ترجمة فورية مدمجة للصفحات"
+      ],
+      "forWho": "اللي يعتمدون على حساب Google وخدماته يومياً.",
+      "tip": "يستهلك ذاكرة RAM أكثر مع كثرة التبويبات؛ فعّل موفر الذاكرة من الإعدادات."
+    },
+    "en": {
+      "what": "Web browser from Google that syncs bookmarks, passwords, and extensions with your account.",
+      "features": [
+        "Syncs bookmarks and history across devices",
+        "Access to Chrome Web Store extensions",
+        "Built-in page translation"
+      ],
+      "forWho": "People who already use a Google account across devices.",
+      "tip": "Can use noticeable RAM with many tabs open; turn on Memory Saver in settings."
+    }
+  },
+  "Mozilla.Firefox": {
+    "ar": {
+      "what": "متصفح مستقل من Mozilla يركز على الخصوصية والتحكم في التتبع والإضافات.",
+      "features": [
+        "حجب مدمج لأدوات التتبع الإعلانية",
+        "يدعم إضافات قوية مثل uBlock Origin",
+        "مزامنة البيانات بحساب Mozilla مشفر"
+      ],
+      "forWho": "اللي يبغون متصفح بديل عن المتصفحات المبنية على Chromium.",
+      "tip": "ما يعتمد على محرك Chromium، فبعض المواقع النادرة ممكن تتصرف بشكل مختلف."
+    },
+    "en": {
+      "what": "Independent web browser from Mozilla focused on privacy and tracking protection.",
+      "features": [
+        "Built-in tracker and cookie blocking",
+        "Full support for extensions like uBlock Origin",
+        "Encrypted sync across devices"
+      ],
+      "forWho": "Users who want an alternative to Chromium-based browsers.",
+      "tip": "Uses its own browser engine, so a rare web app may behave differently than on Chrome."
+    }
+  },
+  "Brave.Brave": {
+    "ar": {
+      "what": "متصفح مبني على Chromium يجي بحاجب إعلانات وتتبع شغال من أول ما تفتحه.",
+      "features": [
+        "حجب الإعلانات وأدوات التتبع بدون إضافات",
+        "متوافق مع إضافات Chrome العادية",
+        "خيار مدمج لاستخدام نوافذ Tor"
+      ],
+      "forWho": "اللي يبون تجربة شبيهة بـ Chrome لكن بخصوصية أعلى وإعلانات أقل.",
+      "tip": "يجي معه ميزات اختيارية زي المحفظة والمكافآت، تقدر تطفيها من الإعدادات."
+    },
+    "en": {
+      "what": "Chromium-based browser that blocks ads and trackers right out of the box.",
+      "features": [
+        "Built-in ad and tracker blocker",
+        "Works with Chrome Web Store extensions",
+        "Includes optional Tor private windows"
+      ],
+      "forWho": "Users who want a Chrome-like browser with less tracking.",
+      "tip": "Ships with optional wallet and rewards features that you can turn off in settings."
+    }
+  },
+  "Valve.Steam": {
+    "ar": {
+      "what": "متجر ومنصة ألعاب PC الأساسية لشراء الألعاب وتحديثها واللعب مع أصحابك.",
+      "features": [
+        "مكتبة ألعاب وتحديثات تلقائية وحفظ سحابي",
+        "محادثة صوتية ونصية ومشاركة الشاشة",
+        "دعم يد التحكم ومجتمع التعديلات Workshop"
+      ],
+      "forWho": "أي شخص يلعب على PC.",
+      "tip": "يحتاج حساب Steam مجاني، ومن الإعدادات تقدر توقف تشغيله التلقائي مع Windows."
+    },
+    "en": {
+      "what": "PC gaming store and launcher for buying, updating, and playing games with friends.",
+      "features": [
+        "Auto-updates and cloud game saves",
+        "Built-in chat, voice, and friends list",
+        "Controller support and Workshop mods"
+      ],
+      "forWho": "Anyone who plays games on PC.",
+      "tip": "Requires a free Steam account; disable auto-start in settings if you prefer faster boot."
+    }
+  },
+  "EpicGames.EpicGamesLauncher": {
+    "ar": {
+      "what": "مشغّل متجر Epic Games لشراء الألعاب، تحميل الألعاب المجانية الأسبوعية، وتشغيل Fortnite.",
+      "features": [
+        "لعبة مجانية جديدة بشكل أسبوعي غالباً",
+        "تشغيل ألعاب Epic مثل Fortnite وRocket League",
+        "حفظ سحابي وإدارة تحميل الألعاب"
+      ],
+      "forWho": "لاعبي Fortnite واللي يجمعون الألعاب المجانية.",
+      "tip": "يحتاج حساب Epic Games؛ واجهته أثقل شوي من Steam على الأجهزة القديمة."
+    },
+    "en": {
+      "what": "Storefront launcher for Epic Games, weekly free giveaways, and titles like Fortnite.",
+      "features": [
+        "Regular free game giveaways",
+        "Launches Fortnite and Rocket League",
+        "Cloud saves and library management"
+      ],
+      "forWho": "Players of Epic titles or anyone claiming free games.",
+      "tip": "Requires an Epic Games account and can feel slower than Steam on older PCs."
+    }
+  },
+  "Discord.Discord": {
+    "ar": {
+      "what": "تطبيق محادثة صوتية ونصية ومشاركة شاشة، مشهور بين اللاعبين والمجتمعات.",
+      "features": [
+        "مكالمات صوت وفيديو ومشاركة شاشة واضحة",
+        "سيرفرات منظمة بقنوات نصية وصوتية",
+        "يدعم البوتات والإشعارات أثناء اللعب"
+      ],
+      "forWho": "اللاعبين والفرق والمجتمعات اللي تتواصل بالصوت والنص.",
+      "tip": "يحتاج حساب، وميزة Hardware Acceleration ممكن تسبب تعليق ببعض الألعاب لو الجهاز ضعيف."
+    },
+    "en": {
+      "what": "Voice, video, and text chat app widely used by gamers and online communities.",
+      "features": [
+        "Voice channels, calls, and screen sharing",
+        "Organized servers with text channels",
+        "In-game overlay and bot integrations"
+      ],
+      "forWho": "Gamers, friends, and online communities.",
+      "tip": "Requires an account; turn off Hardware Acceleration or overlay if you see game stutter."
+    }
+  },
+  "Microsoft.PowerToys": {
+    "ar": {
+      "what": "مجموعة أدوات رسمية من Microsoft تضيف ميزات عملية لـ Windows لتنظيم النوافذ وتسهيل الشغل.",
+      "features": [
+        "تقسيم الشاشة بمرونة عبر FancyZones",
+        "بحث سريع في الجهاز عبر PowerToys Run",
+        "نسخ النص من أي صورة عبر Text Extractor"
+      ],
+      "forWho": "مستخدمي Windows اللي يبون اختصارات وأدوات إنتاجية إضافية.",
+      "tip": "طفّي الأدوات اللي ما تحتاجها من الإعدادات عشان ما تاخذ مساحة من الذاكرة."
+    },
+    "en": {
+      "what": "Official Microsoft utility suite that adds practical workflow tools to Windows.",
+      "features": [
+        "Custom window snapping with FancyZones",
+        "Quick launcher with PowerToys Run",
+        "Copy text from any screen area via OCR"
+      ],
+      "forWho": "Windows users who want extra shortcuts and layout tools.",
+      "tip": "Disable modules you do not use in settings to keep background memory usage low."
+    }
+  },
+  "Microsoft.VisualStudioCode": {
+    "ar": {
+      "what": "محرر كود مجاني من Microsoft يدعم أغلب لغات البرمجة عبر إضافات جاهزة.",
+      "features": [
+        "آلاف الإضافات للغات وأدوات التطوير",
+        "طرفية Terminal وتكامل Git مدمج",
+        "تصحيح أخطاء Debugger داخل المحرر"
+      ],
+      "forWho": "المبرمجين والطلاب وأي شخص يعدّل مشاريع كود.",
+      "tip": "المترجمات زي Python أو Node.js تنزّلها بشكل منفصل عشان تشغّل كودك."
+    },
+    "en": {
+      "what": "Free code editor from Microsoft with extensions for most programming languages.",
+      "features": [
+        "Large marketplace of language extensions",
+        "Integrated terminal and Git support",
+        "Built-in debugger and IntelliSense"
+      ],
+      "forWho": "Developers, students, and anyone editing code projects.",
+      "tip": "Install language runtimes like Python or Node.js separately to run your code."
+    }
+  },
+  "Vivaldi.Vivaldi": {
+    "ar": {
+      "what": "متصفح مبني على Chromium يتميز بخيارات تخصيص كبيرة لتنظيم التبويبات والأشرطة.",
+      "features": [
+        "تجميع التبويبات وتقسيم الشاشة لأكثر من موقع",
+        "بريد ومفكرة وملاحظات مدمجة داخل المتصفح",
+        "تخصيص كامل للشكل والاختصارات"
+      ],
+      "forWho": "اللي يفتحون تبويبات كثيرة ويحبون يرتبون المتصفح على مزاجهم.",
+      "tip": "فيه خيارات كثيرة بالبداية، بس تقدر تستخدمه بشكل بسيط وتطفي اللي ما تبغاه."
+    },
+    "en": {
+      "what": "Chromium-based browser built around heavy customization and tab organization.",
+      "features": [
+        "Tab stacking and split-screen browsing",
+        "Built-in notes, mail, and calendar panels",
+        "Custom themes, toolbars, and shortcuts"
+      ],
+      "forWho": "Heavy tab users who like tailoring their browser layout.",
+      "tip": "It has many settings at first, though you can keep the layout simple and disable extras."
+    }
+  },
+  "LibreWolf.LibreWolf": {
+    "ar": {
+      "what": "نسخة معدّلة من Firefox تركز بالكامل على الخصوصية وتحذف التتبع وترسل أقل بيانات ممكنة.",
+      "features": [
+        "يجي بإضافة uBlock Origin مثبتة جاهزة",
+        "إعدادات خصوصية مشددة وحذف بيانات الجلسة",
+        "بدون جمع بيانات أو ميزات دعائية"
+      ],
+      "forWho": "اللي يهتمون بالخصوصية العالية ومرتاحين مع بيئة Firefox.",
+      "tip": "افتراضياً يمسح الكوكيز لما تقفله، يعني ممكن تحتاج تسجل دخول من جديد كل مرة."
+    },
+    "en": {
+      "what": "Privacy-focused fork of Firefox with telemetry stripped and strict defaults.",
+      "features": [
+        "Ships with uBlock Origin pre-installed",
+        "Hardened privacy settings out of the box",
+        "No telemetry or sponsored content"
+      ],
+      "forWho": "Privacy-conscious users who prefer Firefox.",
+      "tip": "Clears cookies on exit by default, so sites may sign you out unless you whitelist them."
+    }
+  },
+  "Blizzard.BattleNet": {
+    "ar": {
+      "what": "مشغّل ألعاب Blizzard وActivision مثل Overwatch وDiablo وCall of Duty.",
+      "features": [
+        "تثبيت وتحديث ألعاب Blizzard بسهولة",
+        "قائمة أصدقاء ومحادثة داخل المنصة",
+        "إدارة المناطق والسيرفرات لكل لعبة"
+      ],
+      "forWho": "اللي يلعبون ألعاب Blizzard أو Call of Duty على PC.",
+      "tip": "يحتاج حساب Battle.net وتفعيل الحماية الثنائية غالباً عشان تحمي حسابك."
+    },
+    "en": {
+      "what": "Official launcher for Blizzard and Activision games like Overwatch, Diablo, and Call of Duty.",
+      "features": [
+        "Installs and updates Blizzard titles",
+        "Friends list and text or voice chat",
+        "Region selection for game servers"
+      ],
+      "forWho": "Players of Blizzard and Activision PC games.",
+      "tip": "Requires a Battle.net account; enabling two-factor authentication is recommended."
+    }
+  },
+  "ElectronicArts.EADesktop": {
+    "ar": {
+      "what": "المشغّل الرسمي الجديد من EA بدل Origin لتحميل وتشغيل ألعابها مثل FC وApex وBattlefield.",
+      "features": [
+        "تحميل وتحديث ألعاب EA واللعب أونلاين",
+        "دعم اشتراك EA Play ومكتبة Xbox Game Pass",
+        "مزامنة التقدم السحابي وقائمة الأصدقاء"
+      ],
+      "forWho": "اللي يلعبون ألعاب EA على PC.",
+      "tip": "يحتاج حساب EA، وحتى لو شريت اللعبة من Steam ممكن يفتح معها تلقائياً."
+    },
+    "en": {
+      "what": "EA's official PC game launcher, replacing Origin for titles like FC, Apex, and Battlefield.",
+      "features": [
+        "Downloads and updates EA PC games",
+        "Supports EA Play and Game Pass linking",
+        "Cloud saves and EA friends list"
+      ],
+      "forWho": "Anyone playing EA games on Windows.",
+      "tip": "Requires an EA account and may still launch in the background for EA games bought on Steam."
+    }
+  },
+  "GOG.Galaxy": {
+    "ar": {
+      "what": "مشغّل متجر GOG اللي يبيع ألعاب بدون حماية DRM، ويقدر يجمع مكتباتك من متاجر ثانية.",
+      "features": [
+        "يشغّل ألعاب GOG بدون اتصال أو حماية DRM",
+        "يجمع ألعاب Steam وEpic في قائمة وحدة",
+        "حفظ سحابي وإمكانية الرجوع لتحديث أقدم"
+      ],
+      "forWho": "اللي يحبون الألعاب بدون DRM أو يجمعون مكتباتهم بمكان واحد.",
+      "tip": "تكامل المتاجر الثانية يعتمد على إضافات مجتمعية أحياناً تحتاج إعادة ربط."
+    },
+    "en": {
+      "what": "Launcher for GOG's DRM-free store that can also unify game libraries from other stores.",
+      "features": [
+        "Runs GOG games offline without DRM",
+        "Combines libraries from multiple stores",
+        "Cloud saves and update rollback options"
+      ],
+      "forWho": "Players who prefer DRM-free games or one combined library.",
+      "tip": "Links to other storefronts rely on community integrations that sometimes need re-login."
+    }
+  },
+  "Ubisoft.Connect": {
+    "ar": {
+      "what": "مشغّل ألعاب Ubisoft مثل Assassin's Creed وRainbow Six Siege لإدارة الألعاب والحساب.",
+      "features": [
+        "تحميل وتحديث ألعاب Ubisoft ومزامنة الحفظ",
+        "تحديات وجوائز داخل الألعاب عبر Ubisoft",
+        "قائمة أصدقاء ودعوات للعب المشترك"
+      ],
+      "forWho": "اللي يلعبون ألعاب Ubisoft على PC.",
+      "tip": "يحتاج حساب Ubisoft وحتى ألعابها اللي على Steam تتطلب تشغيله بالخلفية."
+    },
+    "en": {
+      "what": "Launcher for Ubisoft games like Assassin's Creed and Rainbow Six Siege.",
+      "features": [
+        "Installs, updates, and syncs Ubisoft games",
+        "In-game challenges and account rewards",
+        "Friends list and co-op invites"
+      ],
+      "forWho": "Anyone playing Ubisoft titles on PC.",
+      "tip": "Requires a Ubisoft account even for Ubisoft games launched through Steam or Epic."
+    }
+  },
+  "Nvidia.GeForceNow": {
+    "ar": {
+      "what": "خدمة لعب سحابي تشغّل ألعابك على سيرفرات NVIDIA وتبث لك الصورة على جهازك.",
+      "features": [
+        "يربط مكتبتك من Steam وEpic وUbisoft",
+        "يشغّل ألعاب ثقيلة على أجهزة متواضعة",
+        "يدعم دقة وإطارات عالية بالباقات المدفوعة"
+      ],
+      "forWho": "اللي جهازهم ضعيف لكن عندهم إنترنت سريع ومستقر.",
+      "tip": "يحتاج حساب NVIDIA وإنترنت مستقر بزمن تأخير منخفض؛ الباقة المجانية محدودة بالوقت."
+    },
+    "en": {
+      "what": "Cloud gaming app that runs your PC games on NVIDIA servers and streams them to your screen.",
+      "features": [
+        "Connects Steam, Epic, and Ubisoft libraries",
+        "Runs heavy games on low-spec hardware",
+        "Supports higher settings on paid tiers"
+      ],
+      "forWho": "Players with older PCs and a fast, stable internet connection.",
+      "tip": "Needs an NVIDIA account and low-latency internet; free tier has session limits and queues."
+    }
+  },
+  "Playnite.Playnite": {
+    "ar": {
+      "what": "منصة مجانية تجمع كل ألعابك من Steam وEpic والمحاكيات في واجهة وحدة منظمة.",
+      "features": [
+        "يستورد الألعاب من أغلب المتاجر والمحاكيات",
+        "وضع شاشة كاملة يشبه الكونسول ليد التحكم",
+        "ثيمات وإضافات لتخصيص شكل المكتبة"
+      ],
+      "forWho": "اللاعبين اللي ألعابهم موزعة بين أكثر من متجر ومحاكيات.",
+      "tip": "ما يشغّل الألعاب بدال المتاجر الأصلية، بس ينظمها ويطلق لك المشغّل حقها."
+    },
+    "en": {
+      "what": "Open-source game library manager that puts all your PC stores and emulators in one place.",
+      "features": [
+        "Imports libraries from stores and emulators",
+        "Fullscreen console-like mode for controllers",
+        "Themes and extensions to customize layout"
+      ],
+      "forWho": "Gamers with games spread across several launchers or emulators.",
+      "tip": "It organizes and launches games, but still relies on each store's original launcher."
+    }
+  },
+  "CPUID.CPU-Z": {
+    "ar": {
+      "what": "أداة خفيفة تعرض لك تفاصيل المعالج واللوحة الأم والرامات بدون ما تغيّر شي بالجهاز.",
+      "features": [
+        "يعرض موديل المعالج وسرعته والأنوية",
+        "يفحص نوع وسرعة وتواقيت الرامات RAM",
+        "يعرض إصدار BIOS ومعلومات اللوحة الأم"
+      ],
+      "forWho": "اللي يبون يتأكدون من مواصفات جهازهم أو قبل التطوير.",
+      "tip": "أداة قراءة فقط وما تعطي درجات حرارة دقيقة لكل القطع؛ للحرارة استخدم HWiNFO."
+    },
+    "en": {
+      "what": "Small diagnostic tool that shows detailed info about your CPU, motherboard, and RAM.",
+      "features": [
+        "Lists CPU model, cores, and clock speeds",
+        "Reads RAM type, capacity, and timings",
+        "Shows motherboard model and BIOS version"
+      ],
+      "forWho": "Users checking PC specs before upgrading or troubleshooting.",
+      "tip": "Read-only info tool; use HWiNFO or HWMonitor if you want full temperature sensors."
+    }
+  },
+  "TechPowerUp.GPU-Z": {
+    "ar": {
+      "what": "أداة متخصصة تعرض كل تفاصيل كرت الشاشة GPU وحساساته لحظة بلحظة.",
+      "features": [
+        "يعرض مواصفات الكرت ونوع الذاكرة VRAM",
+        "يراقب الحرارة والتردد واستهلاك الطاقة",
+        "يتأكد من دعم التقنيات مثل Resizable BAR"
+      ],
+      "forWho": "اللاعبين واللي يختبرون كروت الشاشة أو يشترون مستعمل.",
+      "tip": "مفيدة جداً للتأكد إن الكرت المستعمل أصلي ومواصفاته مطابقة."
+    },
+    "en": {
+      "what": "Compact utility that displays technical details and live sensors for your graphics card.",
+      "features": [
+        "Shows GPU specs, VRAM type, and bus width",
+        "Logs live temps, clocks, and power draw",
+        "Checks support for features like Resizable BAR"
+      ],
+      "forWho": "Gamers and buyers verifying a graphics card's specs.",
+      "tip": "Handy when buying a used GPU to verify its specs match the official model."
+    }
+  },
+  "REALiX.HWiNFO": {
+    "ar": {
+      "what": "أداة شاملة لمراقبة كل حساسات الجهاز من حرارة وجهد وسرعة مراوح واستهلاك طاقة.",
+      "features": [
+        "يعرض حرارة المعالج والكرت واللوحة والـ SSD",
+        "يسجل القراءات في ملف CSV للمراجعة",
+        "يعطي تفاصيل عميقة عن كل قطع الهاردوير"
+      ],
+      "forWho": "اللي يراقبون حرارة الجهاز أو يختبرون ثباته بعد التعديل.",
+      "tip": "مجاني للاستخدام الشخصي فقط، والاستخدام التجاري يحتاج ترخيص مدفوع."
+    },
+    "en": {
+      "what": "Detailed hardware monitor showing live temperatures, voltages, fan speeds, and power draw.",
+      "features": [
+        "Reads sensors for CPU, GPU, board, and SSDs",
+        "Logs sensor history to CSV files",
+        "Lists full specs for every PC component"
+      ],
+      "forWho": "Users tracking temps or checking stability after tweaks.",
+      "tip": "Free for personal use only; commercial or shop use requires a paid license."
+    }
+  },
+  "CPUID.HWMonitor": {
+    "ar": {
+      "what": "برنامج بسيط لمراقبة درجات الحرارة والفولت وسرعة المراوح داخل نافذة وحدة واضحة.",
+      "features": [
+        "يعرض القراءة الحالية والأقل والأعلى لكل حساس",
+        "يتابع المعالج وكرت الشاشة والهاردات",
+        "واجهة خفيفة وسهلة القراءة بدون تعقيد"
+      ],
+      "forWho": "اللي يبون يشوفون حرارة القطع بسرعة بدون تفاصيل معقدة.",
+      "tip": "أبسط من HWiNFO لكنه يعرض حساسات أقل وممكن يتأخر بدعم القطع الجديدة."
+    },
+    "en": {
+      "what": "Simple monitor that shows CPU, GPU, and drive temperatures, voltages, and fan speeds.",
+      "features": [
+        "Tracks current, min, and max sensor values",
+        "Monitors CPU, GPU, drives, and fans",
+        "Clean tree view with minimal setup"
+      ],
+      "forWho": "Anyone wanting a quick temperature check without clutter.",
+      "tip": "Simpler than HWiNFO, though it exposes fewer sensors on some newer hardware."
+    }
+  },
+  "Guru3D.Afterburner": {
+    "ar": {
+      "what": "أداة للتحكم بكرت الشاشة مثل سرعة المراوح وتحديد الطاقة، ومشهورة بعرض FPS داخل الألعاب.",
+      "features": [
+        "تعديل منحنى المراوح والطاقة والترددات للكرت",
+        "عرض الحرارة وFPS والاستهلاك أثناء اللعب",
+        "حفظ عدة إعدادات والتبديل بينها بسهولة"
+      ],
+      "forWho": "اللاعبين اللي يبون يراقبون الأداء أو يضبطون حرارة الكرت.",
+      "tip": "عرض البيانات داخل الألعاب يحتاج تثبيت RTSS؛ انتبه إن بعض ألعاب الحماية الصارمة تمنعه."
+    },
+    "en": {
+      "what": "Graphics card tool for tuning fans, power limits, and showing in-game performance stats.",
+      "features": [
+        "Custom GPU fan curves and power tuning",
+        "In-game overlay for temps, FPS, and usage",
+        "Saves switchable tuning profiles"
+      ],
+      "forWho": "Gamers monitoring hardware stats or tuning GPU cooling.",
+      "tip": "The overlay needs RTSS; be careful as aggressive tuning can cause crashes or instability."
+    }
+  },
+  "CrystalDewWorld.CrystalDiskInfo": {
+    "ar": {
+      "what": "يفحص صحة أقراص SSD وHDD ويعرض حالتها ودرجة حرارتها وعدد ساعات التشغيل عبر SMART.",
+      "features": [
+        "يعرض نسبة صحة القرص وحالة التحذير",
+        "يراقب حرارة الأقراص وساعات عملها",
+        "يدعم أغلب أقراص SATA وNVMe"
+      ],
+      "forWho": "أي شخص يبي يتأكد من سلامة الهارد أو SSD قبل ما يضيع ملفاته.",
+      "tip": "لو طلع لك Caution أو Bad خذ نسخة احتياطية من ملفاتك فوراً."
+    },
+    "en": {
+      "what": "Checks the health, temperature, and power-on hours of SSDs and hard drives via SMART data.",
+      "features": [
+        "Displays drive health status and wear level",
+        "Shows live drive temps and usage hours",
+        "Works with SATA, HDD, and NVMe drives"
+      ],
+      "forWho": "Anyone checking drive health or inspecting a used PC.",
+      "tip": "If it reports Caution or Bad, back up important files right away."
+    }
+  },
+  "CrystalDewWorld.CrystalDiskMark": {
+    "ar": {
+      "what": "يقيس سرعة القراءة والكتابة لأقراص التخزين SSD وHDD والفلاش ميموري.",
+      "features": [
+        "يختبر السرعة التسلسلية والعشوائية للقرص",
+        "نتائج واضحة يسهل مقارنتها بمواصفات الشركة",
+        "تقدر تختار حجم الاختبار والقرص المطلوب"
+      ],
+      "forWho": "اللي يبون يتأكدون إن SSD يشتغل بسرعته الفعلية.",
+      "tip": "تجنب تكرار الاختبار كثير على أقراص SSD لأنه يكتب بيانات كثيرة على القرص."
+    },
+    "en": {
+      "what": "Benchmarks sequential and random read and write speeds for SSDs, hard drives, and USB sticks.",
+      "features": [
+        "Measures sequential and random disk speeds",
+        "Produces clear results for spec comparison",
+        "Selectable test sizes and target drives"
+      ],
+      "forWho": "Users checking whether an SSD performs at rated speed.",
+      "tip": "Avoid running it repeatedly on SSDs since each test writes extra data to the drive."
+    }
+  },
+  "Maxon.CinebenchR23": {
+    "ar": {
+      "what": "اختبار أداء للمعالج عبر تصيير مشهد ثلاثي الأبعاد، ويستخدم لمقارنة قوة المعالجات وثباتها.",
+      "features": [
+        "يقيس أداء النواة الواحدة وجميع الأنوية",
+        "يدعم اختبار ضغط مستمر لكشف مشاكل التبريد",
+        "نتائجه شائعة وسهلة المقارنة على الإنترنت"
+      ],
+      "forWho": "اللي يختبرون قوة المعالج أو حرارة التبريد بعد التركيب.",
+      "tip": "إصدار أقدم من Cinebench؛ كثير ناس للحين يفضلونه لمقارنة نتائج معالجات أقدم ومراجعات منشورة."
+    },
+    "en": {
+      "what": "CPU benchmark that renders a 3D scene to score processor speed and test cooling under load.",
+      "features": [
+        "Measures single-core and multi-core scores",
+        "Includes a continuous stability stress loop",
+        "Wide reference scores available online"
+      ],
+      "forWho": "PC builders comparing CPU performance or checking temps.",
+      "tip": "Older legacy release kept around because many published CPU comparisons still use its scores."
+    }
+  },
+  "OBSProject.OBSStudio": {
+    "ar": {
+      "what": "برنامج مجاني لتسجيل الشاشة والبث المباشر على YouTube وTwitch وKick بجودة عالية.",
+      "features": [
+        "بث مباشر وتسجيل محلي بعدة مشاهد ومصادر",
+        "يدعم ترميز كرت الشاشة لتخفيف الضغط",
+        "نظام إضافات وفلاتر للصوت والصورة"
+      ],
+      "forWho": "الستريمرز وصنّاع المحتوى واللي يسجلون شروحات.",
+      "tip": "شغّل معالج الإعداد التلقائي أول مرة عشان يختار إعدادات تناسب جهازك وسرعة النت."
+    },
+    "en": {
+      "what": "Open-source software for screen recording and livestreaming to Twitch, YouTube, or Kick.",
+      "features": [
+        "Multi-scene layouts for streams and videos",
+        "Supports GPU hardware video encoding",
+        "Audio filters and wide plugin ecosystem"
+      ],
+      "forWho": "Streamers, content creators, and people recording tutorials.",
+      "tip": "Run the Auto-Configuration Wizard first so it picks sensible settings for your hardware."
+    }
+  },
+  "Audacity.Audacity": {
+    "ar": {
+      "what": "محرر ومسجل صوت مجاني لتعديل التسجيلات الصوتية وقصها وإزالة الضوضاء.",
+      "features": [
+        "تسجيل صوت مباشر من المايك أو الجهاز",
+        "قص ودمج عدة مسارات صوتية بسهولة",
+        "فلاتر جاهزة لتخفيف التشويش وموازنة الصوت"
+      ],
+      "forWho": "اللي يسجلون بودكاست أو تعليق صوتي أو يعدلون ملفات صوت.",
+      "tip": "بعض صيغ الصوت مثل M4A تحتاج إضافة مكتبة FFmpeg بشكل منفصل."
+    },
+    "en": {
+      "what": "Free audio recorder and editor for cutting clips, mixing tracks, and cleaning up noise.",
+      "features": [
+        "Records directly from microphones or line-in",
+        "Multi-track cutting, fading, and mixing",
+        "Built-in noise reduction and EQ effects"
+      ],
+      "forWho": "Podcasters, voice-over creators, and everyday audio editing.",
+      "tip": "Exporting or opening some formats like M4A requires installing the separate FFmpeg library."
+    }
+  },
+  "BlenderFoundation.Blender": {
+    "ar": {
+      "what": "برنامج متكامل ومجاني للتصميم ثلاثي الأبعاد والأنيميشن والمونتاج.",
+      "features": [
+        "نمذجة ونحت وتلوين مجسمات ثلاثية الأبعاد",
+        "تحريك ورندر عبر محركي Cycles وEevee",
+        "يدعم المونتاج وتتبع الحركة والمؤثرات"
+      ],
+      "forWho": "مصممي 3D ومطوري الألعاب وصنّاع الأنيميشن.",
+      "tip": "ياخذ وقت بالتعلم ويستفيد كثير من كرت شاشة قوي للرندر السريع."
+    },
+    "en": {
+      "what": "Free open-source suite for 3D modeling, animation, rendering, and video editing.",
+      "features": [
+        "3D modeling, sculpting, and texturing tools",
+        "Rendering with Cycles and Eevee engines",
+        "Animation, VFX, and video sequence editing"
+      ],
+      "forWho": "3D artists, indie game developers, and animators.",
+      "tip": "Has a learning curve and benefits noticeably from a dedicated GPU for rendering."
+    }
+  },
+  "HandBrake.HandBrake": {
+    "ar": {
+      "what": "محوّل فيديو يصغّر حجم الفيديوهات الكبيرة ويحوّل صيغتها لتشتغل على أي جهاز.",
+      "features": [
+        "ضغط الفيديو بصيغ MP4 وMKV وWebM",
+        "إعدادات جاهزة للهواتف والويب والتابلت",
+        "يدعم دمج الترجمة وتحويل عدة ملفات بدفعة"
+      ],
+      "forWho": "اللي يبون يقللون حجم تسجيلاتهم أو يحولون صيغ الفيديو.",
+      "tip": "التحويل بالمعالج يعطي حجم أصغر، وبالكرت أسرع بس ممكن يزيد الحجم شوي."
+    },
+    "en": {
+      "what": "Video transcoder that shrinks large recordings and converts them to widely playable formats.",
+      "features": [
+        "Converts to MP4, MKV, and WebM formats",
+        "Ready-made presets for phones and web",
+        "Batch queue and subtitle burning support"
+      ],
+      "forWho": "Anyone shrinking large video files or fixing format issues.",
+      "tip": "Software encoding usually gives smaller files; hardware encoding finishes faster."
+    }
+  },
+  "GIMP.GIMP.3": {
+    "ar": {
+      "what": "برنامج تحرير صور مجاني ومفتوح المصدر قريب من فكرة Photoshop للتعديل والطبقات.",
+      "features": [
+        "تعديل الصور باستخدام الطبقات والأقنعة",
+        "تصحيح الألوان وإزالة العيوب والخلفيات",
+        "يدعم الفرش والفلاتر والإضافات المتنوعة"
+      ],
+      "forWho": "اللي يبون برنامج تعديل صور متكامل بدون اشتراك مدفوع.",
+      "tip": "واجهته واختصاراته تختلف عن Photoshop فممكن تحتاج شوي وقت للتعود عليه."
+    },
+    "en": {
+      "what": "Free, open-source image editor offering layers, masks, and photo retouching tools.",
+      "features": [
+        "Layer-based editing and masking tools",
+        "Color correction and retouching brushes",
+        "Extensible with filters and plugins"
+      ],
+      "forWho": "Users who want full image editing without a subscription.",
+      "tip": "Menus and shortcuts differ from Photoshop, so expect a short adjustment period."
+    }
+  },
+  "dotPDN.PaintDotNet": {
+    "ar": {
+      "what": "محرر صور خفيف وسهل، يتفوق على الرسام العادي بدعم الطبقات والتأثيرات والقص السريع.",
+      "features": [
+        "يدعم الطبقات والشفافية وتعديلات الألوان",
+        "سريع الفتح وسهل التعلم للمهام اليومية",
+        "مجتمع يضيف فلاتر وصيغ ملفات إضافية"
+      ],
+      "forWho": "اللي يبون تعديل صور خفيف بدون ثقل برامج التصميم الكبيرة.",
+      "tip": "نسخته المجانية هي نفسها المتوفرة هنا؛ نسخة Microsoft Store مدفوعة لدعم المطور."
+    },
+    "en": {
+      "what": "Fast, easy image editor that goes beyond MS Paint with layers, transparency, and effects.",
+      "features": [
+        "Layers, transparency, and color adjustments",
+        "Quick startup for everyday photo edits",
+        "Supports community plugins and file formats"
+      ],
+      "forWho": "Users needing quick edits without a heavy design suite.",
+      "tip": "The direct download is free; the Microsoft Store listing is paid to support development."
+    }
+  },
+  "ShareX.ShareX": {
+    "ar": {
+      "what": "أداة شاملة لتصوير الشاشة وصور متحركة GIF وتسجيل فيديو مع رفع ومشاركة سريعة.",
+      "features": [
+        "التقاط منطقة أو نافذة أو صفحة طويلة",
+        "تسجيل فيديو وGIF وأدوات رسم قبل الحفظ",
+        "نسخ النص من الصورة ورفع تلقائي اختياري"
+      ],
+      "forWho": "اللي يصورون الشاشة بكثرة للشروحات أو الشغل أو الدعم.",
+      "tip": "تأكد من إعدادات الرفع التلقائي حتى ما ترفع صور خاصة بالخطأ على الإنترنت."
+    },
+    "en": {
+      "what": "Screenshot and screen recording tool with annotation, GIF capture, and custom workflows.",
+      "features": [
+        "Captures regions, windows, or scrolling pages",
+        "Records video, GIFs, and annotates shots",
+        "Built-in OCR and optional auto-uploading"
+      ],
+      "forWho": "Anyone taking frequent screenshots for work or guides.",
+      "tip": "Check the after-capture upload settings so private screenshots stay local unless intended."
+    }
+  },
+  "AIMP.AIMP": {
+    "ar": {
+      "what": "مشغل صوتيات خفيف يشغّل أغلب صيغ الموسيقى مع معادل صوت EQ وتنظيم قوائم التشغيل.",
+      "features": [
+        "يدعم أغلب صيغ الصوت مثل MP3 وFLAC",
+        "معادل صوت EQ وتأثيرات صوتية مدمجة",
+        "واجهة قابلة للتخصيص واستهلاك خفيف للجهاز"
+      ],
+      "forWho": "اللي يسمعون ملفات صوت مخزنة على جهازهم باستمرار.",
+      "tip": "مشغل ملفات محلية وراديو إنترنت، مو تطبيق بث مثل Spotify."
+    },
+    "en": {
+      "what": "Lightweight music player supporting many audio formats, playlists, and a built-in equalizer.",
+      "features": [
+        "Plays MP3, FLAC, WAV, and other formats",
+        "Built-in equalizer and audio effects",
+        "Customizable skins with low memory use"
+      ],
+      "forWho": "People playing a local audio library on Windows.",
+      "tip": "Built for local files and internet radio, not streaming subscriptions like Spotify."
+    }
+  },
+  "Telegram.TelegramDesktop": {
+    "ar": {
+      "what": "تطبيق مراسلة سحابي سريع يتيح إرسال ملفات كبيرة ومتابعة القنوات والمجموعات من الكمبيوتر.",
+      "features": [
+        "مزامنة فورية للرسائل بدون إبقاء الجوال شغال",
+        "إرسال ملفات كبيرة وصور بدون ضغط",
+        "دعم القنوات والمجموعات الكبيرة والبوتات"
+      ],
+      "forWho": "مستخدمي Telegram اللي يتابعون ملفات أو قنوات من PC.",
+      "tip": "المحادثات العادية مخزنة سحابياً وليست مشفرة من طرف لطرف مثل Secret Chats بالجوال."
+    },
+    "en": {
+      "what": "Cloud-based messaging app for fast chats, large file sharing, groups, and channels.",
+      "features": [
+        "Syncs messages without needing the phone online",
+        "Sends large files and uncompressed media",
+        "Supports channels, large groups, and bots"
+      ],
+      "forWho": "Telegram users chatting or downloading files on desktop.",
+      "tip": "Standard chats are cloud-synced rather than end-to-end encrypted like mobile Secret Chats."
+    }
+  },
+  "OpenWhisperSystems.Signal": {
+    "ar": {
+      "what": "تطبيق مراسلة ومكالمات مشفّر بالكامل يركز على الخصوصية ويجمع أقل بيانات ممكنة.",
+      "features": [
+        "تشفير من طرف لطرف للرسائل والمكالمات",
+        "رسائل تختفي تلقائياً بعد وقت تحدده",
+        "بدون إعلانات أو تتبع للاستخدام"
+      ],
+      "forWho": "اللي يبون مراسلة خاصة وآمنة ومربوطة بحسابهم بالجوال.",
+      "tip": "لازم يكون عندك تطبيق Signal على الجوال أول عشان تربطه بالكمبيوتر."
+    },
+    "en": {
+      "what": "Private messaging and calling app with end-to-end encryption and minimal data collection.",
+      "features": [
+        "End-to-end encrypted chats and calls",
+        "Disappearing messages with custom timers",
+        "No ads, trackers, or cloud chat mining"
+      ],
+      "forWho": "People who prioritize private communication.",
+      "tip": "You need Signal set up on your phone first to link the desktop app."
+    }
+  },
+  "Microsoft.Teams": {
+    "ar": {
+      "what": "تطبيق Microsoft للاجتماعات والمحادثات والملفات، يستخدم كثير في الشركات والجامعات.",
+      "features": [
+        "اجتماعات فيديو ومشاركة شاشة وتسجيلها",
+        "قنوات محادثة ومشاركة ملفات Microsoft 365",
+        "تقويم مدمج لتنظيم الاجتماعات والدروس"
+      ],
+      "forWho": "الموظفين والطلاب اللي دوامهم أو دراستهم تعتمد على Teams.",
+      "tip": "يحتاج حساب Microsoft شخصي أو حساب عمل/جامعة، ويميل يشتغل بالخلفية مع التشغيل."
+    },
+    "en": {
+      "what": "Microsoft's collaboration app for video meetings, team chat, and shared files.",
+      "features": [
+        "Video calls, screen sharing, and recording",
+        "Channels linked to Microsoft 365 files",
+        "Integrated calendar for scheduled meetings"
+      ],
+      "forWho": "Workers and students whose school or office uses Teams.",
+      "tip": "Requires a Microsoft, work, or school account and auto-starts with Windows by default."
+    }
+  },
+  "Zoom.Zoom": {
+    "ar": {
+      "what": "تطبيق اجتماعات فيديو ومكالمات جماعية مشهور للعمل عن بعد والدروس الأونلاين.",
+      "features": [
+        "مكالمات فيديو ومشاركة شاشة وسبورة بيضاء",
+        "غرف فرعية لتقسيم المشاركين بالاجتماعات",
+        "دعم الخلفيات الافتراضية وتصفية الصوت"
+      ],
+      "forWho": "اللي يحضرون اجتماعات عمل أو محاضرات أو مقابلات عن بعد.",
+      "tip": "الباقة المجانية تحد مدة الاجتماعات الجماعية، بينما الدخول كضيف ما يحتاج حساب."
+    },
+    "en": {
+      "what": "Video conferencing app commonly used for remote meetings, classes, and webinars.",
+      "features": [
+        "Group video calls and screen sharing",
+        "Breakout rooms and virtual backgrounds",
+        "Built-in noise suppression and chat"
+      ],
+      "forWho": "Anyone attending remote meetings, classes, or interviews.",
+      "tip": "Free accounts have time limits on group meetings; joining a link works without signing in."
+    }
+  },
+  "SlackTechnologies.Slack": {
+    "ar": {
+      "what": "تطبيق تواصل للفرق والشركات ينظم المحادثات في قنوات حسب المشروع أو القسم.",
+      "features": [
+        "قنوات منفصلة ومحادثات فرعية Threads",
+        "بحث سريع في الرسائل والملفات القديمة",
+        "يرتبط بأدوات الشغل مثل GitHub وGoogle Drive"
+      ],
+      "forWho": "فرق العمل والشركات التقنية والمشاريع الجماعية.",
+      "tip": "يحتاج دعوة أو حساب Workspace؛ الباقة المجانية تحتفظ بسجل رسائل لفترة محدودة."
+    },
+    "en": {
+      "what": "Workplace messaging app that organizes team chat into project channels and threads.",
+      "features": [
+        "Topic channels and threaded replies",
+        "Searchable messages and shared files",
+        "Integrations with GitHub, Drive, and more"
+      ],
+      "forWho": "Teams and organizations collaborating across projects.",
+      "tip": "Requires a workspace account; the free plan limits how far back message history goes."
+    }
+  },
+  "TeamSpeakSystems.TeamSpeakClient": {
+    "ar": {
+      "what": "برنامج محادثة صوتية خفيف يعتمد على سيرفرات خاصة أو مستضافة، مشهور عند فرق الألعاب.",
+      "features": [
+        "استهلاك قليل جداً للإنترنت والمعالج والرام",
+        "صلاحيات تفصيلية للمشرفين والغرف الصوتية",
+        "تشفير صوتي وجودة واضحة مع PTT"
+      ],
+      "forWho": "مجموعات الألعاب اللي عندها سيرفر خاص وتبي صوت خفيف.",
+      "tip": "هذا إصدار TeamSpeak 3 الكلاسيكي؛ كثير من السيرفرات القديمة للحين تشتغل عليه مباشرة."
+    },
+    "en": {
+      "what": "Lightweight voice chat client connecting to private or rented servers, popular with clans.",
+      "features": [
+        "Very low CPU, RAM, and bandwidth use",
+        "Granular channel and permission controls",
+        "Clear voice codecs with push-to-talk"
+      ],
+      "forWho": "Gaming groups using dedicated TeamSpeak servers.",
+      "tip": "This is the classic TeamSpeak 3 client, still used by many established gaming servers."
+    }
+  },
+  "Adobe.Acrobat.Reader.64-bit": {
+    "ar": {
+      "what": "القارئ الرسمي من Adobe لفتح ملفات PDF وطباعتها والتوقيع عليها وتعبئة النماذج.",
+      "features": [
+        "عرض ملفات PDF المعقدة والنماذج الرسمية",
+        "تعبئة الاستمارات والتوقيع الإلكتروني",
+        "إضافة تعليقات وتظليل النصوص"
+      ],
+      "forWho": "اللي يفتحون نماذج رسمية أو مستندات PDF معقدة باستمرار.",
+      "tip": "النسخة المجانية تقرأ وتعلق بس؛ تعديل النص أو دمج الملفات يحتاج اشتراك مدفوع."
+    },
+    "en": {
+      "what": "Adobe's official viewer for opening, printing, annotating, and signing PDF documents.",
+      "features": [
+        "Renders complex PDFs and official forms",
+        "Form filling and digital signatures",
+        "Highlighting and sticky-note comments"
+      ],
+      "forWho": "Users who handle official forms or complex PDF files.",
+      "tip": "Free version only reads and annotates; editing text or merging PDFs needs a paid plan."
+    }
+  },
+  "SumatraPDF.SumatraPDF": {
+    "ar": {
+      "what": "قارئ ملفات PDF وكتب إلكترونية خفيف جداً ويفتح في ثوانٍ بدون أي تعقيد أو إعلانات.",
+      "features": [
+        "فتح فوري لملفات PDF وEPUB وMOBI وCBZ",
+        "واجهة نظيفة واختصارات كيبورد سريعة",
+        "استهلاك بسيط جداً من الذاكرة"
+      ],
+      "forWho": "اللي يبون يقرؤون ملفات PDF أو كتب بسرعة بدون ثقل Adobe.",
+      "tip": "برنامج قراءة بس وما فيه أدوات تعبئة نماذج متقدمة أو تعديل PDF."
+    },
+    "en": {
+      "what": "Very lightweight reader for PDF files, e-books, and comic archives that opens instantly.",
+      "features": [
+        "Opens PDF, EPUB, MOBI, and CBZ files",
+        "Minimal interface with keyboard shortcuts",
+        "Uses very little memory or disk space"
+      ],
+      "forWho": "Anyone who just wants fast PDF and e-book reading.",
+      "tip": "Viewer only; it does not edit PDFs or handle advanced interactive forms."
+    }
+  },
+  "TheDocumentFoundation.LibreOffice": {
+    "ar": {
+      "what": "حزمة مكتبية مجانية ومفتوحة المصدر بديلة لـ Microsoft Office للمستندات والجداول والعروض.",
+      "features": [
+        "برامج للكتابة والجداول والعروض التقديمية",
+        "يفتح ويحفظ صيغ DOCX وXLSX وPPTX",
+        "يدعم التصدير المباشر إلى PDF"
+      ],
+      "forWho": "اللي يبون بديل مجاني لـ Word وExcel وPowerPoint.",
+      "tip": "التنسيق المعقد ببعض ملفات Office ممكن يختلف شوي لما تفتحها هنا."
+    },
+    "en": {
+      "what": "Free, open-source office suite for documents, spreadsheets, and presentations.",
+      "features": [
+        "Includes Writer, Calc, and Impress apps",
+        "Opens and saves DOCX, XLSX, and PPTX",
+        "Direct export to PDF files"
+      ],
+      "forWho": "Users wanting a free alternative to Microsoft Office.",
+      "tip": "Complex formatting from Microsoft Office files may occasionally shift slightly."
+    }
+  },
+  "Obsidian.Obsidian": {
+    "ar": {
+      "what": "تطبيق ملاحظات وتدوين يحفظ ملفاتك كنصوص Markdown محلية على جهازك ويربطها ببعض.",
+      "features": [
+        "تخزين الملاحظات محلياً بصيغة Markdown",
+        "ربط الأفكار وعرضها كخريطة Graph View",
+        "مئات الإضافات والثيمات المجانية"
+      ],
+      "forWho": "الطلاب والكتّاب واللي يرتبون ملاحظاتهم ومشاريعهم.",
+      "tip": "المزامنة بين أجهزتك عبر Obsidian Sync مدفوعة، لكن تقدر تستخدم OneDrive أو Drive بدالها."
+    },
+    "en": {
+      "what": "Note-taking app that stores plain Markdown files locally and links notes together.",
+      "features": [
+        "Local-first Markdown files you own",
+        "Internal links and visual Graph View",
+        "Large library of community plugins"
+      ],
+      "forWho": "Students, writers, and researchers organizing knowledge.",
+      "tip": "Official cross-device sync is paid, though you can sync the folder with Drive or OneDrive."
+    }
+  },
+  "Mozilla.Thunderbird": {
+    "ar": {
+      "what": "برنامج بريد إلكتروني مجاني من Mozilla يجمع أكثر من إيميل في نافذة وحدة مع تقويم.",
+      "features": [
+        "إدارة عدة حسابات بريد IMAP وPOP",
+        "تقويم ومهام وجهات اتصال مدمجة",
+        "فلترة رسائل السبام وقواعد ترتيب تلقائية"
+      ],
+      "forWho": "اللي يديرون أكثر من إيميل من الكمبيوتر بدل المتصفح.",
+      "tip": "يدعم أغلب مزودي البريد مثل Gmail وOutlook مع تسجيل دخول آمن."
+    },
+    "en": {
+      "what": "Free desktop email client from Mozilla that manages multiple accounts and calendars.",
+      "features": [
+        "Unified inbox for multiple IMAP/POP accounts",
+        "Built-in calendar, tasks, and contacts",
+        "Junk filtering and automated message rules"
+      ],
+      "forWho": "People managing several email accounts outside a browser.",
+      "tip": "Works with major providers like Gmail and Outlook using standard sign-in."
+    }
+  },
+  "Google.GoogleDrive": {
+    "ar": {
+      "what": "أداة المزامنة الرسمية من Google اللي تخلي ملفات Drive تظهر كقرص داخل Windows.",
+      "features": [
+        "تصفح ملفات Google Drive من File Explorer",
+        "نسخ احتياطي تلقائي لمجلدات مختارة",
+        "فتح الملفات بدون إنترنت عند الحاجة"
+      ],
+      "forWho": "اللي يعتمدون على Google Drive لحفظ ومشاركة ملفاتهم.",
+      "tip": "يحتاج حساب Google؛ المساحة المجانية محدودة ومشتركة مع Gmail وGoogle Photos."
+    },
+    "en": {
+      "what": "Official desktop sync app that mounts Google Drive as a folder or drive on Windows.",
+      "features": [
+        "Browse Drive files inside File Explorer",
+        "Auto-backup chosen PC folders to the cloud",
+        "Make selected files available offline"
+      ],
+      "forWho": "Anyone storing or sharing files in Google Drive.",
+      "tip": "Requires a Google account; free storage is shared across Drive, Gmail, and Photos."
+    }
+  },
+  "Dropbox.Dropbox": {
+    "ar": {
+      "what": "خدمة تخزين سحابي تزامن ملفاتك بين الكمبيوتر والجوال وتسهل مشاركة الروابط.",
+      "features": [
+        "مزامنة سريعة لمجلدات العمل بين الأجهزة",
+        "استرجاع نسخ قديمة من الملفات المعدلة",
+        "مشاركة ملفات ومجلدات بروابط مباشرة"
+      ],
+      "forWho": "اللي يشتغلون على ملفات مشتركة ويحتاجون مزامنة مستمرة.",
+      "tip": "المساحة المجانية صغيرة، وعدد الأجهزة المرتبطة بالحساب المجاني محدود."
+    },
+    "en": {
+      "what": "Cloud storage app that syncs files across devices and simplifies link sharing.",
+      "features": [
+        "Fast folder syncing across PCs and phones",
+        "Version history for edited or deleted files",
+        "Direct link sharing with access controls"
+      ],
+      "forWho": "Users syncing work folders across devices or teams.",
+      "tip": "Free storage space is small and limits how many devices you can link at once."
+    }
+  },
+  "Microsoft.OneDrive": {
+    "ar": {
+      "what": "خدمة المزامنة السحابية المدمجة من Microsoft لحفظ سطح المكتب والمستندات والصور.",
+      "features": [
+        "نسخ احتياطي تلقائي لسطح المكتب والمستندات",
+        "ميزة الملفات عند الطلب لتوفير مساحة القرص",
+        "تكامل مباشر مع Windows وMicrosoft 365"
+      ],
+      "forWho": "مستخدمي Windows وMicrosoft 365 اللي يبون مزامنة تلقائية.",
+      "tip": "ممكن ينقل مجلد Desktop وDocuments للسحابة لو وافقت على النسخ الاحتياطي؛ راجع الإعدادات."
+    },
+    "en": {
+      "what": "Microsoft's cloud sync service for backing up Desktop, Documents, and photos on Windows.",
+      "features": [
+        "Auto-backup for Desktop and Documents",
+        "Files On-Demand saves local disk space",
+        "Deep integration with Microsoft 365"
+      ],
+      "forWho": "Windows and Microsoft 365 users wanting automatic backup.",
+      "tip": "Backup setup redirects your Desktop and Documents folders into OneDrive unless disabled."
+    }
+  },
+  "RARLab.WinRAR": {
+    "ar": {
+      "what": "البرنامج الأشهر لضغط وفك الملفات المضغوطة وخصوصاً إنشاء وتعديل ملفات RAR وZIP.",
+      "features": [
+        "إنشاء وفك أرشيفات RAR وZIP وغيرها",
+        "تقسيم الملفات الكبيرة لأجزاء وتشفيرها",
+        "ميزة إصلاح الأرشيفات التالفة إن أمكن"
+      ],
+      "forWho": "اللي يحتاجون إنشاء ملفات RAR أو متعودين على واجهته.",
+      "tip": "برنامج مدفوع مع فترة تجريبية؛ بعدها يطلع تذكير بالشراء. البديل المجاني 7-Zip."
+    },
+    "en": {
+      "what": "Classic archive utility for opening compressed files and creating RAR or ZIP archives.",
+      "features": [
+        "Creates and extracts RAR and ZIP archives",
+        "Splits large files and encrypts archives",
+        "Includes recovery records for damaged files"
+      ],
+      "forWho": "Users who specifically need to create RAR archives.",
+      "tip": "Paid shareware with a trial period followed by purchase reminders; 7-Zip is a free alternative."
+    }
+  },
+  "voidtools.Everything": {
+    "ar": {
+      "what": "أداة بحث خفيفة تطلع لك أي ملف أو مجلد في الجهاز بلحظة بمجرد كتابة جزء من اسمه.",
+      "features": [
+        "بحث فوري بأسماء الملفات على أقراص NTFS",
+        "استهلاك بسيط جداً للمعالج والرام",
+        "تصفية حسب النوع أو الحجم أو المسار"
+      ],
+      "forWho": "أي شخص يضيع وقته في بحث Windows البطيء.",
+      "tip": "يبحث بأسماء الملفات والمجلدات بس، مو بالنص داخل الملفات."
+    },
+    "en": {
+      "what": "Instant desktop search tool that finds files and folders on NTFS drives as you type.",
+      "features": [
+        "Near-instant filename search on NTFS drives",
+        "Tiny memory and CPU footprint",
+        "Filters by extension, size, or folder path"
+      ],
+      "forWho": "Anyone tired of slow built-in Windows file search.",
+      "tip": "Indexes file and folder names only, not the text inside documents."
+    }
+  },
+  "RevoUninstaller.RevoUninstaller": {
+    "ar": {
+      "what": "أداة لحذف البرامج من جذورها وتنظيف الملفات ومفاتيح الريجستري اللي تتركها وراها.",
+      "features": [
+        "يشغّل إلغاء التثبيت الرسمي ثم يمسح البقايا",
+        "وضع الصياد لإزالة برنامج بمجرد التأشير عليه",
+        "يعمل نقطة استعادة قبل ما يحذف البقايا"
+      ],
+      "forWho": "اللي يبون يشيلون البرامج المستعصية أو ينظفون بقاياها.",
+      "tip": "راجع قائمة الملفات والمفاتيح اللي يطلعها قبل الحذف وخلي خيار Advanced فقط لو فاهم."
+    },
+    "en": {
+      "what": "Uninstaller that removes programs and scans for leftover files and registry entries.",
+      "features": [
+        "Runs standard uninstall then scans leftovers",
+        "Hunter mode targets open windows directly",
+        "Creates a restore point before cleanup"
+      ],
+      "forWho": "Users removing stubborn apps or leftover program files.",
+      "tip": "Review flagged files and registry keys before deleting, especially in Advanced scan mode."
+    }
+  },
+  "AntibodySoftware.WizTree": {
+    "ar": {
+      "what": "أداة سريعة جداً تبين لك وش الملفات والمجلدات اللي ماخذة مساحة القرص برسوم واضحة.",
+      "features": [
+        "يفحص أقراص NTFS بسرعة عالية جداً",
+        "يعرض أكبر المجلدات والملفات بخريطة ملونة",
+        "بحث فوري وتصدير قائمة الملفات لـ CSV"
+      ],
+      "forWho": "اللي امتلى القرص عندهم ويبون يعرفون وش ياخذ المساحة.",
+      "tip": "مجاني للاستخدام الشخصي فقط؛ الاستخدام التجاري أو للصيانة التجارية يحتاج ترخيص."
+    },
+    "en": {
+      "what": "Fast disk space analyzer that visualizes which files and folders take up your drive.",
+      "features": [
+        "Scans NTFS drives rapidly via MFT",
+        "Visual treemap highlights large folders",
+        "Quick file search and CSV export"
+      ],
+      "forWho": "Anyone running out of disk space and hunting large files.",
+      "tip": "Free for personal use only; commercial or business use requires a paid license."
+    }
+  },
+  "Rufus.Rufus": {
+    "ar": {
+      "what": "أداة صغيرة ومحموله لعمل فلاشة USB قابلة للإقلاع لتثبيت Windows أو Linux.",
+      "features": [
+        "يحرق ملفات ISO على فلاشات USB بسرعة",
+        "يدعم أنظمة UEFI وLegacy وتخطي متطلبات التثبيت",
+        "يقدر يحمّل صور Windows الرسمية مباشرة"
+      ],
+      "forWho": "الفنيين واللي يفرمتون الأجهزة أو يجربون أنظمة تشغيل.",
+      "tip": "العملية تمسح كل شي موجود على الفلاشة المختارة، تأكد إنك اخترت الفلاشة الصح."
+    },
+    "en": {
+      "what": "Small portable tool that turns ISO files into bootable USB drives for Windows or Linux.",
+      "features": [
+        "Writes Windows and Linux ISOs to USB",
+        "Supports UEFI, Legacy BIOS, and setup options",
+        "Can download official Windows ISOs directly"
+      ],
+      "forWho": "Technicians and users installing or repairing Windows.",
+      "tip": "Erases everything on the selected USB drive, so double-check the drive letter first."
+    }
+  },
+  "Bitwarden.Bitwarden": {
+    "ar": {
+      "what": "مدير كلمات مرور مفتوح المصدر يحفظ حساباتك مشفّرة ويزامنها بين الكمبيوتر والجوال.",
+      "features": [
+        "حفظ وتعبئة تلقائية لكلمات المرور بالمواقع",
+        "مولّد كلمات مرور قوية ومفاتيح مرور Passkeys",
+        "مزامنة مشفرة بين الأجهزة بدون حدود"
+      ],
+      "forWho": "أي شخص يبي يتخلص من نسيان أو تكرار كلمات المرور.",
+      "tip": "تذكر كلمة المرور الرئيسية جيداً أو احفظها بمكان آمن، لأنك ما تقدر تستعيدها لو نسيتها."
+    },
+    "en": {
+      "what": "Open-source password manager that stores encrypted logins and syncs them across devices.",
+      "features": [
+        "Saves and autofills logins and passkeys",
+        "Built-in strong password generator",
+        "Encrypted sync on unlimited devices"
+      ],
+      "forWho": "Anyone wanting safer, unique passwords without memorizing them.",
+      "tip": "Keep your master password safe—Bitwarden cannot reset it if you forget it."
+    }
+  },
+  "LocalSend.LocalSend": {
+    "ar": {
+      "what": "أداة مجانية لإرسال الملفات والصور والنصوص بين أجهزتك على نفس شبكة Wi-Fi زي AirDrop.",
+      "features": [
+        "نقل مباشر عبر الشبكة المحلية بدون إنترنت",
+        "يعمل على Windows وAndroid وiPhone وMac",
+        "بدون حساب أو رفع لخوادم خارجية"
+      ],
+      "forWho": "اللي ينقلون صور وملفات كثير بين الجوال والكمبيوتر.",
+      "tip": "لازم الجهازين يكونون على نفس الشبكة وممكن تحتاج تسمح له في جدار الحماية أول مرة."
+    },
+    "en": {
+      "what": "Free open-source app to send files between PCs and phones over local Wi-Fi like AirDrop.",
+      "features": [
+        "Direct local transfer without internet",
+        "Works across Windows, Android, iOS, and Mac",
+        "No account or cloud uploads needed"
+      ],
+      "forWho": "People moving photos and files between phone and PC.",
+      "tip": "Both devices must be on the same network; allow it through Windows Firewall if prompted."
+    }
+  },
+  "AnyDesk.AnyDesk": {
+    "ar": {
+      "what": "برنامج تحكم عن بعد يتيح لك فتح شاشة جهاز ثاني ومساعدته أو الوصول لجهازك من أي مكان.",
+      "features": [
+        "اتصال سريع برقم عنوان قصير للجهاز",
+        "نقل ملفات ومحادثة نصية أثناء الجلسة",
+        "خيار كلمة مرور للوصول بدون مراقبة"
+      ],
+      "forWho": "اللي يساعدون أهلهم وأصحابهم أو يدخلون على جهازهم عن بعد.",
+      "tip": "مجاني للاستخدام الشخصي فقط؛ إذا كشف استخدام تجاري متكرر يطلب اشتراك."
+    },
+    "en": {
+      "what": "Remote desktop app for viewing or controlling another computer over the internet.",
+      "features": [
+        "Quick connection using a short device ID",
+        "File transfer and chat during sessions",
+        "Optional password for unattended access"
+      ],
+      "forWho": "Helping friends or accessing your own PC remotely.",
+      "tip": "Free for personal use only; repeated commercial-looking use triggers license prompts."
+    }
+  },
+  "TeamViewer.TeamViewer": {
+    "ar": {
+      "what": "برنامج تحكم عن بعد ودعم فني مشهور لفتح الأجهزة الثانية ونقل الملفات بسهولة.",
+      "features": [
+        "تحكم كامل عن بعد بالصوت والصورة",
+        "نقل ملفات وجدولة جلسات دعم",
+        "حماية الجلسات بكلمات مرور متغيرة"
+      ],
+      "forWho": "اللي يقدمون دعم فني عن بعد أو يديرون أجهزة متعددة.",
+      "tip": "مجاني للاستخدام الشخصي فقط؛ الاستخدام المتكرر ممكن يُصنّف كتجاري ويقيد الجلسة."
+    },
+    "en": {
+      "what": "Widely used remote control and support tool for accessing another desktop over the web.",
+      "features": [
+        "Full remote control with file transfer",
+        "Session audio, video, and chat tools",
+        "Dynamic passwords for one-time access"
+      ],
+      "forWho": "People giving remote tech support or managing remote PCs.",
+      "tip": "Free for personal use only; frequent sessions can trigger commercial-use blocks."
+    }
+  },
+  "Git.Git": {
+    "ar": {
+      "what": "نظام التحكم بالإصدارات الأساسي اللي يعتمد عليه المبرمجون لتتبع تعديلات الكود والمشاريع.",
+      "features": [
+        "حفظ سجل كل تعديل مع إمكانية التراجع",
+        "فروع Branches للعمل على ميزات منفصلة",
+        "يجي معه طرفية Git Bash وأدوات سطر الأوامر"
+      ],
+      "forWho": "المبرمجين وأي شخص يحمّل مشاريع من GitHub.",
+      "tip": "هو أداة سطر أوامر؛ لو تفضل واجهة رسومية نزّل معه GitHub Desktop."
+    },
+    "en": {
+      "what": "Standard version control system used by developers to track code changes and history.",
+      "features": [
+        "Tracks change history with easy rollback",
+        "Branches for working on separate features",
+        "Includes Git Bash command-line tools"
+      ],
+      "forWho": "Developers and anyone cloning projects from GitHub.",
+      "tip": "Mostly command-line driven; pair it with GitHub Desktop if you prefer a visual UI."
+    }
+  },
+  "GitHub.GitHubDesktop": {
+    "ar": {
+      "what": "واجهة رسومية سهلة من GitHub تخليك تستخدم Git بدون ما تحفظ أوامر سطر الأوامر.",
+      "features": [
+        "استنساخ ورفع المشاريع بضغطات بسيطة",
+        "عرض واضح للتعديلات سطر بسطر",
+        "إدارة الفروع والـ Pull Requests بسهولة"
+      ],
+      "forWho": "المبتدئين والمبرمجين اللي يفضلون واجهة مرئية بدل الأوامر.",
+      "tip": "يرتبط بحساب GitHub بسهولة ويشتغل مع مستودعات Git العادية بعد."
+    },
+    "en": {
+      "what": "Visual desktop app from GitHub for using Git without memorizing terminal commands.",
+      "features": [
+        "Clone, commit, and push with clicks",
+        "Clear side-by-side diff viewer",
+        "Simple branch and pull request handling"
+      ],
+      "forWho": "Developers and beginners who prefer a visual Git workflow.",
+      "tip": "Connects directly to GitHub accounts and works with other Git hosts as well."
+    }
+  },
+  "OpenJS.NodeJS.LTS": {
+    "ar": {
+      "what": "بيئة تشغيل تسمح بتشغيل أكواد JavaScript على الجهاز وتثبيت حزم الويب عبر npm.",
+      "features": [
+        "تشغيل تطبيقات وسكربتات JavaScript محلياً",
+        "يتضمن مدير الحزم npm المدمج",
+        "نسخة LTS مستقرة مناسبة للمشاريع اليومية"
+      ],
+      "forWho": "مطوري الويب واللي يشغّلون أدوات مبنية على Node.",
+      "tip": "ما له نافذة رسومية؛ يُستخدم من Terminal أو عبر محرر كود زي VS Code."
+    },
+    "en": {
+      "what": "Runtime for running JavaScript outside the browser and managing packages with npm.",
+      "features": [
+        "Runs JavaScript apps and scripts locally",
+        "Includes the npm package manager",
+        "Long-Term Support track for stability"
+      ],
+      "forWho": "Web developers and tools that depend on Node.js.",
+      "tip": "Has no window of its own; use it from a terminal or inside an editor like VS Code."
+    }
+  },
+  "Python.Python.3.14": {
+    "ar": {
+      "what": "لغة البرمجة وبيئة التشغيل Python لتشغيل السكربتات وأدوات الذكاء الاصطناعي والأتمتة.",
+      "features": [
+        "تشغيل سكربتات Python ومشاريع الأتمتة",
+        "مدير الحزم pip لتثبيت المكتبات",
+        "يدعم بيئات عمل معزولة venv لكل مشروع"
+      ],
+      "forWho": "المبرمجين والطلاب واللي يشغّلون سكربتات Python.",
+      "tip": "إصدار حديث جداً وبعض مكتبات الذكاء الاصطناعي القديمة ممكن تتأخر في دعمه."
+    },
+    "en": {
+      "what": "Python programming language and runtime for running scripts, automation, and AI tools.",
+      "features": [
+        "Executes Python scripts and apps locally",
+        "Includes pip for installing libraries",
+        "Supports isolated venv environments"
+      ],
+      "forWho": "Students, developers, and users running Python scripts.",
+      "tip": "Very recent release, so some older AI or data libraries may lag in compatibility."
+    }
+  },
+  "Microsoft.PowerShell": {
+    "ar": {
+      "what": "الإصدار الحديث من PowerShell من Microsoft لتشغيل الأوامر وسكربتات إدارة Windows.",
+      "features": [
+        "أسرع ويدعم مزايا أحدث من الإصدار القديم",
+        "يعمل على Windows وLinux وmacOS",
+        "تلوين وإكمال تلقائي أوضح للأوامر"
+      ],
+      "forWho": "فنيي الأنظمة والمطورين اللي يكتبون سكربتات أتمتة.",
+      "tip": "ينزّل بجانب Windows PowerShell القديم وما يستبدله أو يخرّب السكربتات القديمة."
+    },
+    "en": {
+      "what": "Modern cross-platform edition of PowerShell for automation and managing Windows.",
+      "features": [
+        "Faster engine with newer language features",
+        "Runs across Windows, Linux, and macOS",
+        "Better syntax colors and tab completion"
+      ],
+      "forWho": "IT admins and developers who write or run scripts.",
+      "tip": "Installs side by side with built-in Windows PowerShell and does not replace it."
+    }
+  },
+  "Microsoft.WindowsTerminal": {
+    "ar": {
+      "what": "نافذة طرفية حديثة من Microsoft تجمع PowerShell وCMD وWSL في تبويبات منظمة.",
+      "features": [
+        "تبويبات ونوافذ مقسومة لأكثر من جلسة",
+        "تخصيص الخطوط والألوان والخلفيات",
+        "عرض سريع وواضح للخطوط العربية والرموز"
+      ],
+      "forWho": "المطورين والفنيين اللي يشتغلون على سطر الأوامر.",
+      "tip": "موجود تلقائياً في Windows 11، وتحديثه هنا يضيف أحدث التحسينات."
+    },
+    "en": {
+      "what": "Modern terminal app from Microsoft combining PowerShell, CMD, and WSL in tabs.",
+      "features": [
+        "Tabbed and split-pane terminal sessions",
+        "Customizable fonts, colors, and themes",
+        "GPU-accelerated text rendering"
+      ],
+      "forWho": "Developers and technicians working in the command line.",
+      "tip": "Built into Windows 11 already; installing here keeps it updated or adds it to older setups."
+    }
+  },
+  "Microsoft.DotNet.DesktopRuntime.8": {
+    "ar": {
+      "what": "حزمة تشغيل تحتاجها كثير من برامج سطح المكتب المبنية على .NET عشان تشتغل؛ ما لها نافذة تفتحها.",
+      "features": [
+        "توفر ملفات التشغيل الأساسية لبرامج .NET",
+        "تدعم تطبيقات Windows المكتبية مثل WPF",
+        "تعمل بالخلفية تلقائياً عند فتح البرامج"
+      ],
+      "forWho": "أي جهاز تظهر فيه رسالة تطلب .NET Desktop Runtime.",
+      "tip": "إصدار دعم طويل لكن أقدم؛ كثير برامج للحين تحتاجه لأنه ما يُستبدل بالإصدار الأحدث."
+    },
+    "en": {
+      "what": "Runtime package that many desktop apps built on .NET need to launch; it has no window to open.",
+      "features": [
+        "Supplies core libraries for .NET desktop apps",
+        "Supports WPF and Windows Forms software",
+        "Runs silently in the background when needed"
+      ],
+      "forWho": "PCs running apps that ask for this .NET runtime.",
+      "tip": "Legacy release kept because many existing apps require it and will not run on newer majors."
+    }
+  },
+  "Microsoft.DotNet.DesktopRuntime.10": {
+    "ar": {
+      "what": "حزمة تشغيل حديثة تحتاجها بعض برامج Windows المبنية على .NET عشان تفتح وتشتغل؛ ما لها نافذة.",
+      "features": [
+        "توفر مكتبات التشغيل لبرامج .NET الحديثة",
+        "تشغّل تطبيقات WPF وWinForms على Windows",
+        "تتثبت وتشتغل تلقائياً بدون أي واجهة"
+      ],
+      "forWho": "أي جهاز يحتاج تشغيل برامج حديثة تطلب .NET 10.",
+      "tip": "ما يغني عن إصدارات .NET الأقدم؛ كل برنامج يحتاج الإصدار اللي انبنى عليه."
+    },
+    "en": {
+      "what": "Modern runtime required by newer .NET desktop apps to run on Windows; it has no window to open.",
+      "features": [
+        "Provides core libraries for newer .NET apps",
+        "Supports WPF and Windows Forms apps",
+        "Works invisibly without user interaction"
+      ],
+      "forWho": "PCs running newer Windows apps built on .NET.",
+      "tip": "Does not replace older .NET runtimes; apps still need the major version they target."
+    }
+  },
+  "Microsoft.VCRedist.2015+.x64": {
+    "ar": {
+      "what": "ملفات تشغيل أساسية من Microsoft تحتاجها أغلب الألعاب والبرامج 64-bit عشان تشتغل؛ ما لها نافذة.",
+      "features": [
+        "تمنع أخطاء فقدان ملفات DLL عند التشغيل",
+        "تغطي عدة أجيال متوافقة من Visual C++",
+        "تشتغل بالخلفية تلقائياً للألعاب والبرامج"
+      ],
+      "forWho": "تقريباً كل جهاز ألعاب أو عمل على Windows.",
+      "tip": "يُنصح بتثبيت نسخة x64 وx86 مع بعض لأن بعض البرامج القديمة تطلب النسخة الأصغر."
+    },
+    "en": {
+      "what": "Core Microsoft runtime libraries needed by most 64-bit games and apps; no window to open.",
+      "features": [
+        "Prevents missing DLL startup errors",
+        "Covers multiple compatible Visual C++ builds",
+        "Loaded automatically in the background"
+      ],
+      "forWho": "Nearly every Windows PC used for games or apps.",
+      "tip": "Install both x64 and x86 packages since many apps and launchers still use 32-bit helpers."
+    }
+  },
+  "Microsoft.VCRedist.2015+.x86": {
+    "ar": {
+      "what": "ملفات تشغيل أساسية من Microsoft تحتاجها الألعاب والبرامج 32-bit عشان تشتغل؛ ما لها نافذة.",
+      "features": [
+        "تصلّح أخطاء نقص ملفات DLL بالبرامج 32-bit",
+        "لازمة لكثير من المشغّلات والأدوات المساعدة",
+        "تعمل بصمت بالخلفية بدون أي إعدادات"
+      ],
+      "forWho": "كل جهاز يشغّل ألعاب أو برامج أو مشغّلات 32-bit.",
+      "tip": "حتى لو جهازك 64-bit، برامج كثير ما زالت تعتمد على نسخة x86 هذي."
+    },
+    "en": {
+      "what": "Core Microsoft runtime libraries needed by 32-bit games and apps; it has no window to open.",
+      "features": [
+        "Fixes missing DLL errors in 32-bit software",
+        "Required by many older apps and launchers",
+        "Runs silently with no settings to manage"
+      ],
+      "forWho": "Windows PCs running 32-bit programs or game launchers.",
+      "tip": "Still needed even on 64-bit Windows because many apps rely on 32-bit components."
+    }
+  },
+  "ONLYOFFICE.DesktopEditors": {
+    "ar": {
+      "what": "حزمة مكتبية مجانية بواجهة قريبة جداً من Microsoft Office وبتوافق عالي مع ملفاتها.",
+      "features": [
+        "تحرير مستندات وجداول وعروض وتعديل PDF",
+        "توافق عالي مع صيغ DOCX وXLSX وPPTX",
+        "واجهة تبويبات نظيفة وسهلة الاستخدام"
+      ],
+      "forWho": "اللي يبون بديل مجاني يشبه Word وExcel بالشكل والتعامل.",
+      "tip": "تقدر تستخدمه محلياً بالكامل بدون أي حساب أو ربط سحابي."
+    },
+    "en": {
+      "what": "Free office suite with a familiar ribbon layout and strong Microsoft Office compatibility.",
+      "features": [
+        "Edits docs, sheets, slides, and PDF files",
+        "High fidelity with DOCX, XLSX, and PPTX",
+        "Tabbed interface in one unified window"
+      ],
+      "forWho": "Users wanting a free Office-like experience on desktop.",
+      "tip": "Works completely offline with local files; no cloud account is required."
+    }
+  },
+  "geeksoftwareGmbH.PDF24Creator": {
+    "ar": {
+      "what": "مجموعة أدوات مجانية للتعامل مع ملفات PDF من دمج وتقسيم وضغط وتحويل بدون حدود.",
+      "features": [
+        "دمج وتقسيم وترتيب صفحات ملفات PDF",
+        "ضغط حجم الملفات وتحويلها لصور أو Word",
+        "يعمل محلياً بدون رفع ملفاتك للإنترنت"
+      ],
+      "forWho": "الموظفين والطلاب اللي يعدلون ويرتبون ملفات PDF كثير.",
+      "tip": "كل المعالجة تتم داخل جهازك مجاناً وبدون علامة مائية."
+    },
+    "en": {
+      "what": "Free offline toolbox for merging, splitting, compressing, and converting PDF files.",
+      "features": [
+        "Merges, splits, and rearranges PDF pages",
+        "Compresses PDFs and converts formats",
+        "Processes documents locally without uploads"
+      ],
+      "forWho": "Office users and students handling PDFs regularly.",
+      "tip": "Everything runs locally on your PC for free with no watermarks or limits."
+    }
+  },
+  "Cyanfish.NAPS2": {
+    "ar": {
+      "what": "برنامج خفيف لمسح المستندات ضوئياً من السكانر وحفظها كملف PDF أو صور مرتبة.",
+      "features": [
+        "يدعم أغلب السكانرات بتعريفات WIA وTWAIN",
+        "تعديل وترتيب وتدوير الصفحات قبل الحفظ",
+        "ميزة OCR للتعرف على النص داخل الملف الممسوح"
+      ],
+      "forWho": "اللي يستخدمون سكانر مكتبي أو منزلي لإصدار ملفات PDF.",
+      "tip": "بديل بسيط ومجاني لبرامج السكانر الثقيلة اللي تجي مع الطابعات."
+    },
+    "en": {
+      "what": "Simple document scanning app that saves pages from your scanner as PDFs or images.",
+      "features": [
+        "Works with WIA, TWAIN, and network scanners",
+        "Rotate, reorder, and crop scanned pages",
+        "Optional OCR for searchable PDF text"
+      ],
+      "forWho": "Home or office users scanning paper documents.",
+      "tip": "A clean, free replacement for bulky scanner software bundled with printers."
+    }
+  },
+  "tecwindow.Albayan": {
+    "ar": {
+      "what": "برنامج إسلامي مفتوح المصدر لتصفح القرآن الكريم وتفسيره والأذكار مع دعم واضح لقارئات الشاشة.",
+      "features": [
+        "قراءة القرآن مع التفسير والإعراب والبحث",
+        "مشغل صوتي للآيات والسور مع التكرار للحفظ",
+        "أذكار ومسبحة واختصارات كيبورد متكاملة"
+      ],
+      "forWho": "اللي يبون برنامج قرآن شامل، وخصوصاً المكفوفين بقارئات الشاشة.",
+      "tip": "مصمم للعمل بسلاسة مع قارئات الشاشة مثل NVDA وJAWS ويشتغل بالخلفية اختيارياً."
+    },
+    "en": {
+      "what": "Open-source Islamic desktop app for Quran reading, tafsir, audio, and adhkar with accessibility focus.",
+      "features": [
+        "Quran browsing, tafsir, and quick search",
+        "Recitation player with repeat for memorizing",
+        "Adhkar, tasbih counter, and keyboard shortcuts"
+      ],
+      "forWho": "Muslims on Windows, especially screen reader users.",
+      "tip": "Built specifically for smooth navigation with screen readers like NVDA and JAWS."
+    }
+  },
+  "Mostaqem.Mostaqem": {
+    "ar": {
+      "what": "برنامج إسلامي مجاني بدون إعلانات لقراءة القرآن الكريم والاستماع للتلاوات على Windows.",
+      "features": [
+        "تصفح القرآن الكريم بواجهة هادئة ووضع ملء الشاشة",
+        "الاستماع للتلاوات وتحميلها بدون إنترنت",
+        "بحث سريع عن السور والآيات والقراء"
+      ],
+      "forWho": "اللي يبون تطبيق قرآن خفيف وهادئ للكمبيوتر.",
+      "tip": "تحتاج اتصال بالإنترنت لتحميل التلاوات أول مرة، وبعدها تقدر تشغلها أوفلاين."
+    },
+    "en": {
+      "what": "Free, ad-free desktop app for reading the Quran and listening to recitations on Windows.",
+      "features": [
+        "Clean reading view with fullscreen mode",
+        "Downloads recitations for offline listening",
+        "Search by surah, verse, or reciter"
+      ],
+      "forWho": "Anyone wanting a simple, lightweight Quran app on PC.",
+      "tip": "Internet is needed to download audio recitations once before offline playback."
+    }
+  },
+  "Rakuten.Viber": {
+    "ar": {
+      "what": "تطبيق مراسلة ومكالمات صوتية وفيديو مجاني يرتبط مباشرة برقم جوالك وحساب Viber.",
+      "features": [
+        "رسائل نصية وصور ومكالمات صوت وفيديو",
+        "مزامنة المحادثات مع تطبيق الجوال",
+        "مجموعات وملصقات ومشاركة ملفات"
+      ],
+      "forWho": "اللي يتواصلون مع أهلهم أو عملهم عبر Viber.",
+      "tip": "لازم يكون Viber مفعل على جوالك أول عشان تسجل دخول على الكمبيوتر."
+    },
+    "en": {
+      "what": "Messaging and calling app for desktop that syncs chats directly with your phone account.",
+      "features": [
+        "Voice and video calls with text messaging",
+        "Syncs chat history with your mobile app",
+        "Group chats, stickers, and file sharing"
+      ],
+      "forWho": "People whose contacts or groups use Viber.",
+      "tip": "Requires an active Viber account on your phone to link the desktop app."
+    }
+  },
+  "Parsec.Parsec": {
+    "ar": {
+      "what": "برنامج تحكم وبث سطح مكتب بزمن تأخير منخفض جداً، مخصص للألعاب والعمل الإبداعي عن بعد.",
+      "features": [
+        "بث سلس بـ 60 إطار ودقة عالية للألعاب",
+        "يدعم يد التحكم واللعب الجماعي عن بعد",
+        "وصول مباشر لجهازك أو مشاركته مع أصحابك"
+      ],
+      "forWho": "اللاعبين اللي يلعبون عن بعد أو يشاركون شاشاتهم مع أصحابهم.",
+      "tip": "يحتاج حساب Parsec وإنترنت مستقر؛ اللعب السلس يعتمد على سرعة الرفع Upload عند المضيف."
+    },
+    "en": {
+      "what": "Low-latency remote desktop and game streaming app built for gaming and creative work.",
+      "features": [
+        "Smooth, responsive video streaming",
+        "Controller sharing for remote local co-op",
+        "Connect to your PC or invite friends"
+      ],
+      "forWho": "Gamers playing remotely or hosting co-op sessions.",
+      "tip": "Requires a Parsec account and strong upload speed on the host PC for smooth video."
+    }
+  },
+  "HeroicGamesLauncher.HeroicGamesLauncher": {
+    "ar": {
+      "what": "مشغّل ألعاب مجاني ومفتوح المصدر يجمع ألعابك من Epic وGOG وAmazon Games في برنامج واحد.",
+      "features": [
+        "تشغيل ألعاب Epic وGOG وAmazon بسهولة",
+        "واجهة خفيفة وأسرع من المشغّل الرسمي",
+        "دعم تحميل وتحديث الألعاب وحفظ السحابة"
+      ],
+      "forWho": "اللاعبين اللي يفضلون مشغّل أخف بدل تطبيق Epic الرسمي.",
+      "tip": "ممكن بعض الألعاب اللي فيها حماية anti-cheat تطلب المشغّل الرسمي."
+    },
+    "en": {
+      "what": "Open-source launcher that runs your Epic, GOG, and Amazon Games libraries in one light app.",
+      "features": [
+        "Combines Epic, GOG, and Amazon libraries",
+        "Lighter interface than Epic's official app",
+        "Manages downloads, updates, and cloud saves"
+      ],
+      "forWho": "PC gamers wanting a lighter alternative to Epic Launcher.",
+      "tip": "A few games with strict anti-cheat or store hooks may still require the official launcher."
+    }
+  },
+  "Overwolf.CurseForge": {
+    "ar": {
+      "what": "مدير إضافات ومودات لألعاب مثل Minecraft وWorld of Warcraft يسهل تحميلها وتحديثها.",
+      "features": [
+        "تصفح وتثبيت المودات والحزم بضغطة زر",
+        "تحديث تلقائي للإضافات اللي ركبتها",
+        "إدارة عدة بروفايلات وإصدارات للعبة وحدة"
+      ],
+      "forWho": "لاعبي Minecraft وWoW اللي يركبون مودات وإضافات.",
+      "tip": "يعمل عبر منصة Overwolf وممكن يعرض إعلانات جانبية بسيطة داخل الواجهة."
+    },
+    "en": {
+      "what": "Mod and addon manager for games like Minecraft and World of Warcraft.",
+      "features": [
+        "One-click install for mods and modpacks",
+        "Automatic updates for installed addons",
+        "Manages multiple game profiles cleanly"
+      ],
+      "forWho": "Minecraft, WoW, and Sims players who use mods.",
+      "tip": "Runs on the Overwolf platform, which shows unobtrusive ads inside the app window."
+    }
+  },
+  "Roblox.Roblox": {
+    "ar": {
+      "what": "منصة ألعاب وتجارب تفاعلية تتيح لك تلعب ملايين المابات مع أصحابك على الإنترنت.",
+      "features": [
+        "مكتبة ضخمة من الألعاب من صنع المجتمع",
+        "لعب جماعي مع الأصدقاء عبر الأجهزة",
+        "تخصيص الشخصية Avatar وإعدادات أمان"
+      ],
+      "forWho": "الأطفال واللاعبين اللي يلعبون Roblox مع أصحابهم.",
+      "tip": "يحتاج حساب Roblox؛ يُنصح الأهل يراجعون إعدادات الأمان والخصوصية والمشتريات داخل اللعبة."
+    },
+    "en": {
+      "what": "Online gaming platform for playing user-created games and experiences with friends.",
+      "features": [
+        "Huge library of community-built games",
+        "Cross-platform multiplayer with friends",
+        "Avatar customization and parental controls"
+      ],
+      "forWho": "Players and families playing Roblox experiences.",
+      "tip": "Requires a Roblox account; parents should check chat privacy and spending limits."
+    }
+  },
+  "MoonlightGameStreamingProject.Moonlight": {
+    "ar": {
+      "what": "برنامج استقبال يبث لك ألعابك من جهازك القوي (عبر Sunshine) لجهاز ثاني بأقل تأخير ممكن.",
+      "features": [
+        "بث سلس بدقة وإطارات عالية عبر الشبكة",
+        "دعم يد التحكم والكيبورد والماوس",
+        "مجاني ومفتوح المصدر بدون حساب"
+      ],
+      "forWho": "اللي يبون يلعبون على لابتوب أو شاشة ثانية من جهازهم الرئيسي.",
+      "tip": "تحتاج تثبّت برنامج مضيف مثل Sunshine على جهاز الألعاب الرئيسي عشان يشتغل."
+    },
+    "en": {
+      "what": "Open-source client that streams PC games from your main rig to another device with low lag.",
+      "features": [
+        "High-quality local or remote game streaming",
+        "Supports controllers, keyboard, and mouse",
+        "Free with no account or subscription"
+      ],
+      "forWho": "Players streaming games from a main PC to another screen.",
+      "tip": "Needs a host app like Sunshine running on your gaming PC to stream from."
+    }
+  },
+  "LizardByte.Sunshine": {
+    "ar": {
+      "what": "البرنامج المضيف اللي يبث شاشة وألعاب جهازك إلى أي جهاز عليه تطبيق Moonlight.",
+      "features": [
+        "يعمل مع كروت NVIDIA وAMD وIntel",
+        "بث منخفض التأخير بدعم ترميز الهاردوير",
+        "واجهة إعدادات بسيطة من المتصفح المحلي"
+      ],
+      "forWho": "اللي عندهم جهاز ألعاب قوي ويبون يبثون ألعابهم لأجهزتهم الثانية.",
+      "tip": "لازم يشتغل على الجهاز اللي فيه الألعاب، ويُربط مع تطبيق Moonlight على الجهاز الثاني."
+    },
+    "en": {
+      "what": "Self-hosted streaming server that sends your PC desktop and games to Moonlight clients.",
+      "features": [
+        "Works with NVIDIA, AMD, and Intel GPUs",
+        "Uses hardware encoding for low latency",
+        "Configured via a local web dashboard"
+      ],
+      "forWho": "PC owners hosting game streams for Moonlight devices.",
+      "tip": "Install this on the gaming PC itself and pair it with Moonlight on the receiving device."
+    }
+  },
+  "CXWorld.CapFrameX": {
+    "ar": {
+      "what": "أداة متقدمة لقياس وتسجيل أداء الألعاب ووقت الإطار Frame Time مع رسوم بيانية مقارنة.",
+      "features": [
+        "يسجل FPS و1% low ووقت الإطار بدقة",
+        "يقارن نتائج اختبارين أو إعدادين جنب بعض",
+        "يعرض بيانات الحساسات عبر تكامل HWiNFO"
+      ],
+      "forWho": "اللاعبين واللي يقارنون تأثير التعديلات أو التعريفات على الأداء.",
+      "tip": "يستخدم مكونات قياس مثل PresentMon وممكن يحتاج تشغيل كمسؤول للقياس الدقيق."
+    },
+    "en": {
+      "what": "Benchmarking tool that captures game frame times, 1% lows, and comparison charts.",
+      "features": [
+        "Records FPS, 1% lows, and frame times",
+        "Compares multiple test runs side by side",
+        "Combines capture logs with hardware sensors"
+      ],
+      "forWho": "Gamers and testers measuring real game performance.",
+      "tip": "Uses capture components like PresentMon; run carefully when comparing identical game scenes."
+    }
+  },
+  "Guru3D.RTSS": {
+    "ar": {
+      "what": "أداة تعرض إحصائيات الأداء داخل الألعاب (FPS والحرارة) وتتيح تحديد سقف الإطارات.",
+      "features": [
+        "عرض مخصص للأرقام والرسوم فوق الألعاب",
+        "تحديد سقف FPS ثابت لتنعيم الحركة",
+        "يعمل مع برامج مثل Afterburner وCapFrameX"
+      ],
+      "forWho": "اللاعبين اللي يبون عداد إطارات وحرارة داخل اللعبة.",
+      "tip": "بعض ألعاب الأونلاين اللي فيها anti-cheat صارم ممكن تمنع ظهور الطبقة فوق اللعبة."
+    },
+    "en": {
+      "what": "In-game overlay and framerate limiter used to display FPS and hardware stats on screen.",
+      "features": [
+        "Customizable on-screen display for games",
+        "Steady framerate cap to smooth pacing",
+        "Pairs with Afterburner, HWiNFO, and CapFrameX"
+      ],
+      "forWho": "Gamers wanting an FPS counter or frame-rate limiter.",
+      "tip": "Some online games with strict anti-cheat block overlays or hide the display."
+    }
+  },
+  "Logitech.GHUB": {
+    "ar": {
+      "what": "البرنامج الرسمي لإعدادات ماوس وكيبورد وسماعات Logitech G وتخصيص الأزرار والإضاءة.",
+      "features": [
+        "تعديل حساسية DPI وسرعة الاستجابة للماوس",
+        "برمجة الأزرار والماكرو لكل لعبة",
+        "التحكم بإضاءة RGB وصوت السماعات"
+      ],
+      "forWho": "اللي عندهم ماوس أو كيبورد أو سماعة من Logitech G.",
+      "tip": "ما تحتاجه إلا لو عندك قطعة Logitech G، وتقدر تحفظ الإعدادات داخل الماوس وتقفله."
+    },
+    "en": {
+      "what": "Official software for configuring Logitech G mice, keyboards, headsets, and lighting.",
+      "features": [
+        "Adjusts mouse DPI and polling rate",
+        "Assigns custom buttons and macros per game",
+        "Controls RGB lighting and headset audio"
+      ],
+      "forWho": "Owners of Logitech G gaming peripherals.",
+      "tip": "Only needed for Logitech G gear; onboard memory lets you close the app after saving."
+    }
+  },
+  "SteelSeries.GG": {
+    "ar": {
+      "what": "برنامج أجهزة SteelSeries للتحكم بالماوس والكيبورد والسماعات وميزات الصوت Sonar.",
+      "features": [
+        "ضبط DPI والماكرو وإضاءة أجهزة SteelSeries",
+        "مكساج صوتي Sonar لعزل صوت اللعبة والمحادثة",
+        "تسجيل لحظات اللعب تلقائياً عبر Moments"
+      ],
+      "forWho": "ملاك أجهزة SteelSeries أو اللي يبون مكساج الصوت Sonar.",
+      "tip": "البرنامج ثقيل شوي لأن فيه إضافات كثيرة؛ طفّي Moments لو ما تحتاجه."
+    },
+    "en": {
+      "what": "Companion suite for SteelSeries gear, plus Sonar audio mixing and Moments clip capture.",
+      "features": [
+        "Configures SteelSeries mice, boards, and audio",
+        "Sonar mixer separates game and chat audio",
+        "Moments records gameplay highlight clips"
+      ],
+      "forWho": "SteelSeries gear owners or users wanting Sonar audio.",
+      "tip": "Includes several extra modules; disable Moments if you do not record clips."
+    }
+  },
+  "Corsair.iCUE.5": {
+    "ar": {
+      "what": "البرنامج الرسمي لأجهزة Corsair للتحكم بإضاءة RGB وسرعة المراوح والمبردات والكيبورد.",
+      "features": [
+        "مزامنة إضاءة RGB لجميع قطع Corsair",
+        "تعديل منحنيات المراوح والمبردات المائية",
+        "برمجة الماكرو وإعدادات الماوس والسماعة"
+      ],
+      "forWho": "اللي عندهم كيبورد أو مبرد أو مراوح أو رامات Corsair.",
+      "tip": "ينزّل الوحدات اللي تطابق قطعك بس، لكنه يظل يستهلك موارد أكثر من الأدوات البسيطة."
+    },
+    "en": {
+      "what": "Official Corsair utility for managing RGB lighting, fan curves, coolers, and peripherals.",
+      "features": [
+        "Syncs RGB effects across Corsair hardware",
+        "Controls fan and liquid cooler curves",
+        "Customizes keybinds, DPI, and headsets"
+      ],
+      "forWho": "PCs with Corsair coolers, fans, RAM, or peripherals.",
+      "tip": "Only install if you own Corsair gear, as it runs background services continuously."
+    }
+  },
+  "OpenRGB.OpenRGB": {
+    "ar": {
+      "what": "أداة مجانية ومفتوحة المصدر توحّد التحكم بإضاءة RGB من شركات مختلفة في برنامج واحد خفيف.",
+      "features": [
+        "يتحكم بلوحات ورامات وكروت ومراوح عدة شركات",
+        "يشتغل بدون الحاجة لبرامج الشركات الثقيلة",
+        "حفظ بروفايلات إضاءة ثابتة ومزامنتها"
+      ],
+      "forWho": "اللي عندهم قطع RGB من أكثر من شركة ويبون يتحكمون بها بمكان واحد.",
+      "tip": "تأكد إن قطعك مدعومة بقائمة OpenRGB لأن بعض القطع الجديدة أو المحدودة ما تدعمه."
+    },
+    "en": {
+      "what": "Open-source utility that controls RGB lighting from many brands in one lightweight app.",
+      "features": [
+        "Unifies boards, RAM, GPUs, and peripherals",
+        "Avoids running multiple vendor RGB suites",
+        "Saves static colors and custom profiles"
+      ],
+      "forWho": "Users mixing RGB parts from different manufacturers.",
+      "tip": "Check device compatibility first; some newer or proprietary gear may not be supported."
+    }
+  },
+  "Rem0o.FanControl": {
+    "ar": {
+      "what": "أداة مرنة وخفيفة للتحكم بسرعة كل مراوح الكيس والمعالج بناءً على حرارة أي قطعة تختارها.",
+      "features": [
+        "ربط مراوح الكيس بحرارة المعالج والكرت معاً",
+        "منحنيات سرعة هادئة ومخصصة لكل مروحة",
+        "تشغيل خفيف بالخلفية وحفظ عدة أوضاع"
+      ],
+      "forWho": "اللي يبون يهدّون صوت المراوح أو يحسّنون التبريد بدون BIOS.",
+      "tip": "تحتاج شوية إعداد أول مرة عشان تسمي المراوح وتختار الحساس الصح لكل وحدة."
+    },
+    "en": {
+      "what": "Lightweight tool to control case and CPU fans using custom curves tied to any temp sensor.",
+      "features": [
+        "Mix CPU and GPU temps to drive case fans",
+        "Custom fan curves for quieter cooling",
+        "Low background use with switchable profiles"
+      ],
+      "forWho": "PC builders wanting quieter or smarter fan control.",
+      "tip": "Takes a few minutes of first-time setup to label fans and calibrate sensors."
+    }
+  },
+  "Geeks3D.FurMark.2": {
+    "ar": {
+      "what": "أداة ضغط ثقيل لكرت الشاشة GPU لاختبار ثباته وأقصى درجة حرارة يوصلها التبريد.",
+      "features": [
+        "يضغط كرت الشاشة بأقصى طاقة لفحص التبريد",
+        "يعرض الحرارة والتردد والقدرة لحظياً",
+        "يتضمن اختبار Benchmark سريع للمقارنة"
+      ],
+      "forWho": "الفنيين واللي يفحصون حرارة كرت الشاشة أو يشترون مستعمل.",
+      "tip": "ضغط غير واقعي وأقسى من الألعاب؛ راقب الحرارة ولا تتركه شغال وقت طويل بلا داعي."
+    },
+    "en": {
+      "what": "Heavy GPU stress test used to check maximum cooling temperatures and power stability.",
+      "features": [
+        "Pushes GPU power and heat to the limit",
+        "Shows live temps, clocks, and wattage",
+        "Includes quick benchmark presets"
+      ],
+      "forWho": "Technicians testing cooling or checking a used GPU.",
+      "tip": "Creates heavier load than normal gaming; watch temperatures and do not leave it unattended."
+    }
+  },
+  "LibreHardwareMonitor.LibreHardwareMonitor": {
+    "ar": {
+      "what": "برنامج مفتوح المصدر يعرض درجات حرارة وسرعة مراوح وفولت الجهاز مع دعم الربط بأدوات ثانية.",
+      "features": [
+        "قراءة حساسات المعالج والكرت واللوحة والأقراص",
+        "يسجل البيانات ويدعم خادم ويب محلي",
+        "مستخدم كأساس لأدوات كثيرة مثل FanControl"
+      ],
+      "forWho": "اللي يبون مراقب حرارة مفتوح المصدر أو يربطون حساساتهم ببرامج.",
+      "tip": "ممكن يطلب صلاحيات مسؤول لقراءة بعض الحساسات، وشكله أبسط من HWiNFO."
+    },
+    "en": {
+      "what": "Open-source monitor for temps, fan speeds, voltages, and power loads across PC hardware.",
+      "features": [
+        "Tracks CPU, GPU, board, and drive sensors",
+        "Logs history and offers a local web server",
+        "Sensor backend used by tools like FanControl"
+      ],
+      "forWho": "Users wanting an open-source hardware sensor monitor.",
+      "tip": "Needs administrator rights for full sensor access; simpler UI than HWiNFO."
+    }
+  },
+  "Resplendence.LatencyMon": {
+    "ar": {
+      "what": "أداة تشخيص تفحص تأخير تعريفات Windows وتكشف إذا فيه تعريف يسبب تقطيع بالصوت أو النظام.",
+      "features": [
+        "يقيس زمن استجابة DPC وISR للنظام",
+        "يحدد ملف التعريف المسبب لأعلى تأخير",
+        "مفيد لتشخيص طقطقة الصوت والتقطيع المفاجئ"
+      ],
+      "forWho": "اللي يعانون من تقطيع بالصوت أو تأخير غريب بالنظام.",
+      "tip": "أداة تشخيص فقط وما تصلّح المشكلة لحالها؛ بعدها لازم تحدث أو تغيّر التعريف المسبب."
+    },
+    "en": {
+      "what": "Diagnostic tool that checks Windows driver latency to find causes of audio or PC stutter.",
+      "features": [
+        "Measures DPC and ISR interrupt latency",
+        "Pinpoints which driver causes spikes",
+        "Helps diagnose audio crackling and dropouts"
+      ],
+      "forWho": "Users troubleshooting audio glitches or system stutter.",
+      "tip": "Diagnostic only—it reports the culprit driver but does not fix it automatically."
+    }
+  },
+  "Ookla.Speedtest.Desktop": {
+    "ar": {
+      "what": "التطبيق الرسمي من Ookla لقياس سرعة الإنترنت (التحميل والرفع) وزمن الاستجابة Ping.",
+      "features": [
+        "قياس سرعة Download وUpload وPing",
+        "يختار أقرب سيرفر أو يتيح تغييره يدوياً",
+        "يحفظ سجل نتائج اختباراتك السابقة"
+      ],
+      "forWho": "أي شخص يبي يتأكد من سرعة الإنترنت الحقيقية على جهازه.",
+      "tip": "عشان قراءة أدق، اقفل التحميلات وجرّب الاختبار عبر سلك Ethernet مو Wi-Fi."
+    },
+    "en": {
+      "what": "Official Speedtest desktop app to measure internet download, upload, and ping latency.",
+      "features": [
+        "Tests download, upload, and ping speeds",
+        "Auto-selects or lets you pick a server",
+        "Keeps a history of past test results"
+      ],
+      "forWho": "Anyone checking their internet speed or connection quality.",
+      "tip": "Close active downloads and use Ethernet when testing for the most accurate result."
+    }
+  },
+  "Wagnardsoft.DisplayDriverUninstaller": {
+    "ar": {
+      "what": "أداة DDU تمسح تعريف كرت الشاشة وبقاياه بالكامل عشان تثبت تعريف جديد على نظيف.",
+      "features": [
+        "حذف عميق لتعريفات NVIDIA وAMD وIntel",
+        "يزيل ملفات وبقايا الريجستري العالقة",
+        "يفضل تشغيله في الوضع الآمن Safe Mode"
+      ],
+      "forWho": "اللي يبدّلون كرت الشاشة أو عندهم مشاكل وتعليق بالتعريف.",
+      "tip": "شغّله في Safe Mode وافصل الإنترنت مؤقتاً عشان Windows ما يثبت تعريف تلقائي قبل ما تخلص."
+    },
+    "en": {
+      "what": "Display Driver Uninstaller (DDU) cleanly removes GPU drivers and leftovers before reinstalling.",
+      "features": [
+        "Deep cleanup for NVIDIA, AMD, and Intel",
+        "Removes leftover driver files and registry",
+        "Designed to run in Windows Safe Mode"
+      ],
+      "forWho": "Users swapping GPUs or fixing broken graphics drivers.",
+      "tip": "Run in Safe Mode and pause internet briefly so Windows does not auto-install a driver."
+    }
+  },
+  "TechPowerUp.NVCleanstall": {
+    "ar": {
+      "what": "أداة تتيح لك تخصيص وتثبيت تعريف كرت NVIDIA بدون البرامج والمكونات الإضافية اللي ما تحتاجها.",
+      "features": [
+        "اختيار مكونات التعريف الأساسية فقط",
+        "يعطل التتبع ومكونات Telemetry الاختيارية",
+        "يحفظ ملف التثبيت المخصص لتستخدمه لاحقاً"
+      ],
+      "forWho": "ملاك كروت NVIDIA اللي يبون تثبيت تعريف نظيف وخفيف.",
+      "tip": "مخصص لكروت NVIDIA فقط، وتحديث التعريف ما يضبط تلقائياً لو شلت NVIDIA App."
+    },
+    "en": {
+      "what": "Lets you install a trimmed NVIDIA driver package without extra bloat or telemetry modules.",
+      "features": [
+        "Pick only the driver components you need",
+        "Optionally disables driver telemetry items",
+        "Builds a clean standalone installer package"
+      ],
+      "forWho": "NVIDIA GPU owners who want a minimal driver setup.",
+      "tip": "Works for NVIDIA cards only; skip optional features carefully if you need ShadowPlay."
+    }
+  },
+  "GlennDelahoy.SnappyDriverInstallerOrigin": {
+    "ar": {
+      "what": "أداة مفتوحة المصدر تبحث عن تعريفات القطع الناقصة أو القديمة وتثبتها حتى بدون إنترنت.",
+      "features": [
+        "يفحص الجهاز ويحمل التعريفات المناسبة",
+        "يدعم تحميل حزمة تعريفات للعمل أوفلاين",
+        "يعمل نقطة استعادة قبل تثبيت التعريفات"
+      ],
+      "forWho": "الفنيين بعد الفورمات خصوصاً لما يضيع تعريف الشبكة.",
+      "tip": "يفضّل تنزيل تعريف الكرت واللوحة من موقع الشركة الرسمي، وخلي الأداة للقطع الناقصة."
+    },
+    "en": {
+      "what": "Open-source driver tool that finds and installs missing hardware drivers, including offline.",
+      "features": [
+        "Scans hardware and matches driver packs",
+        "Supports full offline driver pack downloads",
+        "Can create a restore point beforehand"
+      ],
+      "forWho": "Technicians setting up freshly formatted PCs.",
+      "tip": "Prefer official vendor drivers for GPU and chipset; use this mainly for missing devices."
+    }
+  },
+  "Intel.IntelDriverAndSupportAssistant": {
+    "ar": {
+      "what": "الأداة الرسمية من Intel لفحص وتحديث تعريفات كروت Intel وWi-Fi وBluetooth والرقائق.",
+      "features": [
+        "يكتشف قطع Intel تلقائياً ويعرض تحديثاتها",
+        "يحدّث تعريفات الرسوميات والشبكة والبلوتوث",
+        "يعرض تفاصيل موديل الجهاز ومواصفاته"
+      ],
+      "forWho": "أجهزة ولابتوبات Intel اللي تحتاج تحديث تعريفاتها بسهولة.",
+      "tip": "مخصص لقطع Intel فقط؛ بعض اللابتوبات تفضل تعريفات الشركة المصنعة للجهاز."
+    },
+    "en": {
+      "what": "Official Intel tool that detects and updates Intel graphics, Wi-Fi, Bluetooth, and chipsets.",
+      "features": [
+        "Auto-detects Intel hardware on your PC",
+        "Fetches official graphics and Wi-Fi updates",
+        "Shows quick system and device summaries"
+      ],
+      "forWho": "PCs and laptops using Intel graphics or wireless chips.",
+      "tip": "For Intel components only; some laptops rely on the OEM's customized driver."
+    }
+  },
+  "lostindark.DriverStoreExplorer": {
+    "ar": {
+      "what": "أداة تقنية تعرض كل التعريفات المخزنة في Windows وتساعدك تحذف القديم منها لتوفير المساحة.",
+      "features": [
+        "يعرض كل حزم التعريفات وتواريخها وأحجامها",
+        "يحدد التعريفات القديمة والمكررة لتنظيفها",
+        "يسمح بإضافة أو تصدير حزم التعريفات"
+      ],
+      "forWho": "الفنيين واللي يبون ينظفون بقايا تعريفات قديمة من النظام.",
+      "tip": "احذر من حذف تعريفات فعّالة مثل الشبكة أو التخزين؛ استخدم خيار Old Drivers بحذر."
+    },
+    "en": {
+      "what": "Utility for viewing, exporting, and removing old drivers stored inside the Windows Driver Store.",
+      "features": [
+        "Lists all stored driver packages and sizes",
+        "Flags older duplicate versions for cleanup",
+        "Supports importing and exporting drivers"
+      ],
+      "forWho": "Technicians freeing disk space or removing bad drivers.",
+      "tip": "Do not force-delete active drivers like storage or network unless you know how to recover."
+    }
+  },
+  "CodecGuide.K-LiteCodecPack.Standard": {
+    "ar": {
+      "what": "حزمة codecs خفيفة مع مشغل Media Player Classic لتشغيل صيغ الفيديو والصوت القديمة والنادرة.",
+      "features": [
+        "تضيف codecs للنظام لتشغيل أغلب الصيغ",
+        "تجي مع مشغل MPC-HC خفيف وسريع",
+        "تدعم تسريع الفيديو عبر كرت الشاشة"
+      ],
+      "forWho": "اللي يفضلون MPC-HC أو يحتاجون دعم صيغ فيديو قديمة.",
+      "tip": "إذا تستخدم VLC فأنت غالباً ما تحتاج تثبت حزمة codecs إضافية على الجهاز."
+    },
+    "en": {
+      "what": "Codec bundle with Media Player Classic for playing rare or older video and audio formats.",
+      "features": [
+        "Adds system-wide audio and video codecs",
+        "Includes the lightweight MPC-HC player",
+        "Supports hardware-accelerated decoding"
+      ],
+      "forWho": "Users who prefer MPC-HC or play older video formats.",
+      "tip": "If you already use VLC for everything, you usually do not need a separate codec pack."
+    }
+  },
+  "DuongDieuPhap.ImageGlass": {
+    "ar": {
+      "what": "عارض صور حديث وسريع بديل لعارض صور Windows، يفتح صيغ كثيرة مثل WebP وSVG وHEIC.",
+      "features": [
+        "يدعم عشرات صيغ الصور الحديثة والاحترافية",
+        "فتح سريع وتنقل سلس بالكيبورد بين الصور",
+        "تخصيص شريط الأدوات والمظهر الداكن"
+      ],
+      "forWho": "اللي يبون عارض صور أسرع وأشمل من تطبيق صور Windows.",
+      "tip": "تصفح وعرض صور بس، مو برنامج تعديل وتصميم."
+    },
+    "en": {
+      "what": "Fast modern image viewer replacing Windows Photos with wide format support.",
+      "features": [
+        "Opens WebP, SVG, GIF, RAW, and more",
+        "Quick keyboard navigation and zooming",
+        "Customizable toolbar and dark theme"
+      ],
+      "forWho": "Anyone wanting a snappier image viewer on Windows.",
+      "tip": "Focused on viewing images quickly rather than heavy photo editing."
+    }
+  },
+  "ByteDance.CapCut": {
+    "ar": {
+      "what": "برنامج مونتاج فيديو سهل ومشهور للمقاطع القصيرة مثل TikTok وReels مع قوالب ومؤثرات.",
+      "features": [
+        "قص ودمج وإضافة نصوص ومؤثرات بسهولة",
+        "توليد ترجمة تلقائية ومكتبة انتقالات",
+        "قوالب جاهزة لمقاطع الجوال والسوشيال"
+      ],
+      "forWho": "صنّاع المحتوى القصير واللي يبون مونتاج سريع وسهل.",
+      "tip": "يحتاج حساب لحفظ بعض الميزات، وكثير من الفلاتر والمؤثرات صارت ضمن باقة Pro المدفوعة."
+    },
+    "en": {
+      "what": "Approachable video editor popular for short clips on TikTok, Reels, and YouTube Shorts.",
+      "features": [
+        "Easy timeline cutting, text, and effects",
+        "Auto-captions and built-in transitions",
+        "Templates tailored for social media video"
+      ],
+      "forWho": "Creators editing short social videos quickly.",
+      "tip": "Many effects and export features require a paid Pro subscription and an account."
+    }
+  },
+  "KDE.Kdenlive": {
+    "ar": {
+      "what": "برنامج مونتاج فيديو مجاني ومفتوح المصدر بدون علامة مائية، مناسب لمقاطع YouTube والشروحات.",
+      "features": [
+        "مونتاج بعدة مسارات فيديو وصوت",
+        "تأثيرات وانتقالات ومفاتيح حركة Keyframes",
+        "تصدير مجاني بدون علامة مائية أو اشتراك"
+      ],
+      "forWho": "اللي يبون مونتاج مجاني وكامل بدون قيود أو اشتراكات.",
+      "tip": "ممكن يحتاج تفعيل ملفات Proxy لو جهازك متوسط وتعدل فيديوهات 4K."
+    },
+    "en": {
+      "what": "Free, open-source multi-track video editor with no watermarks or subscription locks.",
+      "features": [
+        "Multi-track video and audio timeline",
+        "Transitions, color tools, and keyframes",
+        "Exports freely without watermarks"
+      ],
+      "forWho": "Creators wanting capable free video editing on Windows.",
+      "tip": "Enabling proxy clips helps keep editing smooth on midrange PCs with 4K footage."
+    }
+  },
+  "Streamlabs.Streamlabs": {
+    "ar": {
+      "what": "برنامج بث مباشر وتسجيل مبني على OBS، يضيف قوالب وتنبيهات جاهزة للستريمرز.",
+      "features": [
+        "إعداد سريع للبث مع تنبيهات وثيمات جاهزة",
+        "بث مباشر لـ Twitch وYouTube وTikTok",
+        "تسجيل محلي وإدارة المشاهد والأصوات"
+      ],
+      "forWho": "الستريمرز الجدد اللي يبون تنبيهات وقوالب جاهزة بسرعة.",
+      "tip": "أثقل على الجهاز من OBS العادي، وبعض الثيمات والميزات المتقدمة تحتاج اشتراك مدفوع."
+    },
+    "en": {
+      "what": "Livestreaming and recording app built on OBS with ready-made alerts and stream themes.",
+      "features": [
+        "Guided stream setup with built-in alerts",
+        "Streams to Twitch, YouTube, and others",
+        "Scene editor and local video recording"
+      ],
+      "forWho": "New streamers wanting alerts bundled in one app.",
+      "tip": "Uses more resources than plain OBS, and some themes and tools require a paid plan."
+    }
+  },
+  "streamerbot.streamerbot": {
+    "ar": {
+      "what": "أداة أتمتة للستريمرز تربط شات Twitch وYouTube وKick ببرنامج OBS لتشغيل أوامر ومشاهد تلقائياً.",
+      "features": [
+        "أوامر شات تغيّر مشاهد OBS وتشغّل أصوات",
+        "يتفاعل مع الاشتراكات ونقاط القناة تلقائياً",
+        "يدعم أجهزة مثل Stream Deck والمؤثرات"
+      ],
+      "forWho": "الستريمرز اللي يبون تفاعل وأتمتة متقدمة في البث.",
+      "tip": "مو برنامج بث لحاله، يشتغل بجانب OBS أو Streamlabs عشان يتحكم فيهم."
+    },
+    "en": {
+      "what": "Stream automation tool that links Twitch, YouTube, and Kick events to actions in OBS.",
+      "features": [
+        "Triggers OBS scenes and sounds from chat",
+        "Reacts to subs, raids, and channel points",
+        "Integrates with Stream Deck and devices"
+      ],
+      "forWho": "Streamers automating alerts, commands, and scene changes.",
+      "tip": "Not a broadcasting app itself; it runs alongside OBS or Streamlabs to automate them."
+    }
+  },
+  "Elgato.StreamDeck": {
+    "ar": {
+      "what": "البرنامج الرسمي لأجهزة أزرار Elgato Stream Deck لبرمجة الاختصارات والتحكم بالبث والنظام.",
+      "features": [
+        "تخصيص الأزرار لتشغيل برامج ومشاهد OBS",
+        "متجر إضافات للتحكم بالصوت والمنصات",
+        "صفحات ومجلدات متعددة لكل برنامج"
+      ],
+      "forWho": "ملاك جهاز Elgato Stream Deck أو مستخدمي نسخة الجوال.",
+      "tip": "ما له فائدة عملية إلا إذا عندك جهاز Stream Deck أو تطبيق الجوال حقه."
+    },
+    "en": {
+      "what": "Official app for programming Elgato Stream Deck keys to control streams, apps, and audio.",
+      "features": [
+        "Maps buttons to OBS, media, and shortcuts",
+        "Plugin marketplace for stream integrations",
+        "Auto-switches profiles for active apps"
+      ],
+      "forWho": "Owners of an Elgato Stream Deck hardware unit or app.",
+      "tip": "Only useful if you own a Stream Deck device or use the companion mobile app."
+    }
+  },
+  "Elgato.WaveLink": {
+    "ar": {
+      "what": "مكسر صوت رقمي من Elgato يفصل صوت اللعبة والموسيقى والمحادثة عشان تتحكم بكل قناة لحالها.",
+      "features": [
+        "فصل الصوت لقنوات مستقلة للمستمع ولك",
+        "إضافة فلاتر VST لتنقية صوت المايك",
+        "تكامل مباشر مع أزرار Stream Deck"
+      ],
+      "forWho": "ملاك مايكات Elgato Wave أو واجهات الصوت من Elgato.",
+      "tip": "يحتاج مايك أو جهاز Elgato Wave متوافق عشان يشتغل معك."
+    },
+    "en": {
+      "what": "Digital audio mixer from Elgato that routes game, chat, and music into separate channels.",
+      "features": [
+        "Independent monitor and stream audio mixes",
+        "Supports VST plugins for mic processing",
+        "Integrates smoothly with Stream Deck"
+      ],
+      "forWho": "Creators using Elgato Wave microphones or audio gear.",
+      "tip": "Requires compatible Elgato Wave hardware to unlock and run."
+    }
+  },
+  "VB-Audio.Voicemeeter.Banana": {
+    "ar": {
+      "what": "مكسر صوت افتراضي يتيح لك دمج وفصل مصادر الصوت وتوجيهها لـ OBS أو Discord بمرونة.",
+      "features": [
+        "قنوات افتراضية لفصل اللعبة والدردشة والموسيقى",
+        "معادل صوت وضغط لتحسين صوت المايك",
+        "توجيه الصوت لأكثر من سماعة بنفس الوقت"
+      ],
+      "forWho": "الستريمرز واللي يبون تحكم صوتي متقدم بدون مكسر خارجي.",
+      "tip": "إعداده يحتاج تركيز وإعادة تشغيل بعد التثبيت، ولو غيّرت الإعداد غلط ممكن ينقطع الصوت."
+    },
+    "en": {
+      "what": "Virtual audio mixer for routing, combining, and processing mics and PC apps on Windows.",
+      "features": [
+        "Separates mic, game, and chat channels",
+        "Built-in EQ and compression for voice",
+        "Outputs audio to multiple devices at once"
+      ],
+      "forWho": "Streamers and power users doing custom audio routing.",
+      "tip": "Requires a reboot and careful setup; wrong routing can temporarily mute your PC audio."
+    }
+  },
+  "KeePassXCTeam.KeePassXC": {
+    "ar": {
+      "what": "مدير كلمات مرور مفتوح المصدر يحفظ بياناتك في ملف محلي مشفر داخل جهازك بدون سحابة.",
+      "features": [
+        "قاعدة بيانات محلية مشفرة بكلمة مرور رئيسية",
+        "توليد كلمات مرور وتعبئة تلقائية بالمتصفح",
+        "بدون حساب أو اشتراك أو رفع للإنترنت"
+      ],
+      "forWho": "اللي يفضلون حفظ كلمات مرورهم محلياً بعيد عن السحابة.",
+      "tip": "خذ نسخة احتياطية من ملف القاعدة؛ لو انحذف أو نسيت كلمة المرور ما تقدر ترجع البيانات."
+    },
+    "en": {
+      "what": "Open-source password manager that keeps logins in an encrypted file on your own drive.",
+      "features": [
+        "Local encrypted vault with no cloud needed",
+        "Strong password generator and browser sync",
+        "No account, tracking, or subscription"
+      ],
+      "forWho": "Users who prefer offline, local control over passwords.",
+      "tip": "Back up your vault file and remember the master password—there is no recovery option."
+    }
+  },
+  "amir1376.ABDownloadManager": {
+    "ar": {
+      "what": "مدير تحميلات مجاني ومفتوح المصدر يسرّع التحميل عبر تقسيم الملف، بديل حديث لـ IDM.",
+      "features": [
+        "تقسيم الملف لتسريع التحميل وإمكانية الاستئناف",
+        "قوائم انتظار وجدولة وتحديد سرعة التحميل",
+        "إضافة للمتصفحات لالتقاط الروابط تلقائياً"
+      ],
+      "forWho": "اللي يحملون ملفات كبيرة ويبون بديل مجاني لـ IDM.",
+      "tip": "يدعم روابط التحميل المباشرة؛ التوافق مع مواقع الفيديو المحمية مثل YouTube محدود."
+    },
+    "en": {
+      "what": "Free, open-source download manager that splits files into parts as a modern IDM alternative.",
+      "features": [
+        "Multi-threaded downloads with resume support",
+        "Download queues, schedules, and speed limits",
+        "Browser extension for capturing links"
+      ],
+      "forWho": "Users downloading large files who want a free IDM rival.",
+      "tip": "Meant for direct links and supported streams; does not bypass DRM sites like YouTube."
+    }
+  },
+  "DucFabulous.UltraViewer": {
+    "ar": {
+      "what": "برنامج تحكم عن بعد بسيط للدعم الفني، يخليك تتحكم بجهاز ثاني برقم ID وكلمة مرور.",
+      "features": [
+        "اتصال سريع لمساعدة أجهزة العملاء عن بعد",
+        "محادثة نصية جانبية وإرسال ملفات بالجلسة",
+        "واجهة خفيفة وسهلة للمستخدمين الجدد"
+      ],
+      "forWho": "اللي يقدمون مساعدة عن بعد للأهل أو الأجهزة البسيطة.",
+      "tip": "النسخة المجانية مخصصة للاستخدام الشخصي، والمزايا المتقدمة تتطلب ترخيص مدفوع."
+    },
+    "en": {
+      "what": "Simple remote support tool for controlling another PC using a session ID and password.",
+      "features": [
+        "Quick desktop sharing for remote assistance",
+        "Side chat window and basic file transfer",
+        "Straightforward interface for beginners"
+      ],
+      "forWho": "Users giving occasional remote support to friends or family.",
+      "tip": "Personal use note: free tier is limited to basic use; advanced features need a paid license."
+    }
+  },
+  "Ventoy.Ventoy": {
+    "ar": {
+      "what": "أداة تحوّل فلاشة USB لوحدة إقلاع وحدة؛ بس انسخ عليها ملفات ISO وتختار منها وقت الإقلاع.",
+      "features": [
+        "تشغّل عدة أنظمة ISO من فلاشة وحدة",
+        "ما تحتاج تعيد الفورمات مع كل نظام جديد",
+        "يدعم أنظمة Windows وLinux وأدوات الصيانة"
+      ],
+      "forWho": "الفنيين واللي يحملون أكثر من نظام وأداة صيانة بفلاشة.",
+      "tip": "أول تثبيت يمسح الفلاشة، بعدها تقدر تنسخ ملفات ISO وتستخدم الفلاشة بشكل عادي."
+    },
+    "en": {
+      "what": "Turns a USB drive into a multi-boot tool where you simply copy ISO files onto the drive.",
+      "features": [
+        "Boots multiple ISOs from one USB stick",
+        "No need to reformat when adding new ISOs",
+        "Supports Windows, Linux, and rescue images"
+      ],
+      "forWho": "Technicians carrying several installers on one USB.",
+      "tip": "Initial setup formats the USB drive; after that, just drag and drop ISO files."
+    }
+  },
+  "RaspberryPiFoundation.RaspberryPiImager": {
+    "ar": {
+      "what": "الأداة الرسمية لكتابة أنظمة التشغيل على بطاقات SD لأجهزة Raspberry Pi مع إعداد مسبق.",
+      "features": [
+        "يحمل ويكتب أنظمة Raspberry Pi مباشرة",
+        "يضبط Wi-Fi واسم المستخدم وSSH قبل التشغيل",
+        "يتحقق من سلامة الكتابة على الذاكرة"
+      ],
+      "forWho": "ملاك أجهزة Raspberry Pi واللي يسوون مشاريع إلكترونية.",
+      "tip": "الكتابة تمسح كل محتوى بطاقة الذاكرة المختارة بالكامل."
+    },
+    "en": {
+      "what": "Official tool to flash operating systems onto SD cards or drives for Raspberry Pi boards.",
+      "features": [
+        "Downloads and writes Raspberry Pi OS images",
+        "Pre-configures Wi-Fi, login, and SSH",
+        "Verifies written data after flashing"
+      ],
+      "forWho": "Raspberry Pi owners and DIY electronics makers.",
+      "tip": "Flashing wipes everything on the selected SD card or USB drive."
+    }
+  },
+  "CGSecurity.TestDisk": {
+    "ar": {
+      "what": "أداتان مجانيتان لاستعادة الأقسام Partition المفقودة وإرجاع الملفات المحذوفة عبر سطر الأوامر.",
+      "features": [
+        "يصلّح جداول الأقسام التالفة والمفقودة",
+        "PhotoRec يستعيد الصور والملفات المحذوفة",
+        "مجاني بالكامل ويعمل مع أغلب أنظمة الملفات"
+      ],
+      "forWho": "الفنيين واللي اختفى عندهم قسم أو ملفات مهمة بالخطأ.",
+      "tip": "واجهته نصية (سطر أوامر)؛ لا تحفظ الملفات المسترجعة على نفس القرص اللي ضاعت منه."
+    },
+    "en": {
+      "what": "Two free command-line tools for recovering lost disk partitions and carving deleted files.",
+      "features": [
+        "Repairs damaged or missing partition tables",
+        "PhotoRec recovers lost photos and documents",
+        "Works with many filesystems for free"
+      ],
+      "forWho": "Technicians handling lost partitions or deleted files.",
+      "tip": "Text-only interface; always save recovered files to a different drive."
+    }
+  },
+  "Piriform.Recuva": {
+    "ar": {
+      "what": "أداة بسيطة لاستعادة الملفات والصور اللي انحذفت من الجهاز أو الفلاشة أو بطاقة الذاكرة.",
+      "features": [
+        "فحص سريع وفحص عميق للملفات المحذوفة",
+        "يوضح احتمالية استرجاع كل ملف قبل الحفظ",
+        "واجهة خطوة بخطوة سهلة الاستخدام"
+      ],
+      "forWho": "اللي حذفوا ملف أو صورة بالخطأ ويبون يحاولون يرجعونها.",
+      "tip": "كل ما كان الحذف أقدم كل ما قلت الفرصة، وتجنب الكتابة على نفس القرص أو SSD."
+    },
+    "en": {
+      "what": "Simple recovery tool for bringing back deleted files from drives, USB sticks, or SD cards.",
+      "features": [
+        "Quick and deep scan modes for lost files",
+        "Estimates recovery chance for each item",
+        "Easy wizard-style interface for beginners"
+      ],
+      "forWho": "Anyone trying to recover recently deleted files.",
+      "tip": "Save recovered files to another drive; SSD TRIM makes deleted data harder to recover."
+    }
+  },
+  "Eassos.DiskGenius": {
+    "ar": {
+      "what": "برنامج شامل لإدارة الأقسام وتقسيم القرص واستعادة الملفات وفحص القطاعات التالفة.",
+      "features": [
+        "توسيع ودمج وتحويل الأقسام بسهولة",
+        "فحص الأقراص والبحث عن الملفات المفقودة",
+        "يدعم نسخ احتياطي واستنساخ الأقراص"
+      ],
+      "forWho": "الفنيين واللي يديرون تقسيمات الأقراص أو يفحصون هاردات.",
+      "tip": "بعض ميزات استعادة الملفات الكبيرة تتطلب ترخيص مدفوع؛ راجع المعاينة قبل الشراء."
+    },
+    "en": {
+      "what": "All-in-one tool for disk partitioning, bad-sector checks, cloning, and data recovery.",
+      "features": [
+        "Resizes, converts, and manages partitions",
+        "Scans drives for deleted files and sectors",
+        "Includes disk backup and cloning tools"
+      ],
+      "forWho": "Technicians managing partitions or inspecting failing drives.",
+      "tip": "Free edition has limits on recovering large files; check previews before upgrading."
+    }
+  },
+  "Hasleo.BackupSuiteFree": {
+    "ar": {
+      "what": "برنامج نسخ احتياطي واستعادة واستنساخ أقراص مجاني لحماية نظام Windows وملفاتك.",
+      "features": [
+        "نسخ احتياطي كامل للنظام أو لأقسام وملفات",
+        "إنشاء فلاشة إنقاذ WinPE للإقلاع عند العطل",
+        "يدعم الجدولة والتشفير والنسخ التزايدي"
+      ],
+      "forWho": "المستخدمين اللي يبون نسخة احتياطية كاملة قبل الفورمات أو الأعطال.",
+      "tip": "مجاني للاستخدام المنزلي؛ نسخ واستنساخ النظام للشركات أو المزايا المتقدمة تحتاج نسخة مدفوعة."
+    },
+    "en": {
+      "what": "Free Windows backup, restore, and cloning tool to protect your system image and files.",
+      "features": [
+        "Full, incremental, and differential backups",
+        "Creates bootable WinPE recovery USB media",
+        "Supports schedules, compression, and AES"
+      ],
+      "forWho": "Home users protecting Windows with full disk images.",
+      "tip": "Free for home use; commercial use and some hot-clone system features require a paid tier."
+    }
+  },
+  "Veeam.VeeamAgent": {
+    "ar": {
+      "what": "أداة نسخ احتياطي موثوقة لـ Windows تحفظ صورة كاملة للنظام على قرص خارجي أو شبكة NAS.",
+      "features": [
+        "نسخ احتياطي للجهاز بالكامل أو لملفات محددة",
+        "استرجاع كامل على جهاز جديد بقرص إنقاذ",
+        "حفظ النسخ على هارد خارجي أو مشاركة شبكة"
+      ],
+      "forWho": "اللي يبون نسخ احتياطي تلقائي وموثوق على هارد خارجي.",
+      "tip": "النسخة المجانية تسمح بمهمة نسخ احتياطي واحدة فقط لكل جهاز ومخصصة لـ Windows المكتبي."
+    },
+    "en": {
+      "what": "Reliable Windows backup agent that saves full system images to external drives or NAS shares.",
+      "features": [
+        "Image-level and file-level backups",
+        "Creates bootable media for bare-metal restore",
+        "Backs up to USB drives or network shares"
+      ],
+      "forWho": "Users wanting dependable scheduled backups to external drives.",
+      "tip": "Free edition is limited to one active backup job per PC and desktop Windows editions."
+    }
+  },
+  "WinDirStat.WinDirStat": {
+    "ar": {
+      "what": "أداة مجانية ومفتوحة المصدر تعرض لك الملفات والمجلدات الأكبر على القرص بشكل مربعات ملونة.",
+      "features": [
+        "تفصيل المساحة المستخدمة لكل مجلد ونوع ملف",
+        "خريطة بصرية لتحديد الملفات الضخمة بسرعة",
+        "حذف مباشر للملفات اللي ما عاد تحتاجها"
+      ],
+      "forWho": "اللي يبون ينظفون القرص ويعرفون وين راحت المساحة.",
+      "tip": "مفتوح المصدر بالكامل؛ أبطأ شوي من WizTree لكن ما له أي قيود استخدام تجاري."
+    },
+    "en": {
+      "what": "Open-source disk analyzer that maps which folders and file types use the most space.",
+      "features": [
+        "Breaks down usage by folder and file type",
+        "Color-coded treemap for spotting big files",
+        "Delete unwanted files directly from the view"
+      ],
+      "forWho": "Anyone cleaning up space on a full drive.",
+      "tip": "Open source with no commercial limits; WizTree scans NTFS faster for personal use."
+    }
+  },
+  "Klocman.BulkCrapUninstaller": {
+    "ar": {
+      "what": "أداة مفتوحة المصدر لحذف عدة برامج دفعة وحدة مع تنظيف بقاياها وكشف البرامج المخفية.",
+      "features": [
+        "حذف مجموعة برامج ورا بعض تلقائياً",
+        "يكشف البرامج المحمولة وتطبيقات المتجر",
+        "ينظف الملفات ومفاتيح الريجستري المتبقية"
+      ],
+      "forWho": "الفنيين واللي ينظفون جهاز جديد من البرامج المزعجة.",
+      "tip": "قوي جداً؛ تأكد من البرامج المحددة قبل الضغط على حذف عشان ما تشيل شي تحتاجه."
+    },
+    "en": {
+      "what": "Open-source bulk uninstaller that removes many programs at once and cleans up leftovers.",
+      "features": [
+        "Batch-uninstalls selected apps unattended",
+        "Finds portable apps and Store packages",
+        "Scans and removes leftover files and keys"
+      ],
+      "forWho": "Technicians cleaning bloatware off Windows PCs.",
+      "tip": "Double-check your selection before bulk removal so you do not remove required tools."
+    }
+  },
+  "BleachBit.BleachBit": {
+    "ar": {
+      "what": "أداة مفتوحة المصدر لتنظيف الملفات المؤقتة وكاش المتصفحات وسجل الاستخدام من الجهاز.",
+      "features": [
+        "يحذف كاش المتصفحات والملفات المؤقتة",
+        "خيار تمزيق الملفات لمنع استرجاعها لاحقاً",
+        "بدون إعلانات أو إضافات دعائية بالنظام"
+      ],
+      "forWho": "اللي يبون منظف ملفات مؤقتة مجاني وشفاف بدون إعلانات.",
+      "tip": "فعّل المعاينة Preview أول عشان ما يحذف كلمات مرور أو جلسات مسجل دخول فيها بالمتصفح."
+    },
+    "en": {
+      "what": "Open-source cleaner for removing temp files, browser caches, and leftover logs.",
+      "features": [
+        "Clears browser caches and temp folders",
+        "Optional file shredding for privacy",
+        "No ads, telemetry, or bundled offers"
+      ],
+      "forWho": "Users wanting a transparent free disk cleaner.",
+      "tip": "Use Preview first and uncheck cookies or passwords if you do not want to sign in again."
+    }
+  },
+  "RamenSoftware.Windhawk": {
+    "ar": {
+      "what": "منصة تعديلات مفتوحة المصدر لتخصيص شريط المهام والقوائم وشكل Windows عبر إضافات صغيرة.",
+      "features": [
+        "تخصيص شريط المهام وقائمة ابدأ بسهولة",
+        "متجر إضافات ومودات خفيفة ومفتوحة الكود",
+        "تقدر توقف أو تحذف أي تعديل فوراً"
+      ],
+      "forWho": "اللي يحبون يخصصون شكل وسلوك Windows بطريقتهم.",
+      "tip": "تحديثات Windows الكبيرة أحياناً تعطل بعض المودات لين تتحدث."
+    },
+    "en": {
+      "what": "Modding platform for Windows that lets you customize the taskbar, Start menu, and UI.",
+      "features": [
+        "Installs small focused Windows UI tweaks",
+        "Open-source mods you can inspect first",
+        "Toggle or uninstall any mod immediately"
+      ],
+      "forWho": "Users who like tweaking Windows look and taskbar behavior.",
+      "tip": "Major Windows updates can occasionally break a mod until the author updates it."
+    }
+  },
+  "CharlesMilette.TranslucentTB": {
+    "ar": {
+      "what": "أداة خفيفة جداً تخلي شريط المهام في Windows شفاف أو ضبابي أو بلون تختاره.",
+      "features": [
+        "شريط مهام شفاف أو ضبابي بلمسة نظيفة",
+        "يتغير شكله تلقائياً عند تكبير النوافذ",
+        "استهلاك شبه معدوم من موارد الجهاز"
+      ],
+      "forWho": "اللي يحبون يعطون سطح المكتب شكل مرتب وشفاف.",
+      "tip": "جمالية بس وما تؤثر على أداء الجهاز."
+    },
+    "en": {
+      "what": "Tiny utility that makes the Windows taskbar transparent, blurred, or custom-tinted.",
+      "features": [
+        "Clear, blur, acrylic, or opaque taskbar modes",
+        "Changes style when windows are maximized",
+        "Almost zero CPU or memory overhead"
+      ],
+      "forWho": "Anyone wanting a cleaner, see-through desktop look.",
+      "tip": "Purely visual tweak with no performance impact."
+    }
+  },
+  "StartIsBack.StartAllBack": {
+    "ar": {
+      "what": "أداة مدفوعة تعيد تصميم شريط المهام وقائمة ابدأ ومستكشف الملفات في Windows 11 بشكل كلاسيكي.",
+      "features": [
+        "قائمة ابدأ كلاسيكية وخيارات أوسع للشريط",
+        "تحسين شريط Explorer وقوائم الزر الأيمن",
+        "نقل شريط المهام أو فك تجميع الأيقونات"
+      ],
+      "forWho": "مستخدمي Windows 11 اللي يشتاقون لشكل Windows 10 أو 7.",
+      "tip": "برنامج مدفوع مع فترة تجريبية مجانية؛ بعدها يطلب ترخيص مدفوع لكل جهاز."
+    },
+    "en": {
+      "what": "Customizes the Windows 11 taskbar, Start menu, and File Explorer to feel more classic.",
+      "features": [
+        "Classic Start menu and taskbar layouts",
+        "Restores full right-click context menus",
+        "Lets you move or ungroup taskbar items"
+      ],
+      "forWho": "Windows 11 users preferring Windows 10 or 7 layouts.",
+      "tip": "Paid software with a free trial period; requires a license to keep using afterward."
+    }
+  },
+  "Famatech.AdvancedIPScanner": {
+    "ar": {
+      "what": "أداة فحص شبكة مجانية تطلع لك كل الأجهزة المتصلة بنفس شبكة Wi-Fi أو LAN وعناوين IP حقها.",
+      "features": [
+        "يعرض قائمة الأجهزة مع IP وعنوان MAC",
+        "يكشف المجلدات المشتركة على الشبكة",
+        "يدعم تشغيل الأجهزة عن بعد عبر Wake-on-LAN"
+      ],
+      "forWho": "الفنيين واللي يديرون شبكة منزلية أو طابعات وأجهزة NAS.",
+      "tip": "يفحص شبكتك المحلية بس؛ لا تستخدمه على شبكات ما تملك صلاحية فحصها."
+    },
+    "en": {
+      "what": "Free LAN scanner that lists devices connected to your local network with their IP addresses.",
+      "features": [
+        "Shows IP, MAC address, and device vendor",
+        "Finds shared folders and web interfaces",
+        "Supports Wake-on-LAN and remote shutdown"
+      ],
+      "forWho": "Technicians and users finding printers or PCs on a LAN.",
+      "tip": "Use it only on networks you own or have permission to inspect."
+    }
+  },
+  "WiresharkFoundation.Wireshark": {
+    "ar": {
+      "what": "أداة تحليل شبكات احترافية تلتقط وتعرض تفاصيل حركة البيانات المارة بكرت الشبكة.",
+      "features": [
+        "التقاط وفحص حزم الشبكة بالتفصيل",
+        "فلاتر دقيقة لتتبع بروتوكول أو عنوان محدد",
+        "تشخيص مشاكل الاتصال والأخطاء التقنية"
+      ],
+      "forWho": "مهندسي الشبكات والطلاب والمطورين.",
+      "tip": "يحتاج صلاحية مسؤول وتثبيت Npcap عشان يلتقط البيانات، وموجه للمختصين."
+    },
+    "en": {
+      "what": "Network packet analyzer for capturing and inspecting traffic moving across your network card.",
+      "features": [
+        "Deep inspection of network protocols",
+        "Filters to isolate specific hosts or ports",
+        "Troubleshooting tool for connection bugs"
+      ],
+      "forWho": "Network engineers, developers, and security students.",
+      "tip": "Installs Npcap for packet capture; intended for technical troubleshooting."
+    }
+  },
+  "PuTTY.PuTTY": {
+    "ar": {
+      "what": "أداة صغيرة ومعروفة للاتصال بالسيرفرات وأجهزة الشبكة عبر SSH وTelnet والمنفذ التسلسلي.",
+      "features": [
+        "اتصال SSH آمن بالسيرفرات والراوترات",
+        "حفظ بيانات السيرفرات للوصول السريع",
+        "يدعم الاتصال عبر المنفذ التسلسلي Serial"
+      ],
+      "forWho": "مديري السيرفرات وفنيي الشبكات والمطورين.",
+      "tip": "Windows فيه أمر ssh جاهز بالطرفية، لكن PuTTY للحين مفيد للـ Serial والجلسات المحفوظة."
+    },
+    "en": {
+      "what": "Classic small client for connecting to servers and network gear over SSH, Telnet, or serial.",
+      "features": [
+        "Secure SSH terminal access to servers",
+        "Saves host profiles for quick reconnect",
+        "Supports serial COM port connections"
+      ],
+      "forWho": "Admins, network techs, and developers managing servers.",
+      "tip": "Windows now has built-in ssh, though PuTTY remains handy for serial ports and saved hosts."
+    }
+  },
+  "WinSCP.WinSCP": {
+    "ar": {
+      "what": "برنامج لنقل الملفات بين جهازك والسيرفرات بأمان عبر SFTP وFTP بواجهة سحب وإفلات.",
+      "features": [
+        "دعم SFTP وSCP وFTP وWebDAV",
+        "مقارنة ومزامنة مجلدات الجهاز والسيرفر",
+        "يتكامل مع PuTTY لفتح طرفية مباشرة"
+      ],
+      "forWho": "المطورين ومشرفي المواقع واللي يرفعون ملفات على سيرفرات.",
+      "tip": "تأكد تختار SFTP أو FTPS دايماً بدل FTP العادي عشان تكون كلمة المرور مشفرة."
+    },
+    "en": {
+      "what": "Graphical file transfer client for moving files to servers via SFTP, SCP, and FTP.",
+      "features": [
+        "Supports SFTP, SCP, FTP, and WebDAV",
+        "Syncs local and remote project folders",
+        "Launches PuTTY directly for server shells"
+      ],
+      "forWho": "Web developers and admins managing remote server files.",
+      "tip": "Prefer SFTP or FTPS over plain FTP so passwords and files stay encrypted."
+    }
+  },
+  "Tailscale.Tailscale": {
+    "ar": {
+      "what": "شبكة خاصة افتراضية تربط أجهزتك ببعض كأنها على شبكة منزلية وحدة، حتى لو كنت برا البيت.",
+      "features": [
+        "ربط مباشر ومشفر بين أجهزتك بدون فتح بورتات",
+        "وصول آمن لجهازك أو ملفاتك من أي مكان",
+        "يعمل على أغلب الأنظمة بتقنية WireGuard"
+      ],
+      "forWho": "اللي يبون يدخلون على جهازهم أو سيرفرهم بالبيت من أي مكان.",
+      "tip": "يحتاج تسجيل دخول بحساب (مثل Google أو GitHub)، ومجاني للاستخدام الشخصي."
+    },
+    "en": {
+      "what": "Mesh VPN that links your own devices together securely as if on one private home network.",
+      "features": [
+        "Connects devices without router port forwarding",
+        "Encrypted links built on WireGuard",
+        "Easy remote access across PC and mobile"
+      ],
+      "forWho": "Users accessing home PCs, NAS, or dev servers remotely.",
+      "tip": "Requires signing in with an account; free for personal use on small device counts."
+    }
+  },
+  "Proton.ProtonVPN": {
+    "ar": {
+      "what": "خدمة VPN تركز على الخصوصية وتشفير اتصالك بالإنترنت مع خطة مجانية بدون حد بيانات.",
+      "features": [
+        "تشفير الاتصال وإخفاء عنوان IP الحقيقي",
+        "خطة مجانية بدون إعلانات أو سقف بيانات",
+        "مفتاح قطع تلقائي Kill Switch للحماية"
+      ],
+      "forWho": "اللي يبون حماية إضافية خصوصاً على شبكات Wi-Fi العامة.",
+      "tip": "يحتاج حساب Proton؛ الباقة المجانية تعطيك عدد دول محدود وسرعة ممكن تقل وقت الزحمة."
+    },
+    "en": {
+      "what": "Privacy-focused VPN that encrypts your internet traffic with a no-cap free tier.",
+      "features": [
+        "Encrypts traffic and masks your IP address",
+        "Free plan with no ads or data limit",
+        "Includes a Kill Switch and open-source apps"
+      ],
+      "forWho": "People securing connections on public Wi-Fi or browsing.",
+      "tip": "Needs a Proton account; the free plan limits server countries and may slow during peak hours."
+    }
+  },
+  "Malwarebytes.Malwarebytes": {
+    "ar": {
+      "what": "برنامج فحص وإزالة البرامج الضارة والبرمجيات المزعجة اللي ممكن يفوتها الحماية العادية.",
+      "features": [
+        "فحص يدوي قوي للفيروسات وملفات التجسس",
+        "يكشف الإضافات والبرامج المزعجة PUPs",
+        "يعمل كفحص إضافي بجانب Windows Defender"
+      ],
+      "forWho": "اللي يشكون إن جهازهم مصاب أو يبون فحص أمان ثاني.",
+      "tip": "النسخة المجانية للفحص اليدوي بس؛ الحماية المستمرة بالخلفية مدفوعة بعد الفترة التجريبية."
+    },
+    "en": {
+      "what": "Malware scanner and removal tool that catches threats and junk software missed by defaults.",
+      "features": [
+        "Strong on-demand malware and spyware scan",
+        "Detects unwanted adware and PUP bundles",
+        "Works alongside Windows Defender safely"
+      ],
+      "forWho": "Anyone checking a suspicious PC for malware.",
+      "tip": "Free version is on-demand scanning only; real-time protection requires a paid plan after trial."
+    }
+  },
+  "Malwarebytes.AdwCleaner": {
+    "ar": {
+      "what": "أداة صغيرة وسريعة تنظف المتصفح والجهاز من الإعلانات المنبثقة وأشرطة الأدوات المزعجة.",
+      "features": [
+        "يزيل برامج الإعلانات Adware والبرامج المزعجة",
+        "يفحص اختصارات وإعدادات المتصفح المعدلة",
+        "يعمل بدون تثبيت تقليدي ويخلص بسرعة"
+      ],
+      "forWho": "اللي طلع عندهم إعلانات غريبة أو تغيرت صفحة المتصفح.",
+      "tip": "يطلب إعادة تشغيل الجهاز غالباً بعد التنظيف؛ احفظ شغلك قبل الفحص."
+    },
+    "en": {
+      "what": "Small cleanup tool that removes adware, pop-ups, and unwanted browser toolbars quickly.",
+      "features": [
+        "Removes adware and pre-installed junkware",
+        "Cleans hijacked browser settings",
+        "Lightweight scan with no permanent install"
+      ],
+      "forWho": "PCs showing weird pop-ups or hijacked browser pages.",
+      "tip": "Usually needs a reboot after cleanup, so save open work before running it."
+    }
+  },
+  "Emsisoft.EmergencyKit": {
+    "ar": {
+      "what": "حزمة فحص فيروسات محمولة تقدر تشغّلها حتى من فلاشة USB لتنظيف الأجهزة المصابة.",
+      "features": [
+        "يعمل بمحركي فحص معاً لاكتشاف تهديدات أكثر",
+        "محمول بالكامل ولا يترك تثبيت على النظام",
+        "يناسب الفحص بدون إنترنت بعد تحديث القاعدة"
+      ],
+      "forWho": "الفنيين واللي يبون أداة فحص ثانية للأجهزة المشبوهة.",
+      "tip": "مجاني للاستخدام الشخصي فقط؛ الاستخدام التجاري ومراكز الصيانة يتطلب ترخيص مدفوع."
+    },
+    "en": {
+      "what": "Portable malware scanner you can extract and run even from a USB drive on infected PCs.",
+      "features": [
+        "Dual-engine scanning for broad detection",
+        "Zero installation footprint on Windows",
+        "Supports offline scans after updating"
+      ],
+      "forWho": "Users needing a portable second-opinion malware scan.",
+      "tip": "Free for private personal use only; repair shops and businesses require a paid license."
+    }
+  },
+  "Microsoft.SafetyScanner": {
+    "ar": {
+      "what": "أداة فحص سريعة رسمية من Microsoft تُشغّل عند الحاجة لإزالة الفيروسات من جهاز مشبوه.",
+      "features": [
+        "خيارات فحص سريع أو كامل أو مخصص",
+        "ما تتثبت وما تتعارض مع برنامج الحماية",
+        "تستخدم قواعد تعريفات Microsoft المحدثة"
+      ],
+      "forWho": "اللي يبون فحص إضافي مباشر من Microsoft وقت الشك.",
+      "tip": "النسخة المحملة تنتهي صلاحيتها بعد عدة أيام ولازم تنزّل نسخة أحدث لو احتجتها مرة ثانية."
+    },
+    "en": {
+      "what": "Official on-demand virus scanner from Microsoft for checking a potentially infected PC.",
+      "features": [
+        "Quick, full, and custom folder scans",
+        "Runs standalone without installing",
+        "Uses current Microsoft Defender signatures"
+      ],
+      "forWho": "Anyone wanting a quick extra scan from Microsoft.",
+      "tip": "Each download expires after a short time, so download a fresh copy for later scans."
+    }
+  },
+  "Microsoft.Sysinternals.Autoruns": {
+    "ar": {
+      "what": "أداة رسمية من Microsoft تعرض كل شي يشتغل تلقائياً مع Windows وتسمح لك توقفه بأمان.",
+      "features": [
+        "يكشف برامج التشغيل التلقائي والخدمات المخفية",
+        "يعطل العنصر بدون حذفه لتقدر ترجعه لاحقاً",
+        "تكامل مع VirusTotal لفحص الملفات المشبوهة"
+      ],
+      "forWho": "الفنيين واللي يحققون في بطء الإقلاع أو برامج غريبة.",
+      "tip": "لا تعطل عناصر ما تعرفها خصوصاً من Microsoft لأن ممكن تمنع بعض وظائف النظام."
+    },
+    "en": {
+      "what": "Microsoft Sysinternals tool listing everything set to run at Windows startup or login.",
+      "features": [
+        "Shows startup apps, tasks, and services",
+        "Disable items safely so you can re-enable",
+        "Optional VirusTotal check on entries"
+      ],
+      "forWho": "Technicians diagnosing slow boots or persistent malware.",
+      "tip": "Avoid disabling unfamiliar Microsoft entries or you may break Windows features."
+    }
+  },
+  "Microsoft.Sysinternals.ProcessExplorer": {
+    "ar": {
+      "what": "بديل متقدم لمدير المهام Task Manager يعرض تفاصيل البرامج والملفات المفتوحة واستهلاكها.",
+      "features": [
+        "شجرة توضح أي برنامج شغّل العمليات الثانية",
+        "يعرض أي برنامج ماسك ملف أو مجلد معين",
+        "فحص سريع للعمليات المشبوهة عبر VirusTotal"
+      ],
+      "forWho": "الفنيين والمطورين واللي يشخصون مشاكل النظام.",
+      "tip": "أكثر تفصيلاً بكثير من Task Manager، لكن انتبه قبل إنهاء أي عملية تابعة للنظام."
+    },
+    "en": {
+      "what": "Advanced Task Manager showing process trees, loaded DLLs, and which app locks a file.",
+      "features": [
+        "Displays parent-child process hierarchy",
+        "Finds which app holds a locked file",
+        "Checks running files via VirusTotal"
+      ],
+      "forWho": "Technicians and developers debugging PC behavior.",
+      "tip": "Much deeper than Task Manager; be careful before ending critical system processes."
+    }
+  },
+  "Henry++.simplewall": {
+    "ar": {
+      "what": "أداة خفيفة تتحكم في Windows Filtering Platform وتسمح لك تمنع أي برنامج من دخول الإنترنت.",
+      "features": [
+        "تنبيه فوري قبل ما يتصل أي برنامج بالنت",
+        "قواعد سماح وحظر لكل برنامج بسهولة",
+        "خفيف جداً ومفتوح المصدر بدون تتبع"
+      ],
+      "forWho": "المستخدمين اللي يحبون يتحكمون بأي برنامج يوصل للإنترنت.",
+      "tip": "ممكن يزعجك بالتنبيهات أول يوم لين تسوي سماح لبرامجك الأساسية وتثبت قواعدك."
+    },
+    "en": {
+      "what": "Lightweight firewall tool using Windows Filtering Platform to block or allow app internet access.",
+      "features": [
+        "Alerts you when an app tries to connect",
+        "Simple allow or block list per executable",
+        "Open source with tiny memory usage"
+      ],
+      "forWho": "Users wanting strict control over outgoing app traffic.",
+      "tip": "Expect frequent prompts at first until you approve your normal apps and browsers."
+    }
+  },
+  "Anthropic.Claude": {
+    "ar": {
+      "what": "التطبيق الرسمي لـ Claude على سطح المكتب للمحادثة والكتابة والبرمجة وتحليل الملفات.",
+      "features": [
+        "وصول سريع لـ Claude باختصار من الكيبورد",
+        "رفع الملفات والصور ومناقشتها مباشرة",
+        "مزامنة المحادثات مع حسابك في الويب والجوال"
+      ],
+      "forWho": "اللي يستخدمون Claude للكتابة أو البرمجة أو البحث اليومي.",
+      "tip": "يحتاج حساب Anthropic واتصال إنترنت؛ الاستخدام المجاني له حد رسائل يومي."
+    },
+    "en": {
+      "what": "Official Claude desktop app for chat, writing, coding help, and analyzing uploaded files.",
+      "features": [
+        "Quick-launch shortcut over other windows",
+        "Upload documents and images to discuss",
+        "Syncs chats with your web and phone account"
+      ],
+      "forWho": "People using Claude for writing, coding, or research.",
+      "tip": "Requires an Anthropic account and internet; the free tier has usage caps."
+    }
+  },
+  "OpenAI.ChatGPT": {
+    "ar": {
+      "what": "التطبيق الرسمي لـ ChatGPT على Windows للمساعدة في الأسئلة والكتابة والبرمجة وتحليل الصور.",
+      "features": [
+        "نافذة سريعة تفتح باختصار كيبورد بأي وقت",
+        "مشاركة لقطات الشاشة والملفات للتحليل",
+        "مزامنة المحادثات مع الويب وتطبيق الجوال"
+      ],
+      "forWho": "مستخدمي ChatGPT اليوميين للعمل أو الدراسة أو البرمجة.",
+      "tip": "يحتاج حساب OpenAI واتصال إنترنت، وبعض الميزات المتقدمة تتطلب اشتراك مدفوع."
+    },
+    "en": {
+      "what": "Official ChatGPT Windows app for Q&A, writing, coding, and analyzing files or screenshots.",
+      "features": [
+        "Companion window triggered by shortcut",
+        "Attach files or screenshots directly",
+        "Syncs history across web and mobile apps"
+      ],
+      "forWho": "Anyone using ChatGPT daily for work or study.",
+      "tip": "Requires an OpenAI account and internet; some models and features require a paid plan."
+    }
+  },
+  "Ollama.Ollama": {
+    "ar": {
+      "what": "أداة تشغّل نماذج الذكاء الاصطناعي محلياً على جهازك بدون إنترنت أو اشتراكات شهرية.",
+      "features": [
+        "تحميل وتشغيل نماذج مفتوحة محلياً بأمر واحد",
+        "خصوصية كاملة لأن المحادثة ما تطلع من جهازك",
+        "يوفر API محلي لربطه مع برامج أخرى"
+      ],
+      "forWho": "المطورين واللي عندهم جهاز قوي ويبون AI محلي بدون إنترنت.",
+      "tip": "أداؤه يعتمد على حجم ذاكرة VRAM بالـ GPU والرام؛ ما له واجهة دردشة متكاملة لحاله."
+    },
+    "en": {
+      "what": "Runs open AI language models locally on your PC without cloud accounts or monthly fees.",
+      "features": [
+        "Downloads and runs open models via CLI",
+        "Keeps prompts private on your own machine",
+        "Local API for connecting other AI apps"
+      ],
+      "forWho": "Developers and users with capable PCs running local AI.",
+      "tip": "Speed depends heavily on GPU VRAM and RAM; it is a backend runner, not a full chat UI."
+    }
+  },
+  "ElementLabs.LMStudio": {
+    "ar": {
+      "what": "واجهة رسومية سهلة لتنزيل وتشغيل نماذج الذكاء الاصطناعي محلياً على جهازك بدون أوامر.",
+      "features": [
+        "البحث وتنزيل النماذج مع فحص توافق جهازك",
+        "واجهة دردشة كاملة تشتغل بدون إنترنت",
+        "خيار تشغيل خادم محلي لبرامج التطوير"
+      ],
+      "forWho": "اللي يبون يجربون AI محلي بواجهة بسيطة بدون Terminal.",
+      "tip": "النماذج الكبيرة تاخذ مساحة قرص ورام عالية، فأختَر نموذج يناسب حجم VRAM عندك."
+    },
+    "en": {
+      "what": "Graphical app for downloading and chatting with local AI models offline without CLI commands.",
+      "features": [
+        "Finds models and checks hardware fit",
+        "Built-in offline chat interface",
+        "Can run a local API server for dev tools"
+      ],
+      "forWho": "Anyone trying local AI models with an easy UI.",
+      "tip": "Model files are large and need plenty of VRAM or RAM to respond smoothly."
+    }
+  },
+  "Microsoft.VCRedist.2013.x64": {
+    "ar": {
+      "what": "ملفات تشغيل قديمة من Microsoft تحتاجها بعض الألعاب والبرامج 64-bit المبنية زمان؛ ما لها نافذة.",
+      "features": [
+        "تشغّل الألعاب والبرامج اللي تطلب VCRedist 2013",
+        "تمنع رسائل خطأ نقص MSVCR120.dll",
+        "تشتغل بالخلفية تلقائياً بدون واجهة"
+      ],
+      "forWho": "الأجهزة اللي تشغّل ألعاب أو برامج قديمة تطلبها.",
+      "tip": "إصدار قديم وما يتحدّث حالياً، لكن للحين تحتاجه بعض الألعاب الأقدم لأن الأحدث ما يغني عنه."
+    },
+    "en": {
+      "what": "Older Microsoft runtime needed by certain 64-bit games and apps; it has no window to open.",
+      "features": [
+        "Supports apps built with Visual C++ 2013",
+        "Fixes missing MSVCR120.dll startup errors",
+        "Works silently in the background"
+      ],
+      "forWho": "PCs running older games or apps that request it.",
+      "tip": "Legacy runtime kept because newer redistributables do not cover games built against this build."
+    }
+  },
+  "Microsoft.VCRedist.2013.x86": {
+    "ar": {
+      "what": "ملفات تشغيل قديمة 32-bit من Microsoft تحتاجها بعض الألعاب والبرامج القديمة؛ ما لها نافذة.",
+      "features": [
+        "تشغّل الألعاب والبرامج 32-bit القديمة",
+        "تعالج خطأ نقص ملف MSVCP120.dll",
+        "تشتغل بصمت بدون أي إعدادات"
+      ],
+      "forWho": "الأجهزة اللي تطلع فيها رسالة تطلب نسخة 2013 x86.",
+      "tip": "إصدار قديم؛ نزّله إذا عندك لعبة أو برنامج قديم يطلبه لأن الإصدار الأحدث ما يعوّضه."
+    },
+    "en": {
+      "what": "Older 32-bit Microsoft runtime required by some legacy games and apps; no window to open.",
+      "features": [
+        "Runs legacy 32-bit software safely",
+        "Fixes missing MSVCP120.dll launch errors",
+        "Runs silently without user interaction"
+      ],
+      "forWho": "PCs running older 32-bit games asking for it.",
+      "tip": "Legacy release still needed by older titles since newer Visual C++ packs do not replace it."
+    }
+  },
+  "Microsoft.VCRedist.2012.x64": {
+    "ar": {
+      "what": "ملفات تشغيل قديمة من Microsoft تحتاجها بعض الألعاب والبرامج 64-bit؛ ما لها نافذة تفتحها.",
+      "features": [
+        "توفر مكتبات Visual C++ 2012 لـ 64-bit",
+        "تمنع خطأ نقص MSVCR110.dll عند التشغيل",
+        "تعمل بالخلفية تلقائياً بدون واجهة"
+      ],
+      "forWho": "الأجهزة اللي تشغّل ألعاب أو أدوات قديمة تطلبها.",
+      "tip": "حزمة قديمة متوقفة، لكن بعض الألعاب الأقدم ما تشتغل بدونها حتى مع وجود الأحدث."
+    },
+    "en": {
+      "what": "Legacy 64-bit Microsoft runtime needed by certain older games and apps; no window to open.",
+      "features": [
+        "Provides Visual C++ 2012 64-bit files",
+        "Fixes missing MSVCR110.dll startup errors",
+        "Runs automatically in the background"
+      ],
+      "forWho": "PCs running older 64-bit games or tools.",
+      "tip": "Discontinued legacy pack still required by older programs that target this exact runtime."
+    }
+  },
+  "Microsoft.VCRedist.2012.x86": {
+    "ar": {
+      "what": "ملفات تشغيل قديمة 32-bit من Microsoft تحتاجها بعض الألعاب والبرامج القديمة؛ ما لها نافذة.",
+      "features": [
+        "توفر مكتبات Visual C++ 2012 لـ 32-bit",
+        "تصلّح خطأ نقص MSVCP110.dll بالتشغيل",
+        "لازمة لبعض الألعاب القديمة بدون واجهة"
+      ],
+      "forWho": "الأجهزة اللي تشغّل برامج أو ألعاب 32-bit قديمة.",
+      "tip": "إصدار قديم؛ احتفظ به فقط لو عندك لعبة أو برنامج يعتمد عليه."
+    },
+    "en": {
+      "what": "Legacy 32-bit Microsoft runtime required by older games and utilities; no window to open.",
+      "features": [
+        "Provides Visual C++ 2012 32-bit files",
+        "Resolves missing MSVCP110.dll errors",
+        "Works invisibly in the background"
+      ],
+      "forWho": "PCs running legacy 32-bit games and utilities.",
+      "tip": "Legacy release kept only for older software built against it, as newer packs do not cover it."
+    }
+  },
+  "Microsoft.VCRedist.2010.x64": {
+    "ar": {
+      "what": "ملفات تشغيل قديمة جداً 64-bit من Microsoft تحتاجها ألعاب وبرامج كلاسيكية؛ ما لها نافذة.",
+      "features": [
+        "توفر مكتبات Visual C++ 2010 لـ 64-bit",
+        "تمنع خطأ نقص MSVCR100.dll وقت الفتح",
+        "تشتغل تلقائياً بالخلفية عند الحاجة"
+      ],
+      "forWho": "اللي يشغّلون ألعاب قديمة أو برامج قديمة تطلبها.",
+      "tip": "حزمة قديمة غير مطورة حالياً؛ للحين ضرورية لكثير من الألعاب القديمة الكلاسيكية."
+    },
+    "en": {
+      "what": "Very old 64-bit Microsoft runtime required by classic games and software; no window to open.",
+      "features": [
+        "Supplies Visual C++ 2010 64-bit files",
+        "Fixes missing MSVCR100.dll launch errors",
+        "Runs silently with no user interface"
+      ],
+      "forWho": "PCs running classic 64-bit games or legacy apps.",
+      "tip": "Legacy unsupported release, still needed because older games will not use newer runtimes."
+    }
+  },
+  "Microsoft.VCRedist.2010.x86": {
+    "ar": {
+      "what": "ملفات تشغيل قديمة جداً 32-bit من Microsoft تحتاجها ألعاب كلاسيكية كثيرة؛ ما لها نافذة.",
+      "features": [
+        "توفر مكتبات Visual C++ 2010 لـ 32-bit",
+        "تعالج خطأ نقص ملف MSVCP100.dll",
+        "تعمل بالخلفية بصمت بدون إعدادات"
+      ],
+      "forWho": "اللي يشغّلون ألعاب أو برامج كلاسيكية 32-bit.",
+      "tip": "إصدار قديم؛ مهم إذا كنت ترجع لألعاب قديمة لأن الحزم الأحدث ما تعوض ملفاته."
+    },
+    "en": {
+      "what": "Very old 32-bit Microsoft runtime required by many classic PC games; no window to open.",
+      "features": [
+        "Supplies Visual C++ 2010 32-bit files",
+        "Fixes missing MSVCP100.dll startup errors",
+        "Runs quietly with no window or settings"
+      ],
+      "forWho": "PCs running older classic 32-bit games.",
+      "tip": "Legacy release still required by older titles since newer Visual C++ packs omit these files."
+    }
+  },
+  "Microsoft.DirectX": {
+    "ar": {
+      "what": "حزمة ملفات DirectX القديمة اللي تحتاجها الألعاب الكلاسيكية عشان تعرض الرسوم والصوت؛ ما لها نافذة.",
+      "features": [
+        "توفر ملفات مثل d3dx9 وxinput القديمة",
+        "تشغّل الألعاب الأقدم على Windows 10 و11",
+        "تتثبت بصمت بدون تغيير DirectX الحديث"
+      ],
+      "forWho": "اللاعبين اللي يشغّلون ألعاب قديمة وتطلع لهم أخطاء DLL.",
+      "tip": "حزمة قديمة متوقفة؛ Windows 11 فيه DirectX حديث بس الألعاب الكلاسيكية للحين تحتاجها."
+    },
+    "en": {
+      "what": "Legacy DirectX runtime files that older games need for graphics and audio; no window to open.",
+      "features": [
+        "Adds older d3dx9, d3dx10, and xinput files",
+        "Helps classic games launch on modern Windows",
+        "Installs without altering modern DirectX"
+      ],
+      "forWho": "Gamers playing older titles that throw missing DLL errors.",
+      "tip": "Legacy pack no longer updated; still needed because modern Windows omits these older files."
+    }
+  }
+}

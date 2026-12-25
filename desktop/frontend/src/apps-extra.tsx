@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowUpRight, Briefcase, Check, Clapperboard, Gamepad2, Plus, Wrench } from 'lucide-react';
-import type { Catalog, Translate } from './apps';
+import { ArrowUpRight, Briefcase, Check, Clapperboard, Gamepad2, Play, Plus, ShieldCheck, Wrench } from 'lucide-react';
+import type { Catalog, Tool, Translate } from './apps';
 import { native } from './bridge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from './components/alert-dialog';
 
@@ -19,11 +19,11 @@ const bundles: { id: string; name: Pair; hint: Pair; Icon: typeof Wrench; apps: 
 
 export function Bundles({ apps, queue, rtl, add }: { apps: Catalog['apps']; queue: string[]; rtl: boolean; add: (ids: string[]) => void }) {
   const pick = (pair: Pair) => pair[rtl ? 1 : 0];
-  return <div className="app-bundles">{bundles.map(({ id, name, hint, Icon, apps: wanted }) => {
+  return <div className="app-bundles"><span>{rtl ? 'قوائم جاهزة' : 'Starting lists'}</span>{bundles.map(({ id, name, hint, Icon, apps: wanted }) => {
     const ids = wanted.filter(value => apps.some(app => app.id === value));
     const all = ids.length > 0 && ids.every(value => queue.includes(value));
-    return <button key={id} type="button" className="app-bundle" data-bundle={id} data-added={all || undefined} disabled={all || !ids.length} onClick={() => add(ids)}>
-      <Icon className="size-5" aria-hidden="true" /><span><strong>{pick(name)}</strong><small>{pick(hint)}</small></span>
+    return <button key={id} type="button" className="app-bundle" title={pick(hint)} data-bundle={id} data-added={all || undefined} disabled={all || !ids.length} onClick={() => add(ids)}>
+      <Icon className="size-4" aria-hidden="true" /><strong>{pick(name)}</strong>
       <em>{all ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}<bdi>{ids.length}</bdi></em>
     </button>;
   })}</div>;
@@ -62,5 +62,42 @@ export function OfficialLinks({ rtl, t }: { rtl: boolean; t: Translate }) {
       <AlertDialogHeader><AlertDialogTitle><bdi>{asked.name}</bdi></AlertDialogTitle><AlertDialogDescription>{pick(asked.warn!)}</AlertDialogDescription></AlertDialogHeader>
       <AlertDialogFooter><AlertDialogCancel>{t('DesktopCancel')}</AlertDialogCancel><AlertDialogAction onClick={() => open(asked.id)}>{rtl ? 'افتح الصفحة' : 'Open page'}</AlertDialogAction></AlertDialogFooter>
     </AlertDialogContent>}</AlertDialog>
+  </section>;
+}
+
+const toolText: Record<string, Pair> = {
+  PresentMon: ['Records frame times. Included with Barq', 'يسجّل زمن الفريمات. مرفق مع Barq'],
+  Autoruns: ['Shows everything that starts with Windows', 'يعرض كل شي يشتغل مع Windows'],
+  ProcessExplorer: ['A deeper Task Manager from Microsoft', 'مدير مهام أعمق من Microsoft'],
+  Ooshutup: ['Windows privacy switches', 'مفاتيح خصوصية Windows'],
+  CrystalDiskInfo: ['Drive health, without installing', 'صحة القرص بدون تثبيت'],
+  UsbTreeView: ['Shows what each USB port is connected to', 'يعرض وش موصول بكل منفذ USB'],
+  LibreHardwareMonitor: ['Temperatures, fans and voltages', 'الحرارة والمراوح والفولت'],
+  WizTree: ['Finds what fills the disk', 'يكشف وش ماكل مساحة القرص'],
+};
+type Act = <T>(operation: () => Promise<T>, success?: (value: T) => void, failure?: string) => Promise<void>;
+
+export function PortableTools({ tools, rtl, t, busy, act, notify }: { tools: Tool[]; rtl: boolean; t: Translate; busy: boolean; act: Act; notify: (key: string) => void }) {
+  const [help, setHelp] = useState('');
+  const run = (tool: Tool, command: string) => {
+    setHelp('');
+    void act(() => native<{ status?: string; text?: string } | null>('tool', command, [tool.id]), result => {
+      if (result?.text) setHelp(result.text);
+      if (result?.status) notify(result.status);
+    });
+  };
+  return <section className="official-links portable-tools">
+    <header><h2>{rtl ? 'أدوات تشتغل بدون تثبيت' : 'Tools that run without installing'}</h2>
+      <p>{rtl ? 'تنزّلها من ناشرها وتفتحها على طول. مناسبة لجهاز عميل ما تبي تترك فيه شي.' : 'Download from the publisher and open. Good for a customer PC where nothing should stay behind.'}</p></header>
+    <div>{tools.map(tool => <article key={tool.id} data-tool={tool.id}>
+      <span><bdi dir="ltr">{tool.name}</bdi><small>{toolText[tool.id]?.[rtl ? 1 : 0]}</small>{tool.id === 'WizTree' && <small>{t('PortableWizTreeLicense')}</small>}</span>
+      <div>
+        {tool.mode === 'Bundled' && <button type="button" disabled={busy} onClick={() => run(tool, 'Verify')}><ShieldCheck size={14} aria-hidden="true" />{rtl ? 'تحقّق' : 'Verify'}</button>}
+        {tool.mode !== 'Page' && <button type="button" disabled={busy} title={t(tool.mode === 'Bundled' ? 'PortableCliHelp' : 'PortableChoose')} onClick={() => run(tool, 'Run')}><Play size={14} aria-hidden="true" />{tool.mode === 'Bundled' ? (rtl ? 'الأوامر' : 'Commands') : (rtl ? 'شغّل' : 'Run')}</button>}
+        {tool.guide && <button type="button" disabled={busy} onClick={() => run(tool, 'OpenGuide')}>{t(tool.id === 'WizTree' ? 'PortableLicense' : 'PortableUndo')}</button>}
+        <button type="button" disabled={busy} title={t('PortablePage')} onClick={() => run(tool, 'OpenPage')}>{rtl ? 'الموقع' : 'Site'}<ArrowUpRight size={14} aria-hidden="true" /></button>
+      </div>
+    </article>)}</div>
+    {help && <pre dir="ltr">{help}</pre>}
   </section>;
 }

@@ -163,7 +163,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
       return
     }
     if(action==='language'&&(window.persistLang||sessionStorage.getItem('fixtureLanguage')))sessionStorage.setItem('fixtureLanguage',value)
-    const result={systemRecords:window.records??[],systemInspect:{token:'fixture'},tweaksCatalog:tweaks,tweakRecoverySelection:['GameMode'],tweakInspect:{token:'A'.repeat(64),current:'Value:Off',options:[{value:'On',label:'Value:On'}],hasRecovery:false,canRestore:false,recovery:null,context:null},bootstrap:{language:sessionStorage.getItem('fixtureLanguage')||'ar',catalog:{apps,tools:[]}},runStatus:{status:'',run:null,retryIds:[]},readiness:{client:'WingetClientResponded',source:'WingetSourceResponded'},language:true,openList:{apps:[apps[1]]}}[action]
+    const result={systemRecords:window.records??[],systemInspect:{token:'fixture'},tweaksCatalog:tweaks,tweakRecoverySelection:['GameMode'],tweakInspect:{token:'A'.repeat(64),current:'Value:Off',options:[{value:'On',label:'Value:On'}],hasRecovery:false,canRestore:false,recovery:null,context:null},bootstrap:{language:sessionStorage.getItem('fixtureLanguage')||'ar',catalog:{apps,tools:[{id:'PresentMon',name:'PresentMon CLI',mode:'Bundled',version:'2.3.1 x64'},{id:'Autoruns',name:'Autoruns',mode:'Local',version:'14.3 x64'},{id:'WizTree',name:'WizTree Portable',mode:'Page',guide:'x'}]}},runStatus:window.fixtureRun?structuredClone(window.fixtureRun):{status:'',run:null,retryIds:[]},readiness:{client:'WingetClientResponded',source:'WingetSourceResponded'},language:true,openList:{apps:[apps[1]]}}[action]
     queueMicrotask(()=>receive({data:{id,result}}))
    }
   }
@@ -395,13 +395,16 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
    if(img.naturalWidth!==64 || img.naturalHeight!==64) throw Error(img.src)
    return decodeURIComponent(new URL(img.src).pathname)
   })))
-  assert.deepEqual(files,apps.filter(app=>app.hasIcon).map(app=>'/app-icons/'+app.id+'.png'))
+  assert.deepEqual(files.sort(),apps.filter(app=>app.hasIcon).map(app=>'/app-icons/'+app.id+'.png').sort())
  }
  await verifyArtwork('.program-card')
+ assert.equal(await p.locator('.program-group').count(),groups.length)
+ const info=JSON.parse(fs.readFileSync('src/app-info.json','utf8'))
+ assert.deepEqual(Object.keys(info).sort(),apps.map(app=>app.id).sort(),'every app has a description')
  const seen=new Set()
  for(let i=1;i<=groups.length;i++){
   await filters.nth(i).click()
-  const ids=await p.locator('.program-card code').allTextContents()
+  const ids=await p.locator('.program-card').evaluateAll(els=>els.map(e=>e.dataset.app))
   const group=apps.find(app=>app.id===ids[0])?.category
   assert(group && !seen.has(group))
   seen.add(group)
@@ -411,7 +414,10 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  }
  await filters.first().click()
  await click('.program-card .catalog-app')
- await click('.program-sheet .actions button:nth-child(2)')
+ await el('.app-info-what').waitFor()
+ assert.equal(await p.locator('.app-info li').count(),3)
+ await shot('DesktopAppSheet')
+ await click('.program-sheet .program-install')
  await el('[role=alertdialog]').waitFor()
  await p.keyboard.press('Escape')
  await el('.program-sheet').waitFor()

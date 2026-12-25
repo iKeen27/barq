@@ -7,12 +7,14 @@ import { Overview } from './overview';
 import { Links } from './handoff';
 import { FileText } from 'lucide-react';
 import { ClientReport } from './report';
-import { MotionConfig } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import { native } from './bridge';
 import './styles.css';
 import './barq.css';
 // Apps shares the search field and filter counts, so these load with the shell.
 import './tweaks.css';
+import './apps.css';
+import './life.css';
 import { PanelLeft, Layers, LayoutGrid } from 'lucide-react';
 import { Preferences, Intro, usePreferences } from './preferences';
 import { LimitedMotion, useProximity } from './display';
@@ -156,6 +158,7 @@ function App() {
       if (value === 'TweaksTab') setVisitedTweaks(true);
       if (value === 'MaintenanceTab') setVisitedMaintenance(true);
     }} dir={rtl ? 'rtl' : 'ltr'} activationMode="manual" className={'app-shell' + (folded ? ' folded' : '')}>
+      <div className="aurora" aria-hidden="true"><i /><i /></div>
       <aside className="app-sidebar">
         <div className="sidebar-top">
           <div className="brand-row">
@@ -174,6 +177,7 @@ function App() {
               const labelText = resources.AppsTab || key in desktopStrings ? t(key) : key.replace('Tab', '');
               return (
                 <TabsTrigger key={key} value={key} title={labelText} aria-label={labelText}>
+                  {tab === key && <motion.span layoutId="nav-glide" className="nav-glide" aria-hidden="true" transition={limited ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36 }} />}
                   <Icon className="size-4 shrink-0" aria-hidden="true" />
                   <span className="nav-label">{labelText}</span>
                 </TabsTrigger>

@@ -35,7 +35,22 @@ internal sealed class BarqWindow : Form
         MinimumSize = new Size(720, 500);
         BackColor = view.DefaultBackgroundColor;
         Controls.Add(view);
+        HandleCreated += (_, _) => PaintTitleBar(true);
         Shown += async (_, _) => await OpenAsync();
+    }
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
+    // Windows draws the title bar, so it takes the page colors. Windows 10 ignores the exact colors and keeps the dark mode part.
+    private object? PaintTitleBar(bool dark)
+    {
+        Set(20, dark ? 1 : 0);
+        Set(35, ColorTranslator.ToWin32(ColorTranslator.FromHtml(dark ? "#16140F" : "#F1F0EC")));
+        Set(36, ColorTranslator.ToWin32(ColorTranslator.FromHtml(dark ? "#E4E4E8" : "#22232A")));
+        Set(34, ColorTranslator.ToWin32(ColorTranslator.FromHtml(dark ? "#2C2A24" : "#D3D2CC")));
+        return null;
+        void Set(int attribute, int value) => DwmSetWindowAttribute(Handle, attribute, ref value, sizeof(int));
     }
 
     private async Task OpenAsync()
@@ -129,7 +144,7 @@ internal sealed class BarqWindow : Form
         if (request is null || request.Id <= 0)
             return;
 
-        var serial = request.Action is not ("bootstrap" or "runStatus" or "readiness" or "resourceSample" or "overviewRead" or "overviewReference" or "tweaksCatalog" or "tweakInspect" or "tweakStates" or "healthRead" or "dnsInspect" or "dnsList" or "systemRecords" or "systemHistory");
+        var serial = request.Action is not ("bootstrap" or "windowTheme" or "runStatus" or "readiness" or "resourceSample" or "overviewRead" or "overviewReference" or "tweaksCatalog" or "tweakInspect" or "tweakStates" or "healthRead" or "dnsInspect" or "dnsList" or "systemRecords" or "systemHistory");
         if (serial && operating)
         {
             Reply(new { request.Id, error = "busy" });
@@ -140,6 +155,7 @@ internal sealed class BarqWindow : Form
         {
             var result = request.Action switch
             {
+                "windowTheme" => PaintTitleBar(request.Value != "light"),
                 "resourceSample" => await monitor.SampleAsync(),
                 "overviewRead" => await overview.ReadAsync(request.Value),
                 "overviewReference" => overview.Compare(),

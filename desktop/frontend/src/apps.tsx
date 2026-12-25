@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -9,21 +9,24 @@ import {
   RefreshCw,
   Save,
   Search,
-  Trash2,
-  Wrench, LayoutGrid, List, Plus, ChevronUp,
+  Trash2, LayoutGrid, List, Plus, ChevronUp,
+  Globe, Gamepad2, Cpu, Clapperboard, MessageCircle, Briefcase, Wrench, LifeBuoy, Sparkles, CodeXml, ListPlus, ListMinus,
 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from './components/alert-dialog';
 import { Checkbox } from './components/checkbox';
 import { Input } from './components/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './components/table';
-import { useDisplayChoice } from './display';
+import { LimitedMotion, useDisplayChoice } from './display';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from './components/sheet';
 import { native } from './bridge';
-import { Bundles, OfficialLinks } from './apps-extra';
+import { Bundles, OfficialLinks, PortableTools } from './apps-extra';
+import { AppInfo } from './app-sheet';
+import { RunStrip, type Run } from './app-run';
+import { NumberTicker } from './components/number-ticker';
+import { flyTo } from './fly';
 
 type AppEntry = { id: string; name: string; category: string; source: string; hasIcon?: boolean; note?: 'Personal' | 'Paid' | 'Old' };
-type Tool = { id: string; name: string; mode: 'Local' | 'Page' | 'Bundled'; version?: string; guide?: string };
-type Run = { status: string; networkAvailable?: boolean | null; retryIds: string[]; run: null | { id: string; action: string; rows: { id: string; installed: string; outcome: string; operationCode: number | null; listCode: number | null }[] } };
+export type Tool = { id: string; name: string; mode: 'Local' | 'Page' | 'Bundled'; version?: string; guide?: string };
 type Readiness = { client: string; source: string };
 const readinessBackoff = [2000, 5000, 10000];
 type Confirmation = { action: string; ids: string[]; runId?: string };
@@ -31,6 +34,8 @@ export type Catalog = { apps: AppEntry[]; tools: Tool[] };
 export type Translate = (key: string) => string;
 
 const categories = ['AppAll', 'AppBrowsers', 'AppGaming', 'AppHardware', 'AppMedia', 'AppChat', 'AppOffice', 'AppUtilities', 'AppRepair', 'AppAi', 'AppDev'];
+const categoryIcons: Record<string, typeof Globe> = { AppAll: LayoutGrid, AppBrowsers: Globe, AppGaming: Gamepad2, AppHardware: Cpu, AppMedia: Clapperboard,
+  AppChat: MessageCircle, AppOffice: Briefcase, AppUtilities: Wrench, AppRepair: LifeBuoy, AppAi: Sparkles, AppDev: CodeXml };
 const emptyRun: Run = { status: '', retryIds: [], run: null };
 const questions: Record<string, string> = { Install: 'WingetInstallQuestion', InstallBatch: 'WingetBatchQuestion', Uninstall: 'WingetUninstallQuestion', Retry: 'WingetRetryConfirm' };
 
@@ -66,8 +71,9 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
   const [updating, setUpdating] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation>();
   const [retrySelection, setRetrySelection] = useState<{ runId: string; ids: string[] }>();
-  const [toolId, setToolId] = useState(catalog.tools[0]?.id);
-  const [toolHelp, setToolHelp] = useState('');
+  const [hiddenRun, hideRun] = useState('');
+  const limited = useContext(LimitedMotion);
+  const rtl = document.dir === 'rtl';
   const reviewOrigin = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!active || selected || confirmation) return;
@@ -84,17 +90,19 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
   const searchMatches = catalog.apps.filter(app => `${app.name} ${app.id}`.toLowerCase().includes(searchQuery));
   const matches = searchMatches.filter(app => category === 'AppAll' || app.category === category);
   const app = catalog.apps.find(item => item.id === selected);
-  const tool = catalog.tools.find(item => item.id === toolId);
   const running = run.status === 'WingetRunRunning';
   const blocked = !!readiness && (readiness.client !== 'WingetClientResponded' || readiness.source === 'WingetSourceUnexpected');
   const readinessWarning = readiness && readiness.source !== 'WingetSourceResponded'
     ? readiness.client !== 'WingetClientResponded' ? readiness.client : readiness.source : '';
   const readinessOk = !checking && readiness?.source === 'WingetSourceResponded' && !readinessWarning;
+  const locked = busy || running || checking || blocked;
+  const groups = categories.slice(1).map(id => ({ id, items: matches.filter(item => item.category === id) })).filter(group => group.items.length);
   const retryIds = retrySelection?.runId === run.run?.id ? retrySelection?.ids ?? [] : run.retryIds;
 
   function appName(id: string) { return catalog.apps.find(item => item.id === id)?.name ?? id; }
 
-  function toggle(id: string) {
+  function toggle(id: string, from?: HTMLElement) {
+    if (from && !limited && !queue.includes(id)) flyTo(from.closest('.program-card')?.querySelector('.catalog-app > :first-child'), '.queue-panel');
     setQueue(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
   }
 
@@ -162,6 +170,8 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
         const next = await native<Run>('runStatus');
         if (cancelled) return;
         setRun(next);
+        // A finished run from an earlier session only returns when something still needs a retry.
+        if (first && next.run && next.status !== 'WingetRunRunning' && !next.retryIds.length) hideRun(next.run.id);
         // WebView can miss adapter events. Reuse the existing status poll.
         if (first || (next.networkAvailable != null && next.networkAvailable !== lastNetwork.current)) {
           setProbeDue({ at: Date.now() + (first ? 0 : 2000), attempt: 0 });
@@ -194,15 +204,6 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
     setConfirmation(request);
   }
 
-  function toolAction(command: string) {
-    if (!tool) return;
-    setToolHelp('');
-    void action(() => native<{ status?: string; text?: string } | null>('tool', command, [tool.id]), result => {
-      if (result?.text) setToolHelp(result.text);
-      if (result?.status) setNotice(result.status);
-    });
-  }
-
   return (
     <div className="apps-frame">
     <div className="apps-body">
@@ -210,21 +211,19 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
       <div className="work-heading">
         <div><h1>{t('AppsTab')}</h1><p>{t('AppsHint')}</p></div>
         <div className="actions">
-          <span
+          <button
             className={`readiness-pill ${readinessOk ? 'readiness-pill-ok' : readinessWarning ? 'readiness-pill-warn' : 'readiness-pill-idle'}`}
-            role="status"
+            title={rtl ? 'WinGet أداة Microsoft الرسمية اللي يثبّت Barq البرامج عن طريقها. اضغط لإعادة الفحص.' : 'WinGet is the Microsoft installer Barq uses. Select to check it again.'}
+            disabled={checking || busy || running} onClick={() => void checkReadiness()}
           >
             {readinessOk ? <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
               : readinessWarning ? <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
-                : <RefreshCw className="size-3.5 shrink-0" aria-hidden="true" />}
-            <span>
-              {checking ? t('WingetReadinessRunning')
-                : readinessWarning ? t(readinessWarning)
-                  : readiness?.source === 'WingetSourceResponded' ? t('WingetReadinessResponded')
-                    : t('InstallerStatus')}
-            </span>
-          </span>
-          <button className="secondary update-all" disabled={busy || running || checking || blocked} onClick={() => setUpdating(true)}>
+                : <RefreshCw className={`size-3.5 shrink-0 ${checking ? 'animate-spin' : ''}`} aria-hidden="true" />}
+            <span role="status">{checking ? (rtl ? 'أفحص التثبيت…' : 'Checking…')
+              : readinessOk ? (rtl ? 'التثبيت جاهز' : 'Ready to install')
+                : readinessWarning ? (rtl ? 'التثبيت متوقف' : 'Installs unavailable') : t('InstallerStatus')}</span>
+          </button>
+          <button className="secondary update-all" disabled={locked} onClick={() => setUpdating(true)}>
             <RefreshCw className="size-4" aria-hidden="true" />
             {t('AppUpdateAll')}
           </button>
@@ -235,10 +234,20 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
         </div>
       </div>
 
-      <Bundles apps={catalog.apps} queue={queue} rtl={document.dir === 'rtl'} add={ids => setQueue(current => [...new Set([...current, ...ids])])} />
+      {readinessWarning && readiness && <div className="installer-alert" role="status">
+        <AlertTriangle size={20} aria-hidden="true" />
+        <div><strong>{t(readinessWarning)}</strong><p>{readiness.client === 'WingetClientResponded' ? t(`${readinessWarning}Guidance`) : rtl ? 'WinGet أداة من Microsoft يثبّت Barq البرامج عن طريقها، وتجي مع تطبيق App Installer. حدّثه من Microsoft Store ثم أعد الفحص.' : 'WinGet is the Microsoft tool Barq installs apps with. It comes with App Installer. Update that from Microsoft Store, then check again.'}</p></div>
+        <div className="actions"><button className="secondary" disabled={checking || busy || running} onClick={() => void checkReadiness()}><RefreshCw className="size-3.5" aria-hidden="true" />{t('WingetReadinessCheck')}</button>
+          <button className="quiet" disabled={busy} onClick={() => void action(() => native('installerHelp'))}>{t('WingetInstallerHelp')}</button></div>
+      </div>}
+      {(run.status === 'WingetRunUnreadable' || run.run && run.run.id !== hiddenRun) && <RunStrip key={run.run?.id} run={run} running={running} limited={limited} rtl={rtl} t={t} name={appName}
+        retryIds={retryIds} setRetry={ids => setRetrySelection({ runId: run.run!.id, ids })} blocked={busy || checking || blocked}
+        retry={() => review({ action: 'Retry', ids: [...retryIds], runId: run.run!.id })} dismiss={() => hideRun(run.run!.id)} />}
+      <Bundles apps={catalog.apps} queue={queue} rtl={rtl} add={ids => setQueue(current => [...new Set([...current, ...ids])])} />
       <div className="apps-grid">
         <section className="catalog-panel" aria-label={t('WingetCatalog')}>
           <div className="catalog-toolbar overview-toolbar">
+            <i className="toolbar-back" aria-hidden="true" />
             <div className="catalog-controls">
               <div className="tweaks-search-wrap flex-1 min-w-44">
               <Search className="tweaks-search-icon" aria-hidden="true" />
@@ -271,34 +280,37 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
                     aria-pressed={category === item}
                     onClick={() => setCategory(item)}
                   >
-                    <span>{t(item)}</span>
+                    {(() => { const Icon = categoryIcons[item]; return <Icon size={14} aria-hidden="true" />; })()}<span>{t(item)}</span>
                     <span className="filter-pill-count"><bdi>{count}</bdi></span>
                   </button>
                 );
               })}
             </div>
           </div>
-          {!list ? <div className="programs">
-            {matches.map(item => {
-              const queued = queue.includes(item.id);
-              const label = t(queued ? 'WingetQueueRemove' : 'WingetQueueAdd');
-              return <article className="program-card" key={item.id} data-queued={queued}>
-                <button className="catalog-app" aria-haspopup="dialog" onClick={e => {origin.current = e.currentTarget; setSelected(item.id);}}>
-                  <AppIcon app={item} size={40} />
-                  <span><bdi>{item.name}</bdi><small>{t(item.category)}{item.note && <em className="app-note" title={t(`AppNote${item.note}`)}>{t(`AppNote${item.note}Short`)}</em>}</small></span>
-                </button>
-                <div className="card-base">
-                  <code dir="ltr">{item.id}</code>
-                  <span className="pick-program"><Checkbox checked={queued} onCheckedChange={() => toggle(item.id)} aria-label={label+' '+item.name} title={label}/>{!queued && <Plus size={16}/>}</span>
-                </div>
-              </article>
+          {!list ? <div className="program-groups" key={category}>
+            {groups.map(group => {
+              const Icon = categoryIcons[group.id];
+              return <section className="program-group" key={group.id} data-category={group.id} aria-label={t(group.id)}>
+                <header><Icon size={17} aria-hidden="true" /><h2>{t(group.id)}</h2><bdi>{group.items.length}</bdi><i aria-hidden="true" /></header>
+                <div className="programs">{group.items.map((item, index) => {
+                  const queued = queue.includes(item.id);
+                  const label = t(queued ? 'WingetQueueRemove' : 'WingetQueueAdd');
+                  return <article className="program-card" key={item.id} data-app={item.id} data-queued={queued} style={{ '--i': Math.min(index, 14) } as CSSProperties}>
+                    <button className="catalog-app" aria-haspopup="dialog" onClick={e => { origin.current = e.currentTarget; setSelected(item.id); }}>
+                      <AppIcon app={item} size={30} />
+                      <span><bdi>{item.name}</bdi>{item.note && <em className="app-note" title={t(`AppNote${item.note}`)}>{t(`AppNote${item.note}Short`)}</em>}</span>
+                    </button>
+                    <span className="pick-program"><Checkbox checked={queued} onCheckedChange={() => toggle(item.id, document.activeElement as HTMLElement)} aria-label={`${label} ${item.name}`} title={label} />{!queued && <Plus size={15} aria-hidden="true" />}</span>
+                  </article>;
+                })}</div>
+              </section>;
             })}
             {!matches.length && <p>{t('WingetNoMatch')}</p>}
           </div> : <div className="catalog-scroll">
             <Table>
-              <TableHeader><TableRow><TableHead className="w-12"><span className="sr-only">{t('WingetQueueAdd')}</span></TableHead><TableHead>{t('WingetCatalog')}</TableHead><TableHead className="category-column">{t('WingetCategory')}</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead className="w-12"><span className="sr-only">{t('WingetQueueAdd')}</span></TableHead><TableHead>{t('WingetCatalog')}</TableHead><TableHead className="category-column">{rtl ? 'الترخيص' : 'License'}</TableHead></TableRow></TableHeader>
               <TableBody>
-                {matches.map(item => (
+                {groups.flatMap(group => [<TableRow key={group.id} className="group-row"><TableCell colSpan={3}>{t(group.id)} <bdi>{group.items.length}</bdi></TableCell></TableRow>, ...group.items.map(item => (
                   <TableRow key={item.id} data-inspected={selected === item.id} data-queued={queue.includes(item.id)}>
                     <TableCell><Checkbox checked={queue.includes(item.id)} onCheckedChange={() => toggle(item.id)} aria-label={`${t(queue.includes(item.id) ? 'WingetQueueRemove' : 'WingetQueueAdd')} ${item.name}`} /></TableCell>
                     <TableCell>
@@ -307,9 +319,9 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
                         <span><bdi>{item.name}</bdi><small dir="ltr">{item.id}</small></span>
                       </button>
                     </TableCell>
-                    <TableCell className="category-column">{t(item.category)}</TableCell>
+                    <TableCell className="category-column">{item.note && t(`AppNote${item.note}Short`)}</TableCell>
                   </TableRow>
-                ))}
+                ))])}
                 {!matches.length && <TableRow><TableCell colSpan={3}>{t('WingetNoMatch')}</TableCell></TableRow>}
               </TableBody>
             </Table>
@@ -319,71 +331,28 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
 
       </div>
       <Sheet open={!!app} onOpenChange={open => {if (!open) setSelected('');}}>
-        {app && <SheetContent className="program-sheet" side={document.dir === 'rtl' ? 'left' : 'right'} onCloseAutoFocus={event => {event.preventDefault(); origin.current?.focus();}}>
-          <AppIcon app={app} size={52} />
-          <SheetTitle><bdi>{app.name}</bdi></SheetTitle>
-          <SheetDescription>{t(app.category)}{app.note && <> · {t(`AppNote${app.note}`)}</>}</SheetDescription>
-          <div className="id-row"><code dir="ltr">{app.id}</code><button className="quiet" aria-label={t('WingetCopyIdLabel')} onClick={() => void action(() => navigator.clipboard.writeText(app.id), () => setNotice('WingetIdCopied'), 'WingetIdCopyFailed')}><Copy className="size-3.5" aria-hidden="true" />{t('WingetCopyId')}</button></div>
-            <div className="actions">
-              <button className="secondary" disabled={busy || running || checking || blocked} onClick={() => perform({ action: 'Check', ids: [app.id] })}>{t('WingetCheck')}</button>
-              <button className="secondary" disabled={busy || running || checking || blocked} onClick={() => review({ action: 'Install', ids: [app.id] })}>{t('WingetInstall')}</button>
-              <button className="quiet" disabled={busy || running || checking || blocked} onClick={() => review({ action: 'Uninstall', ids: [app.id] })}>{t('WingetUninstall')}</button>
-            </div>
+        {app && <SheetContent className="program-sheet" side={rtl ? 'left' : 'right'} onCloseAutoFocus={event => {event.preventDefault(); origin.current?.focus();}}>
+          <div className="sheet-head"><AppIcon app={app} size={60} /><div>
+            <SheetTitle><bdi>{app.name}</bdi></SheetTitle>
+            <SheetDescription>{t(app.category)}{app.note && <> · {t(`AppNote${app.note}`)}</>}</SheetDescription></div></div>
+          <AppInfo id={app.id} rtl={rtl} />
+          <div className="sheet-actions">
+            <button className="primary shimmer program-install" disabled={locked} onClick={() => review({ action: 'Install', ids: [app.id] })}><Download size={17} aria-hidden="true" />{rtl ? 'ثبّت الآن' : 'Install now'}</button>
+            <button className="secondary" onClick={() => toggle(app.id)}>{queue.includes(app.id) ? <ListMinus size={16} aria-hidden="true" /> : <ListPlus size={16} aria-hidden="true" />}{t(queue.includes(app.id) ? 'WingetQueueRemove' : 'WingetQueueAdd')}</button>
+            <button className="secondary" disabled={locked} onClick={() => perform({ action: 'Check', ids: [app.id] })}><CheckCircle2 size={16} aria-hidden="true" />{rtl ? 'مثبّت عندي؟' : 'Is it installed?'}</button>
+            <button className="quiet" disabled={locked} onClick={() => review({ action: 'Uninstall', ids: [app.id] })}><Trash2 size={15} aria-hidden="true" />{rtl ? 'أزل البرنامج' : 'Uninstall'}</button>
+          </div>
           {readinessWarning && <p role="status">{t(readinessWarning)}</p>}
           {notice && <p role="status">{t(notice)}</p>}
+          <div className="id-row"><code dir="ltr">{app.id}</code><button className="quiet" aria-label={t('WingetCopyIdLabel')} onClick={() => void action(() => navigator.clipboard.writeText(app.id), () => setNotice('WingetIdCopied'), 'WingetIdCopyFailed')}><Copy className="size-3.5" aria-hidden="true" />{t('WingetCopyId')}</button></div>
         </SheetContent>}
       </Sheet>
 
       <div className="operation-status" role="status" aria-live="polite">
         {notice ? t(notice) : busy ? t('DesktopWorking') : ''}
       </div>
-      <OfficialLinks rtl={document.dir === 'rtl'} t={t} />
-      <div className="support-grid">
-        <div>
-          <details className="support-panel">
-            <summary>{t('InstallerStatus')}<span>{checking ? t('WingetReadinessRunning') : readiness?.source === 'WingetSourceResponded' ? t('WingetReadinessResponded') : ''}</span></summary>
-            {readiness && <><p>{t(readiness.client)}</p><p>{t(readiness.source)}</p></>}
-            <div className="actions">
-              <button className="secondary" disabled={checking || busy || running} onClick={() => void checkReadiness()}>
-                <RefreshCw className="size-3.5" aria-hidden="true" />
-                {t('WingetReadinessCheck')}
-              </button>
-              <button className="quiet" disabled={busy} onClick={() => void action(() => native('installerHelp'))}>{t('WingetInstallerHelp')}</button>
-            </div>
-          </details>
-          <section className="support-panel" aria-label={t('WingetRunHeading')}>
-            <h2>{t('WingetRunHeading')}</h2>
-            <p role="status">{run.status ? t(run.status) : t('DesktopNoRun')}</p>
-            {run.run && <>
-              <p>{t(`WingetRunAction${run.run.action}`)}</p>
-              {!!run.retryIds.length && !running && <p>{t('DesktopRetrySelection')}</p>}
-              <ul className="results-list">{run.run.rows.map(row => <li key={row.id}>
-                {!running && run.retryIds.includes(row.id) && <Checkbox aria-label={`${t('WingetRetry')} ${appName(row.id)}`} checked={retryIds.includes(row.id)} onCheckedChange={() => setRetrySelection({ runId: run.run!.id, ids: retryIds.includes(row.id) ? retryIds.filter(id => id !== row.id) : [...retryIds, row.id] })} />}
-                <div><bdi>{appName(row.id)}</bdi><small>{t(`WingetOutcome${!running && ['Pending', 'Working'].includes(row.outcome) ? 'Incomplete' : row.outcome}`)} · {t(`WingetInstalled${row.installed}`)}</small></div>
-                {row.operationCode !== null && <code dir="ltr">{row.operationCode}</code>}
-              </li>)}</ul>
-              {!!run.retryIds.length && !running && <button className="secondary" disabled={!retryIds.length || busy || checking || blocked} onClick={() => review({ action: 'Retry', ids: [...retryIds], runId: run.run!.id })}>{t('WingetRetry')}</button>}
-            </>}
-          </section>
-        </div>
-        <details className="support-panel">
-          <summary className="inline-flex items-center gap-2"><Wrench className="size-3.5 text-muted-foreground" aria-hidden="true" />{t('PortableTools')}</summary>
-          <select value={toolId} aria-label={t('PortableTools')} onChange={event => { setToolId(event.target.value); setToolHelp(''); }}>
-            {catalog.tools.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-          {tool && <>
-            {tool.version && <p><bdi>{tool.version}</bdi></p>}
-            {tool.id === 'WizTree' && <p>{t('PortableWizTreeLicense')}</p>}
-            <div className="actions">
-              {tool.mode === 'Bundled' && <button className="secondary" disabled={busy} onClick={() => toolAction('Verify')}>{t('DesktopVerifyTool')}</button>}
-              {tool.mode !== 'Page' && <button className="secondary" disabled={busy} onClick={() => toolAction('Run')}>{t(tool.mode === 'Bundled' ? 'PortableCliHelp' : 'PortableChoose')}</button>}
-              <button className="quiet" disabled={busy} onClick={() => toolAction('OpenPage')}>{t('PortablePage')}</button>
-              {tool.guide && <button className="quiet" disabled={busy} onClick={() => toolAction('OpenGuide')}>{t(tool.id === 'WizTree' ? 'PortableLicense' : 'PortableUndo')}</button>}
-            </div>
-            {toolHelp && <pre dir="ltr">{toolHelp}</pre>}
-          </>}
-        </details>
-      </div>
+      <PortableTools tools={catalog.tools} rtl={rtl} t={t} busy={busy} act={action} notify={setNotice} />
+      <OfficialLinks rtl={rtl} t={t} />
 
       <AlertDialog open={updating} onOpenChange={setUpdating}><AlertDialogContent>
         <AlertDialogHeader><AlertDialogTitle>{t('AppUpdateAll')}</AlertDialogTitle><AlertDialogDescription>{t('AppUpdateAllQuestion')}</AlertDialogDescription></AlertDialogHeader>
@@ -407,7 +376,7 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
     </div>
       {!!queue.length && <aside className="apps-rail">
           <section className="queue-panel" aria-label={t('WingetQueuedApps').replace('{0}', String(queue.length))}>
-            <button className="queue-toggle" aria-expanded={expanded} onClick={() => expand(!expanded)}><ChevronUp size={16}/>{t('WingetQueuedApps').replace('{0}', String(queue.length))}</button>
+            <button className="queue-toggle" aria-expanded={expanded} onClick={() => expand(!expanded)}><ChevronUp size={16}/><NumberTicker className="queue-count" value={queue.length} />{rtl ? 'في القائمة' : 'in the list'}</button>
             {expanded && <ul className="queue-list">{queue.map(id => <li key={id}><bdi>{appName(id)}</bdi><button className="quiet" aria-label={`${t('DesktopRemove')} ${appName(id)}`} onClick={() => toggle(id)}>{t('DesktopRemove')}</button></li>)}</ul>}
             <button className="primary" disabled={!queue.length || busy || running || checking || blocked} onClick={() => review({ action: 'InstallBatch', ids: [...queue] })}>
               <Download className="size-4" aria-hidden="true" />

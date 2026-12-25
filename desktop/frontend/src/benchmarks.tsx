@@ -1,65 +1,97 @@
-import {useState} from 'react';
-import {ArrowUpRight,ChevronDown} from 'lucide-react';
+import {useState,type CSSProperties} from 'react';
+import {ArrowUpRight,Check,ChevronDown,Equal,Gauge} from 'lucide-react';
 import {native} from './bridge';
 
-const tech='tech',cb='cb',epic='epic',cs='cs';
-const results=[
- {game:'Fortnite',setting:'HAGS',source:'MyPCbottleneck · Asif',url:'asif',avg:[271.8,197.3],low:[131.3,79.3],limited:true},
- {game:'CS2',setting:'HAGS',source:'9Erza · GitHub',url:cs,avg:[900.1,893.6],low:[287.8,285.3]},
- {game:'CS2',setting:'Game Mode',source:'9Erza · GitHub',url:cs,avg:[900.1,894.4],low:[287.8,284.7]}
-]
-const delta=([on,off]:number[])=>((off-on)*100/on).toFixed(1)+'%'
+type Pair=[string,string];
+type Source='tech'|'cb'|'gamestar'|'epic'|'cs'|'asif';
+type Row={label:Pair|string;off:number;on:number;source:Source;note?:Pair;approx?:boolean};
+type Group={title?:Pair;columns:[Pair,Pair];unit:string;lower?:boolean;rows:Row[]};
+type Study={id:string;question:Pair;verdict:'on'|'same'|'depends';answer:Pair;why:Pair;groups:Group[];limits:Pair};
+
+const sources:Record<Source,string>={tech:'TechSpot · 2020',cb:'ComputerBase · 2020',gamestar:'GameStar · 2021',epic:'Epic Games · 2021',cs:'9Erza · GitHub',asif:'MyPCbottleneck · Asif'};
+const states:[Pair,Pair]=[['Off','متوقف'],['On','مفعّل']];
+
+// One card per decision. Every measurement for a setting sits under a single answer, so two sources cannot read as two verdicts.
+const studies:Study[]=[
+ {id:'reflex',question:['Should I turn on NVIDIA Reflex?','أفعّل NVIDIA Reflex؟'],verdict:'on',
+  answer:['Yes, always','نعم، دائمًا'],
+  why:['It shortens the time between your click and the screen. The gain is large when the graphics card is struggling, and close to zero when the card is already fast. No test here got slower.',
+   'يقلّل الوقت بين ضغطتك وظهورها على الشاشة. الفرق كبير إذا كرت الشاشة هو اللي تعبان، وقريب من الصفر إذا الكرت أصلًا سريع. ما فيه ولا اختبار هنا صار أبطأ.'],
+  groups:[
+   {title:['The graphics card is the limit: clear gain','كرت الشاشة هو الحد: فرق واضح'],columns:states,unit:'ms',lower:true,rows:[
+    {label:'Fortnite · GTX 1650',off:73.9,on:44.3,source:'cb'},
+    {label:'Rainbow Six · GTX 1660 Super',off:22,on:18.8,source:'gamestar',note:['Reflex + Boost','Reflex + Boost']},
+    {label:'Apex Legends · GTX 1650',off:36.8,on:34.3,source:'cb'}]},
+   {title:['A fast card, or the processor is the limit: about the same','الكرت سريع أو المعالج هو الحد: نفس الشي تقريبًا'],columns:states,unit:'ms',lower:true,rows:[
+    {label:'Fortnite · RTX 3080',off:32.4,on:31.9,source:'cb'},
+    {label:'Rainbow Six · RTX 3080',off:14.4,on:14.1,source:'gamestar',note:['Reflex + Boost','Reflex + Boost']},
+    {label:'Fortnite · RTX 2060 · 400 FPS',off:14,on:14,source:'tech'},
+    {label:'Valorant · RTX 2060',off:13,on:13,source:'tech',approx:true}]}],
+  limits:['Click to display in milliseconds, without network delay. ComputerBase and GameStar used high details, TechSpot used low competitive settings. All use an i9-10900K class PC from 2020 and 2021.',
+   'الأرقام من الضغطة للشاشة بالمللي ثانية بدون تأخير النت. ComputerBase وGameStar استخدموا تفاصيل عالية، وTechSpot إعدادات تنافسية منخفضة. الأجهزة من 2020 و2021.']},
+ {id:'performance',question:['Should I use Performance Mode in Fortnite?','أستخدم Performance Mode في Fortnite؟'],verdict:'depends',
+  answer:['Yes on a weak PC','نعم إذا جهازك ضعيف'],
+  why:['On two laptops without a real graphics card, frames went up about two and a half times. It lowers image quality, so a strong PC may not need it.',
+   'على لابتوبين بدون كرت شاشة منفصل زادت الفريمات تقريبًا مرتين ونص. يقلّل جودة الصورة، فالجهاز القوي ممكن ما يحتاجه.'],
+  groups:[{columns:[['Low','Low'],['Performance','Performance']],unit:'FPS',rows:[
+    {label:'i5-8265U · UHD 620',off:24,on:61,source:'epic'},{label:'A10-5745M · HD 8610G',off:18,on:45,source:'epic'}]}],
+  limits:['Approximate Epic numbers from the alpha release at 720p. The current version behaves differently, so expect the direction, not the size.',
+   'أرقام تقريبية من Epic لنسخة Alpha بدقة 720p. النسخة الحالية تختلف، فخذ الاتجاه مو حجم الفرق.']},
+ {id:'hags',question:['Should I turn off HAGS?','أطفّي HAGS؟'],verdict:'on',
+  answer:['No, leave it on','لا، خلّه مفعّل'],
+  why:['HAGS lets the graphics card schedule its own work. Turning it off did not raise frames in either test.',
+   'HAGS يخلي كرت الشاشة ينظّم شغله بنفسه. تعطيله ما رفع الفريمات في أي اختبار من الاثنين.'],
+  groups:[{title:['Trusted: three runs on a fixed map','موثوق: 3 جولات على خريطة ثابتة'],columns:states,unit:'FPS',rows:[
+    {label:'CS2 · Avg',off:893.6,on:900.1,source:'cs'},{label:'CS2 · 1% Low',off:285.3,on:287.8,source:'cs'}]},
+   {title:['Weak evidence: hardware and run count not stated','دليل ضعيف: ما ذكر العتاد ولا عدد الجولات'],columns:states,unit:'FPS',rows:[
+    {label:'Fortnite · Avg',off:197.3,on:271.8,source:'asif'},{label:'Fortnite · 1% Low',off:79.3,on:131.3,source:'asif'}]}],
+  limits:['CS2 ran on a Ryzen 7 7800X3D and RX 9070 XT at 1280×960. Ignore the size of the Fortnite gap. Frame Generation needs HAGS on.',
+   'CS2 على Ryzen 7 7800X3D وRX 9070 XT بدقة 1280×960. تجاهل حجم فرق Fortnite. وميزة Frame Generation ما تشتغل بدون HAGS.']},
+ {id:'gamemode',question:['Should I turn off Game Mode?','أطفّي Game Mode؟'],verdict:'same',
+  answer:['No need, it changes nothing here','ما يحتاج، ما يفرق هنا'],
+  why:['The difference is under one percent, which is normal variation between runs. Leave it on.',
+   'الفرق أقل من 1%، وهذا تفاوت طبيعي بين جولة وجولة. خلّه مفعّل.'],
+  groups:[{columns:states,unit:'FPS',rows:[{label:'CS2 · Avg',off:894.4,on:900.1,source:'cs'},{label:'CS2 · 1% Low',off:284.7,on:287.8,source:'cs'}]}],
+  limits:['One strong PC with nothing running in the background. A busy PC may behave differently.','جهاز واحد قوي بدون برامج بالخلفية. الجهاز المزحوم ممكن يختلف.']},
+ {id:'power',question:['Does a stronger power plan add frames?','خطة الطاقة الأقوى تزيد الفريمات؟'],verdict:'same',
+  answer:['No, Balanced is enough','لا، Balanced تكفي'],
+  why:['Balanced was equal to both stronger plans on this processor. The stronger plans only keep it hotter while idle.',
+   'خطة Balanced طلعت مثل الخطتين الأقوى على هذا المعالج. الأقوى بس تخلي الجهاز أحرّ وهو فاضي.'],
+  groups:[{title:['High Performance','High Performance'],columns:[['Balanced','Balanced'],['High','High']],unit:'FPS',rows:[{label:'CS2 · Avg',off:894.8,on:890.6,source:'cs'},{label:'CS2 · 1% Low',off:285.1,on:284.1,source:'cs'}]},
+   {title:['Ultimate Performance','Ultimate Performance'],columns:[['Balanced','Balanced'],['Ultimate','Ultimate']],unit:'FPS',rows:[{label:'CS2 · Avg',off:894.8,on:892.8,source:'cs'},{label:'CS2 · 1% Low',off:285.1,on:281.7,source:'cs'}]}],
+  limits:['Ryzen 7 7800X3D only. Older Intel processors and laptops were not tested. Power draw was not measured.','Ryzen 7 7800X3D فقط. معالجات Intel القديمة واللابتوبات ما انفحصت، واستهلاك الكهرباء ما انقاس.']},
+];
 
 export function Benchmarks({ar}:{ar:boolean}){
- const t=(arabic:string,en:string)=>ar?arabic:en
- const [game,pick]=useState('Fortnite')
- const [failed,setFailed]=useState('')
- const games=['Fortnite','CS2','Valorant','Apex Legends','Rainbow Six Siege']
- const latency=t('من النقرة إلى الشاشة بالمللي ثانية. الأقل أفضل.','Click to display in milliseconds. Lower is better.')
- const off=t('متوقف','Off'),on=t('مفعّل','On')
-
- const data:[string,string,string,string[],string[][],string,string,string][]=[
-  ['Fortnite','Reflex',t('حدّ المعالج','CPU limit'),['RTX 2060',off,on],
-   [['≈ 400 FPS','14 ms',t('لا تحسّن','No improvement')]],
-   t('إعدادات منخفضة مع مسافة رؤية Epic وDLSS Performance على i9-10900K.','Low settings with Epic view distance and DLSS Performance on an i9-10900K.')+' '+latency,tech,'TechSpot · 2020'],
-  ['Fortnite','Reflex',t('تأثير حمل الرسوم','GPU workload'),['1080p',off,on],
-   [['GTX 1650','73.9 ms','44.3 ms'],['RTX 3080','32.4 ms','31.9 ms']],
-   t('أعلى تفاصيل بدون تتبع الأشعة. كرت GTX 1650 حدّ الأداء في هذا المشهد.','Max details without ray tracing. The GTX 1650 limited performance here.')+' '+latency,cb,'ComputerBase · 2020'],
-  ['Fortnite','Performance Mode',t('نسخة قديمة','Legacy build'),['720p','Low','Performance'],
-   [['i5-8265U · UHD 620','24 FPS','61 FPS'],['A10-5745M · HD 8610G','18 FPS','45 FPS']],
-   t('مباراة Squads على لابتوبين برسوميات مدمجة. أرقام تقريبية من نسخة Alpha ولا تتنبأ بأداء نسخة DX12 الحالية.','Typical Squads results on two integrated GPUs in the alpha release. Do not extrapolate to the current DX12 mode.'),epic,'Epic Games · 2021'],
-  ['CS2',t('خطط الطاقة','Power plans'),'7800X3D',[t('الخطة','Plan'),'Avg FPS','1% Low'],
-   [['Balanced','894.8','285.1'],['High Performance','890.6','284.1'],['Ultimate Performance','892.8','281.7']],
-   t('اختبار RX 9070 XT بدقة 1280×960. الفروق صغيرة ولا تثبت أفضلية خطة لكل الأجهزة. لم تُقَس الطاقة المستهلكة.','RX 9070 XT at 1280×960. Small differences on one system. Power draw was not measured.'),cs,'9Erza · GitHub'],
-  ['Valorant','Reflex',t('إعدادات منخفضة','Low settings'),['RTX 2060',off,on],
-   [['600–1000 FPS','≈ 13 ms','≈ 13 ms']],
-   t('استخدم الباحث i9-10900K وشاشة 360 Hz.','Tested with an i9-10900K and a 360 Hz display.')+' '+latency,tech,'TechSpot · 2020'],
-  ['Rainbow Six Siege','Reflex + Boost','1080p',['GPU',off,'On + Boost'],
-   [['RTX 3080','14.4 ms','14.1 ms'],['GTX 1660 Super','22.0 ms','18.8 ms']],
-   t('اختبار LDAT مع i9-10900K وإعدادات Ultra. جُرّب Boost مع Reflex معًا.','LDAT with an i9-10900K at Ultra. Boost was tested together with Reflex.')+' '+latency,'gamestar','GameStar · 2021'],
-  ['Apex Legends','Reflex','1080p',['GPU',off,on],[['GTX 1650','36.8 ms','34.3 ms']],
-   t('أعلى تفاصيل. لم يثبت أن المعالج يحدّ الأداء هنا.','Max details. No confirmed CPU limit here.')+' '+latency,cb,'ComputerBase · 2020']
- ]
-
- for(const r of results){
-   data.push([r.game,r.setting,r.limited?t('ثقة منخفضة جدًا','Very low confidence'):t('٣ جولات لكل حالة','3 runs per state'),
-    [t('المقياس','Metric'),on,off,t('الفرق','Change')],
-    [r.avg,r.low].map((pair,i)=>[i?'1% Low':'Avg FPS',...pair.map(n=>n.toFixed(1)),delta(pair)]),
-    r.limited?t('يقول الباحث إن المعالج كان يحدّ الأداء وإنه كرّر المسار نفسه. لم يحدّد العتاد أو وضع العرض أو عدد الجولات. لا تعتمد على حجم الفرق لاختيار الإعداد.','The author reports a CPU limit and the same route. Hardware, rendering mode and run count are missing. Do not base a decision on the size of this gap.'):t('خريطة اختبار ثابتة بدقة 1280×960 مع Ryzen 7 7800X3D وRX 9070 XT على Windows 11 إصدار 26200. قد تختلف النتائج في مباراة فعلية.','Fixed benchmark map at 1280×960 with a Ryzen 7 7800X3D and RX 9070 XT on Windows 11 build 26200. Live matches may differ.'),
-    r.url,r.source])
+ const pick=(pair:Pair|string)=>typeof pair==='string'?pair:pair[ar?1:0];
+ const [failed,setFailed]=useState('');
+ const verdictIcon={on:Check,same:Equal,depends:Gauge};
+ function open(source:Source,id:string){setFailed('');void native('benchmarkSource',source).catch(()=>setFailed(id));}
+ function change({off,on}:Row,lower?:boolean){
+  const percent=(on-off)*100/off,small=Math.abs(percent)<4;
+  return {tone:small?'same':(lower?percent<0:percent>0)?'good':'bad',text:Math.abs(percent)<.05?(ar?'بدون فرق':'no change'):`${percent>0?'+':'−'}${Math.abs(percent).toFixed(small?1:0)}%`};
  }
  return <section className="studies">
-  <p>{t('تجارب على أجهزة أخرى، لا تدخل في تقرير العميل. النسب تقيس تغيّر FPS عند التعطيل، وزمن الاستجابة يستبعد تأخير الشبكة.','These tests used other PCs and stay out of client reports. Percentages show FPS changes when disabling a setting. Latency excludes network delay.')}</p>
-  <div className="study-filter">{['',...games].map(g=><button key={g} aria-pressed={g===game} onClick={()=>pick(g)}>{g||t('الكل','All')}</button>)}</div>
-  {data.filter(([name])=>!game||game===name).map(([name,setting,context,columns,rows,note,id,source])=>
-   <details key={name+setting+id} className="study" data-source={id}>
-    <summary><bdi>{name} · {setting}</bdi><span>{context}</span><ChevronDown size={16} aria-hidden/></summary>
-    <table><thead><tr>{columns.map(col=><th key={col}><bdi>{col}</bdi></th>)}</tr></thead>
-    <tbody>{rows.map(([label,...values])=><tr key={label}><th scope="row"><bdi dir="ltr">{label}</bdi></th>{values.map((v,i)=><td key={i}><bdi>{v}</bdi></td>)}</tr>)}</tbody></table>
-    <p>{note}</p>
-    <button dir="ltr" className="source-link" onClick={()=>{setFailed('');void native('benchmarkSource',id).catch(()=>setFailed(name+setting+id))}}>{source}<ArrowUpRight size={14}/></button>
-    {failed===name+setting+id&&<p role="alert">{t('تعذر فتح المصدر.','Could not open source.')}</p>}
-   </details>)}
-  {(!game||game==='Fortnite'||game==='CS2')&&<p>{t('يوضح 1% Low أداء أبطأ 1% من الإطارات، ويساعدك تلاحظ الهبوط اللي يخفيه المتوسط.','1% Low summarizes the slowest 1% of frames and highlights dips that the overall average can hide.')}</p>}
- </section>
+  <p>{ar?'كل بطاقة تجاوب سؤال واحد من تجارب منشورة على أجهزة ثانية. اضغط عليها لو تبي الأرقام ومصدرها.':'Each card answers one question from published tests on other PCs. Open it for the numbers and their source.'}</p>
+  <div className="study-list stagger">{studies.map((study,index)=>{
+   const Icon=verdictIcon[study.verdict];
+   return <details key={study.id} className="study" data-study={study.id} data-verdict={study.verdict} style={{'--i':index} as CSSProperties}>
+    <summary><span className="study-verdict"><Icon size={18} aria-hidden/></span>
+     <div><h2>{pick(study.question)}</h2><strong>{pick(study.answer)}</strong><p>{pick(study.why)}</p></div><ChevronDown size={17} aria-hidden/></summary>
+    <div className="study-body">{study.groups.map((group,i)=>{
+     const top=Math.max(...group.rows.flatMap(row=>[row.off,row.on]));
+     return <div className="study-group" key={i}>{group.title&&<h3>{pick(group.title)}</h3>}
+      <small>{group.lower?(ar?`${group.unit} · الأقل أفضل`:`${group.unit} · lower is better`):(ar?`${group.unit} · الأعلى أفضل`:`${group.unit} · higher is better`)}</small>
+      {group.rows.map(row=>{const result=change(row,group.lower);return <div className="study-row" key={pick(row.label)}>
+       <div className="study-label"><bdi dir="ltr">{pick(row.label)}</bdi>{row.note&&<em>{pick(row.note)}</em>}</div>
+       <div className="study-bars">{([row.off,row.on]).map((value,n)=><div key={n} data-side={n?'on':'off'}><span>{pick(group.columns[n])}</span><i><b style={{width:`${value/top*100}%`}}/></i><bdi>{row.approx?'≈ ':''}{value}</bdi></div>)}</div>
+       <strong data-tone={result.tone}><bdi dir={result.text.includes('%')?'ltr':undefined}>{result.text}</bdi></strong>
+       <button dir="ltr" className="source-link" onClick={()=>open(row.source,study.id)}>{sources[row.source]}<ArrowUpRight size={13}/></button>
+      </div>;})}</div>;})}
+     <p className="study-limits">{pick(study.limits)}</p>
+     {failed===study.id&&<p role="alert">{ar?'تعذر فتح المصدر.':'Could not open source.'}</p>}
+    </div>
+   </details>;})}</div>
+  <p>{ar?'1% Low يعني أداء أبطأ 1% من الفريمات. هو اللي يبيّن التقطيع اللي ما يظهر في المتوسط.':'1% Low is the slowest 1% of frames. It shows stutter that the average hides.'}</p>
+ </section>;
 }

@@ -7,7 +7,7 @@ exports.check=async(p,shot)=>{
  await nav(7)
  await pick(profile).waitFor()
  await p.mouse.move(5,5)
- assert.equal(await cards.locator('svg.preset-art').count(),2)
+ assert(await cards.locator('.preset-heading img').evaluateAll(els=>els.length===2&&els.every(e=>e.naturalWidth===64&&e.src.endsWith('/OBSProject.OBSStudio.png'))),'only the real program icon is shown')
  assert.equal(await cards.locator('.preset-prepare').count(),0)
  await shot('DesktopPresets')
  await pick(profile).focus()

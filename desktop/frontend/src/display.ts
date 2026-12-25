@@ -15,6 +15,17 @@ export function useDisplayChoice(name: 'list') {
 
 export function useProximity(limited: boolean, page: string) {
   useEffect(() => {
+    // Background windows must not spend GPU time while a game runs.
+    const sync = () => document.documentElement.toggleAttribute('data-idle', document.hidden || !document.hasFocus());
+    sync();
+    for (const name of ['focus', 'blur']) window.addEventListener(name, sync);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      for (const name of ['focus', 'blur']) window.removeEventListener(name, sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
+  useEffect(() => {
     if (limited) return;
     let frame = 0;
     let lit = new Set<HTMLElement>();
@@ -33,7 +44,7 @@ export function useProximity(limited: boolean, page: string) {
         if (!root) return reset();
         const scope = root.querySelector('.app-content[data-state=active]') ?? root.querySelector('.app-main');
         const controls = root.querySelectorAll<HTMLElement>('.app-sidebar .lang-toggle,.app-nav button');
-        const cards = scope?.querySelectorAll<HTMLElement>('.pref-row,.report-tools button,.config-filter button,.maint-card,.visit-results,.tests-page form,.study,.apps-workspace .support-panel,.program-card,.meter,.overview-workspace .support-panel,.finding-trigger,.tweak-row,.tweak-goal,.config-option,.config-page .sys-item,.maint-tool-row,.maint-collapsible-trigger,.maint-workspace .secondary,.scan-orb,.tests-page .secondary,.tests-page summary,.tests-switch button,.study-filter button,.preset-card,.preset-card button,.owner-link,.updates-page article,.updates-page .sys-item,.updates-page .secondary');
+        const cards = scope?.querySelectorAll<HTMLElement>('.pref-row,.report-tools button,.config-filter button,.maint-card,.visit-results,.tests-page form,.study,.app-bundle,.official-links button[data-link],.program-card,.meter,.overview-workspace .support-panel,.finding-trigger,.tweak-row,.tweak-goal,.config-option,.config-page .sys-item,.maint-tool-row,.maint-collapsible-trigger,.maint-workspace .secondary,.scan-orb,.tests-page .secondary,.tests-page summary,.tests-switch button,.study-filter button,.preset-card,.preset-card button,.owner-link,.updates-page article,.updates-page .sys-item,.updates-page .secondary');
         for (const el of [...controls, ...(cards ?? [])]) {
           const r = el.getBoundingClientRect();
           if (!r.width) continue;

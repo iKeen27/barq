@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 exports.check=async(p,shot)=>{
  const nav=n=>p.locator('.app-nav button').nth(n).click()
- const page=p.locator('.tests-page'),mode=page.locator('.tests-switch button'),filters=page.locator('.study-filter button')
+ const page=p.locator('.tests-page'),mode=page.locator('.tests-switch button')
  const study=page.locator('.study'),form=page.locator('form'),submit=form.locator('button[type=submit]')
  const status=page.locator('.visit-report'),age=form.locator('input').first()
  await nav(6)
@@ -13,21 +13,17 @@ exports.check=async(p,shot)=>{
  assert(await submit.isEnabled())
  await age.fill('45')
  await mode.last().click()
- assert.equal(await study.count(),4)
+ assert.deepEqual(await study.evaluateAll(els=>els.map(e=>e.dataset.study)),['reflex','performance','hags','gamemode','power'],'one card for each question')
  await study.first().locator('summary').focus()
  await p.keyboard.press('Enter')
- await study.first().locator('table').waitFor()
+ await study.first().locator('.study-row').first().waitFor()
  await shot('DesktopFortnite')
- await study.first().locator('button').click()
- assert.equal(await p.evaluate(()=>window.sourceId),'tech')
- for(const [i,count] of [10,4,3,1,1,1].entries()){
-  await filters.nth(i).click()
-  assert.equal(await study.count(),count)
- }
- await filters.first().click()
+ await study.first().locator('.source-link').first().click()
+ assert.equal(await p.evaluate(()=>window.sourceId),'cb')
  await study.evaluateAll(list=>list.forEach(e=>e.open=true))
- assert.equal(await page.locator('.study table:visible').count(),10)
- assert.match(await page.locator('[data-source=asif]').innerText(),/-27.4%/)
+ assert.equal(await page.locator('.study-row').count(),19)
+ // A verdict that says yes must never sit above a row that got worse.
+ assert.equal(await page.locator('.study-row [data-tone=bad]').count(),0)
  await mode.first().click()
  assert.equal(await age.inputValue(),'45')
  assert(await submit.isEnabled())
@@ -58,9 +54,9 @@ exports.check=async(p,shot)=>{
   for(const i of [0,1]){
    await mode.nth(i).click()
    await shot('DesktopTests-'+lang+i)
-   assert.deepEqual(await page.evaluate(e=>[e,...e.querySelectorAll('table,details,button')].filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className)),[])
+   assert.deepEqual(await page.evaluate(e=>[e,...e.querySelectorAll('table,details,button,.study-row')].filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className)),[])
   }
  }
  assert.deepEqual(await p.evaluate(()=>calls.filter(a=>a.startsWith('visit')||a==='benchmarkSource')),['benchmarkSource','visitCapture','visitCapture','visitOpen'])
- console.log('Tests passed: 10 studies, 5 games, mock source, warmup, visit stages, blocked deltas, compact AR/EN')
+ console.log('Tests passed: 5 questions, mock source, warmup, visit stages, blocked deltas, compact AR/EN')
 }

@@ -1,6 +1,5 @@
 import {useRef,useState} from 'react';
 import './presets.css';
-import {Cover} from './preset-cover';
 import {FileUp, FolderOpen, LoaderCircle, CheckCircle2, TriangleAlert, Files} from 'lucide-react';
 import type {Translate} from './apps';
 import {native} from './bridge';
@@ -46,9 +45,9 @@ export default function ObsTools({t}:{t:Translate}){
         const blocked=!!data&&!ready&&!prepared;
         const stage=prepared?'prepared':ready?'review':error===kind||blocked?'blocked':'empty';
         return <section key={kind} className="preset-card" data-kind={kind} data-stage={stage} aria-busy={busy===kind}>
-          <div className="preset-cover"><Cover scene={scene}/></div>
           <div className="preset-content">
             <div className="preset-heading">
+              <img src="/app-icons/OBSProject.OBSStudio.png" alt="" width={48} height={48}/>
               <h3>{t(scene?'ObsScenes':'ObsProfiles')}</h3>
               <code dir="ltr">{scene?'JSON':'basic.ini'}</code>
             </div>

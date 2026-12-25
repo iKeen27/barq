@@ -50,6 +50,8 @@ export function usePreferences(){
   useLayoutEffect(()=>{
     Object.assign(document.documentElement.dataset,{...settings,theme,motion});
   },[settings,theme,motion]);
+  // The Windows title bar follows the page theme.
+  useEffect(()=>{void native('windowTheme',theme).catch(()=>{});},[theme]);
   useEffect(()=>{
     if(!intro)return;
     const close=()=>show(0);
