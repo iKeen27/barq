@@ -103,6 +103,8 @@ if ($env:GITHUB_ACTIONS -eq 'true') {
     foreach ($case in @('HKCU','Account','absent'),@('HKLM','Machine','absent'),@('HKCU','Account','06-00-00-00-00-00-00-00-00-00-00-00'),@('HKLM','Machine','03-00-00-00-01-02-03-04-05-06-07-08')) {
         $root,$scope,$first = $case
         $name = "$scope startup from $first"
+        # A fresh account can lack this key until its first program registers.
+        if (!(Test-Path "${root}:\$run")) { $null = New-Item "${root}:\$run" -Force }
         Set-ItemProperty "${root}:\$run" BarqFixture 'C:\Windows\System32\notepad.exe'
         if ($first -ne 'absent') {
             $null = New-Item "${root}:\$approved" -Force
