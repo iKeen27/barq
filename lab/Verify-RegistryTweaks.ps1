@@ -47,6 +47,8 @@ Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' HibernateEnabled
 $null = New-Item 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' -Force
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' Enabled 1 -Type DWord
 Set-ItemProperty 'Registry::HKEY_USERS\.DEFAULT\Control Panel\Keyboard' InitialKeyboardIndicators '0'
+foreach ($path in 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Device Metadata','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata') { Remove-ItemProperty $path PreventDeviceMetadataFromNetwork -ErrorAction SilentlyContinue }
+Remove-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation' RealTimeIsUniversal -ErrorAction SilentlyContinue
 # Brave tweaks only show when Brave exists. An empty file is enough for that check.
 $null = New-Item (Join-Path $env:ProgramFiles 'BraveSoftware\Brave-Browser\Application\brave.exe') -ItemType File -Force
 

@@ -39,7 +39,9 @@ function Get-Snapshot {
 
 # Start from a known mix: the user asked to be told first, and updates are pinned to a version.
 foreach ($path in $wu,$au,$ux) { if (!(Test-Path $path)) { $null = New-Item $path -Force } }
-Remove-ItemProperty $au NoAutoUpdate -ErrorAction SilentlyContinue
+foreach ($path in $wu,$au,$ux) {
+    foreach ($name in (Get-Item -LiteralPath $path).GetValueNames() -match 'Pause|Defer|Exclude|Target|ProductVersion|Access|DoNotConnect|NoAutoUpdate') { Remove-ItemProperty -LiteralPath $path -Name $name }
+}
 Set-ItemProperty $au AUOptions 2 -Type DWord
 Set-ItemProperty $wu TargetReleaseVersion 1 -Type DWord
 Set-ItemProperty $wu TargetReleaseVersionInfo '24H2'
