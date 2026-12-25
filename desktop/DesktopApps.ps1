@@ -1,7 +1,7 @@
 #requires -Version 5.1
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Catalog','Readiness','RunStatus','ReadList','SaveList','StartRun','Tool')][string]$CommandName,
+    [Parameter(Mandatory)][ValidateSet('Catalog','Readiness','RunStatus','ReadList','SaveList','StartRun','UpgradeAll','Tool')][string]$CommandName,
     [string]$Operation,
     [string]$Selection,
     [string]$Path,
@@ -95,6 +95,13 @@ $result = switch ($CommandName) {
     'ReadList' { @{ apps = @(& $catalogScript -Action ReadList -ListPath $Path) } }
     'SaveList' { & $catalogScript -Action SaveList -BatchIds $Selection -ListPath $Path; @{ saved = $true } }
     'StartRun' { Start-DesktopRun }
+    'UpgradeAll' {
+        if ((Get-DesktopRun).status -eq 'WingetRunRunning') { throw 'A WinGet run is already active.' }
+        $shell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
+        Start-Process -FilePath $shell -WorkingDirectory ([Environment]::SystemDirectory) -ArgumentList (
+            '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "{0}" -Action UpgradeAll' -f $catalogScript)
+        @{ started=$true }
+    }
     'Tool' {
         if ($Operation -cnotin 'Run','Verify','OpenPage','OpenGuide') { throw 'Invalid tool action.' }
         $arguments = @{ Action=$Operation; Id=$Selection }

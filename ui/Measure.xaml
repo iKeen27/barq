@@ -661,6 +661,8 @@
                                         <ComboBoxItem Tag="AppChat"/>
                                         <ComboBoxItem Tag="AppOffice"/>
                                         <ComboBoxItem Tag="AppDev"/>
+                                        <ComboBoxItem Tag="AppRepair"/>
+                                        <ComboBoxItem Tag="AppAi"/>
                                     </ComboBox>
                                     <TextBox x:Name="WingetSearch" MaxLength="100"
                                              AutomationProperties.LabeledBy="{Binding ElementName=WingetSearchLabel}"/>

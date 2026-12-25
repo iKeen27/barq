@@ -1,7 +1,7 @@
 #requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('Catalog','Readiness','Check','Install','Uninstall','InstallBatch','ReadList','SaveList')][string]$Action = 'Catalog',
+    [ValidateSet('Catalog','Readiness','Check','Install','Uninstall','InstallBatch','UpgradeAll','ReadList','SaveList')][string]$Action = 'Catalog',
     [string]$Id,
     [string]$BatchIds,
     [string]$ListPath,
@@ -31,12 +31,12 @@ $catalog = @(
     [pscustomobject]@{name='Playnite'; id='Playnite.Playnite'; source='winget'; category='AppGaming'}
     [pscustomobject]@{name='CPU-Z'; id='CPUID.CPU-Z'; source='winget'; category='AppHardware'}
     [pscustomobject]@{name='GPU-Z'; id='TechPowerUp.GPU-Z'; source='winget'; category='AppHardware'}
-    [pscustomobject]@{name='HWiNFO'; id='REALiX.HWiNFO'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='HWiNFO'; id='REALiX.HWiNFO'; source='winget'; category='AppHardware'; note='Personal'}
     [pscustomobject]@{name='HWMonitor'; id='CPUID.HWMonitor'; source='winget'; category='AppHardware'}
     [pscustomobject]@{name='MSI Afterburner'; id='Guru3D.Afterburner'; source='winget'; category='AppHardware'}
     [pscustomobject]@{name='CrystalDiskInfo'; id='CrystalDewWorld.CrystalDiskInfo'; source='winget'; category='AppHardware'}
     [pscustomobject]@{name='CrystalDiskMark'; id='CrystalDewWorld.CrystalDiskMark'; source='winget'; category='AppHardware'}
-    [pscustomobject]@{name='Cinebench R23'; id='Maxon.CinebenchR23'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Cinebench R23'; id='Maxon.CinebenchR23'; source='winget'; category='AppHardware'; note='Old'}
     [pscustomobject]@{name='OBS Studio'; id='OBSProject.OBSStudio'; source='winget'; category='AppMedia'}
     [pscustomobject]@{name='Audacity'; id='Audacity.Audacity'; source='winget'; category='AppMedia'}
     [pscustomobject]@{name='Blender'; id='BlenderFoundation.Blender'; source='winget'; category='AppMedia'}
@@ -59,26 +59,102 @@ $catalog = @(
     [pscustomobject]@{name='Google Drive'; id='Google.GoogleDrive'; source='winget'; category='AppOffice'}
     [pscustomobject]@{name='Dropbox'; id='Dropbox.Dropbox'; source='winget'; category='AppOffice'}
     [pscustomobject]@{name='Microsoft OneDrive'; id='Microsoft.OneDrive'; source='winget'; category='AppOffice'}
-    [pscustomobject]@{name='WinRAR'; id='RARLab.WinRAR'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='WinRAR'; id='RARLab.WinRAR'; source='winget'; category='AppUtilities'; note='Paid'}
     [pscustomobject]@{name='Everything'; id='voidtools.Everything'; source='winget'; category='AppUtilities'}
     [pscustomobject]@{name='Revo Uninstaller'; id='RevoUninstaller.RevoUninstaller'; source='winget'; category='AppUtilities'}
-    [pscustomobject]@{name='WizTree'; id='AntibodySoftware.WizTree'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='WizTree'; id='AntibodySoftware.WizTree'; source='winget'; category='AppUtilities'; note='Personal'}
     [pscustomobject]@{name='Rufus'; id='Rufus.Rufus'; source='winget'; category='AppUtilities'}
     [pscustomobject]@{name='Bitwarden'; id='Bitwarden.Bitwarden'; source='winget'; category='AppUtilities'}
     [pscustomobject]@{name='LocalSend'; id='LocalSend.LocalSend'; source='winget'; category='AppUtilities'}
-    [pscustomobject]@{name='Internet Download Manager'; id='Tonec.InternetDownloadManager'; source='winget'; category='AppUtilities'}
-    [pscustomobject]@{name='AnyDesk'; id='AnyDesk.AnyDesk'; source='winget'; category='AppUtilities'}
-    [pscustomobject]@{name='TeamViewer'; id='TeamViewer.TeamViewer'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='AnyDesk'; id='AnyDesk.AnyDesk'; source='winget'; category='AppUtilities'; note='Personal'}
+    [pscustomobject]@{name='TeamViewer'; id='TeamViewer.TeamViewer'; source='winget'; category='AppUtilities'; note='Personal'}
     [pscustomobject]@{name='Git'; id='Git.Git'; source='winget'; category='AppDev'}
     [pscustomobject]@{name='GitHub Desktop'; id='GitHub.GitHubDesktop'; source='winget'; category='AppDev'}
     [pscustomobject]@{name='Node.js LTS'; id='OpenJS.NodeJS.LTS'; source='winget'; category='AppDev'}
     [pscustomobject]@{name='Python 3.14'; id='Python.Python.3.14'; source='winget'; category='AppDev'}
     [pscustomobject]@{name='PowerShell 7'; id='Microsoft.PowerShell'; source='winget'; category='AppDev'}
     [pscustomobject]@{name='Windows Terminal'; id='Microsoft.WindowsTerminal'; source='winget'; category='AppDev'}
-    [pscustomobject]@{name='.NET Desktop Runtime 8'; id='Microsoft.DotNet.DesktopRuntime.8'; source='winget'; category='AppDev'}
+    [pscustomobject]@{name='.NET Desktop Runtime 8'; id='Microsoft.DotNet.DesktopRuntime.8'; source='winget'; category='AppDev'; note='Old'}
     [pscustomobject]@{name='.NET Desktop Runtime 10'; id='Microsoft.DotNet.DesktopRuntime.10'; source='winget'; category='AppDev'}
     [pscustomobject]@{name='Visual C++ Redistributable (x64)'; id='Microsoft.VCRedist.2015+.x64'; source='winget'; category='AppDev'}
     [pscustomobject]@{name='Visual C++ Redistributable (x86)'; id='Microsoft.VCRedist.2015+.x86'; source='winget'; category='AppDev'}
+    [pscustomobject]@{name='ONLYOFFICE'; id='ONLYOFFICE.DesktopEditors'; source='winget'; category='AppOffice'}
+    [pscustomobject]@{name='PDF24 Creator'; id='geeksoftwareGmbH.PDF24Creator'; source='winget'; category='AppOffice'}
+    [pscustomobject]@{name='NAPS2'; id='Cyanfish.NAPS2'; source='winget'; category='AppOffice'}
+    [pscustomobject]@{name='Al-Bayan'; id='tecwindow.Albayan'; source='winget'; category='AppOffice'}
+    [pscustomobject]@{name='Mostaqem'; id='Mostaqem.Mostaqem'; source='winget'; category='AppOffice'}
+    [pscustomobject]@{name='Viber'; id='Rakuten.Viber'; source='winget'; category='AppChat'}
+    [pscustomobject]@{name='Parsec'; id='Parsec.Parsec'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='Heroic Games Launcher'; id='HeroicGamesLauncher.HeroicGamesLauncher'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='CurseForge'; id='Overwolf.CurseForge'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='Roblox'; id='Roblox.Roblox'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='Moonlight'; id='MoonlightGameStreamingProject.Moonlight'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='Sunshine'; id='LizardByte.Sunshine'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='CapFrameX'; id='CXWorld.CapFrameX'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='RivaTuner Statistics Server'; id='Guru3D.RTSS'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='Logitech G HUB'; id='Logitech.GHUB'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='SteelSeries GG'; id='SteelSeries.GG'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Corsair iCUE'; id='Corsair.iCUE.5'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='OpenRGB'; id='OpenRGB.OpenRGB'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='FanControl'; id='Rem0o.FanControl'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='FurMark 2'; id='Geeks3D.FurMark.2'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='LibreHardwareMonitor'; id='LibreHardwareMonitor.LibreHardwareMonitor'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='LatencyMon'; id='Resplendence.LatencyMon'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Speedtest by Ookla'; id='Ookla.Speedtest.Desktop'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Display Driver Uninstaller'; id='Wagnardsoft.DisplayDriverUninstaller'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='NVCleanstall'; id='TechPowerUp.NVCleanstall'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Snappy Driver Installer Origin'; id='GlennDelahoy.SnappyDriverInstallerOrigin'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Intel Driver & Support Assistant'; id='Intel.IntelDriverAndSupportAssistant'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Driver Store Explorer'; id='lostindark.DriverStoreExplorer'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='K-Lite Codec Pack'; id='CodecGuide.K-LiteCodecPack.Standard'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='ImageGlass'; id='DuongDieuPhap.ImageGlass'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='CapCut'; id='ByteDance.CapCut'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Kdenlive'; id='KDE.Kdenlive'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Streamlabs Desktop'; id='Streamlabs.Streamlabs'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Streamer.bot'; id='streamerbot.streamerbot'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Elgato Stream Deck'; id='Elgato.StreamDeck'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Elgato Wave Link'; id='Elgato.WaveLink'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Voicemeeter Banana'; id='VB-Audio.Voicemeeter.Banana'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='KeePassXC'; id='KeePassXCTeam.KeePassXC'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='AB Download Manager'; id='amir1376.ABDownloadManager'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='UltraViewer'; id='DucFabulous.UltraViewer'; source='winget'; category='AppUtilities'; note='Personal'}
+    [pscustomobject]@{name='Ventoy'; id='Ventoy.Ventoy'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='Raspberry Pi Imager'; id='RaspberryPiFoundation.RaspberryPiImager'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='TestDisk & PhotoRec'; id='CGSecurity.TestDisk'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='Recuva'; id='Piriform.Recuva'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='DiskGenius'; id='Eassos.DiskGenius'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='Hasleo Backup Suite'; id='Hasleo.BackupSuiteFree'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='Veeam Agent'; id='Veeam.VeeamAgent'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='WinDirStat'; id='WinDirStat.WinDirStat'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Bulk Crap Uninstaller'; id='Klocman.BulkCrapUninstaller'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='BleachBit'; id='BleachBit.BleachBit'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Windhawk'; id='RamenSoftware.Windhawk'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='TranslucentTB'; id='CharlesMilette.TranslucentTB'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='StartAllBack'; id='StartIsBack.StartAllBack'; source='winget'; category='AppUtilities'; note='Paid'}
+    [pscustomobject]@{name='Advanced IP Scanner'; id='Famatech.AdvancedIPScanner'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='Wireshark'; id='WiresharkFoundation.Wireshark'; source='winget'; category='AppDev'}
+    [pscustomobject]@{name='PuTTY'; id='PuTTY.PuTTY'; source='winget'; category='AppDev'}
+    [pscustomobject]@{name='WinSCP'; id='WinSCP.WinSCP'; source='winget'; category='AppDev'}
+    [pscustomobject]@{name='Tailscale'; id='Tailscale.Tailscale'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Proton VPN'; id='Proton.ProtonVPN'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Malwarebytes'; id='Malwarebytes.Malwarebytes'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='AdwCleaner'; id='Malwarebytes.AdwCleaner'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='Emsisoft Emergency Kit'; id='Emsisoft.EmergencyKit'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='Microsoft Safety Scanner'; id='Microsoft.SafetyScanner'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='Autoruns'; id='Microsoft.Sysinternals.Autoruns'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='Process Explorer'; id='Microsoft.Sysinternals.ProcessExplorer'; source='winget'; category='AppRepair'}
+    [pscustomobject]@{name='simplewall'; id='Henry++.simplewall'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Claude'; id='Anthropic.Claude'; source='winget'; category='AppAi'}
+    [pscustomobject]@{name='ChatGPT'; id='OpenAI.ChatGPT'; source='winget'; category='AppAi'}
+    [pscustomobject]@{name='Ollama'; id='Ollama.Ollama'; source='winget'; category='AppAi'}
+    [pscustomobject]@{name='LM Studio'; id='ElementLabs.LMStudio'; source='winget'; category='AppAi'}
+    [pscustomobject]@{name='Visual C++ 2013 (x64)'; id='Microsoft.VCRedist.2013.x64'; source='winget'; category='AppDev'; note='Old'}
+    [pscustomobject]@{name='Visual C++ 2013 (x86)'; id='Microsoft.VCRedist.2013.x86'; source='winget'; category='AppDev'; note='Old'}
+    [pscustomobject]@{name='Visual C++ 2012 (x64)'; id='Microsoft.VCRedist.2012.x64'; source='winget'; category='AppDev'; note='Old'}
+    [pscustomobject]@{name='Visual C++ 2012 (x86)'; id='Microsoft.VCRedist.2012.x86'; source='winget'; category='AppDev'; note='Old'}
+    [pscustomobject]@{name='Visual C++ 2010 (x64)'; id='Microsoft.VCRedist.2010.x64'; source='winget'; category='AppDev'; note='Old'}
+    [pscustomobject]@{name='Visual C++ 2010 (x86)'; id='Microsoft.VCRedist.2010.x86'; source='winget'; category='AppDev'; note='Old'}
+    [pscustomobject]@{name='DirectX End-User Runtime'; id='Microsoft.DirectX'; source='winget'; category='AppDev'; note='Old'}
 )
 if ($Action -eq 'Catalog') { return $catalog }
 
@@ -175,7 +251,7 @@ if ($ReceiptPath -and $Action -notin 'Check','Install','InstallBatch','Uninstall
 if (($Action -in 'ReadList','SaveList') -ne [bool]$ListPath) { throw 'Provide a path only when reading or saving an install list.' }
 $requested = if ($Action -eq 'ReadList') {
     if ($Id -or $BatchIds) { throw 'Provide the install list path only.' }
-    if ([IO.FileInfo]::new($ListPath).Length -gt 8192) { throw 'Install list exceeds 8 KiB.' }
+    if ([IO.FileInfo]::new($ListPath).Length -gt 16384) { throw 'Install list exceeds 16 KiB.' }
     $json = [IO.File]::ReadAllText($ListPath).TrimStart()
     if (!$json.StartsWith('{',[StringComparison]::Ordinal)) { throw 'Unsupported Barq install list.' }
     $list = ConvertFrom-Json -InputObject $json
@@ -183,13 +259,18 @@ $requested = if ($Action -eq 'ReadList') {
         ($list.schemaVersion -isnot [int] -and $list.schemaVersion -isnot [long]) -or $list.schemaVersion -ne 1 -or
         @($list.PSObject.Properties).Count -ne 3 -or $list.packageIds -isnot [Array] -or
         @($list.packageIds | Where-Object { $_ -isnot [string] }).Count) { throw 'Unsupported Barq install list.' }
-    $list.packageIds
+    # Older lists can still name an app that left the catalog.
+    $list.packageIds | Where-Object { $_ -cne 'Tonec.InternetDownloadManager' }
 } elseif ($Action -in 'InstallBatch','SaveList') {
     if ($Id -or !$BatchIds) { throw 'Provide an install list using BatchIds.' }
     $BatchIds.Split(',')
 } else {
     if ($BatchIds) { throw 'BatchIds is only supported for install lists.' }
     $Id
+}
+if ($Action -eq 'UpgradeAll') {
+    if ($Id -or $BatchIds) { throw 'UpgradeAll takes no package IDs.' }
+    $requested = $catalog.id
 }
 $packages = @($catalog | Where-Object { $_.id -cin $requested })
 if (!$packages.Count -or $packages.Count -ne @($requested).Count) {
@@ -313,6 +394,23 @@ if ($ReceiptPath) {
     return $run
 }
 
+if ($Action -eq 'UpgradeAll') {
+    # Pinned packages and packages with an unknown version stay untouched. The window stays open for the results.
+    $host.UI.RawUI.WindowTitle = 'Barq - Update all apps'
+    $folder = [IO.Directory]::CreateDirectory((Join-Path $local 'Barq\WinGetRuns')).FullName
+    $lock = $null
+    try {
+        $lock = [IO.File]::Open((Join-Path $folder 'Operation.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+        Assert-BarqWinGetSource
+        & $winget upgrade --all --source $sourceName --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+        Write-Host "`nWinGet exit code: $LASTEXITCODE"
+        Write-Host "`nStill waiting for an update:"
+        & $winget upgrade --source $sourceName --disable-interactivity
+    } catch { Write-Host $_.Exception.Message }
+    finally { if ($lock) { $lock.Dispose() } }
+    $null = Read-Host "`nPress Enter to close"
+    return
+}
 Assert-BarqWinGetSource
 function Invoke-CatalogPackage($Package) {
     $selection = @('--id', $Package.id, '--exact', '--source', $Package.source)

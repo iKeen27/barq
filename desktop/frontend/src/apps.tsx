@@ -19,8 +19,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { useDisplayChoice } from './display';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from './components/sheet';
 import { native } from './bridge';
+import { Bundles, OfficialLinks } from './apps-extra';
 
-type AppEntry = { id: string; name: string; category: string; source: string; hasIcon?: boolean };
+type AppEntry = { id: string; name: string; category: string; source: string; hasIcon?: boolean; note?: 'Personal' | 'Paid' | 'Old' };
 type Tool = { id: string; name: string; mode: 'Local' | 'Page' | 'Bundled'; version?: string; guide?: string };
 type Run = { status: string; networkAvailable?: boolean | null; retryIds: string[]; run: null | { id: string; action: string; rows: { id: string; installed: string; outcome: string; operationCode: number | null; listCode: number | null }[] } };
 type Readiness = { client: string; source: string };
@@ -29,7 +30,7 @@ type Confirmation = { action: string; ids: string[]; runId?: string };
 export type Catalog = { apps: AppEntry[]; tools: Tool[] };
 export type Translate = (key: string) => string;
 
-const categories = ['AppAll', 'AppBrowsers', 'AppGaming', 'AppHardware', 'AppMedia', 'AppChat', 'AppOffice', 'AppUtilities', 'AppDev'];
+const categories = ['AppAll', 'AppBrowsers', 'AppGaming', 'AppHardware', 'AppMedia', 'AppChat', 'AppOffice', 'AppUtilities', 'AppRepair', 'AppAi', 'AppDev'];
 const emptyRun: Run = { status: '', retryIds: [], run: null };
 const questions: Record<string, string> = { Install: 'WingetInstallQuestion', InstallBatch: 'WingetBatchQuestion', Uninstall: 'WingetUninstallQuestion', Retry: 'WingetRetryConfirm' };
 
@@ -62,6 +63,7 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
   const probeActive = useRef(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [updating, setUpdating] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation>();
   const [retrySelection, setRetrySelection] = useState<{ runId: string; ids: string[] }>();
   const [toolId, setToolId] = useState(catalog.tools[0]?.id);
@@ -222,6 +224,10 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
                     : t('InstallerStatus')}
             </span>
           </span>
+          <button className="secondary update-all" disabled={busy || running || checking || blocked} onClick={() => setUpdating(true)}>
+            <RefreshCw className="size-4" aria-hidden="true" />
+            {t('AppUpdateAll')}
+          </button>
           <button className="secondary" disabled={busy} onClick={() => void action(() => native('installedApps'))}>
             <ExternalLink className="size-4" aria-hidden="true" />
             {t('InstalledApps')}
@@ -229,6 +235,7 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
         </div>
       </div>
 
+      <Bundles apps={catalog.apps} queue={queue} rtl={document.dir === 'rtl'} add={ids => setQueue(current => [...new Set([...current, ...ids])])} />
       <div className="apps-grid">
         <section className="catalog-panel" aria-label={t('WingetCatalog')}>
           <div className="catalog-toolbar overview-toolbar">
@@ -278,7 +285,7 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
               return <article className="program-card" key={item.id} data-queued={queued}>
                 <button className="catalog-app" aria-haspopup="dialog" onClick={e => {origin.current = e.currentTarget; setSelected(item.id);}}>
                   <AppIcon app={item} size={40} />
-                  <span><bdi>{item.name}</bdi><small>{t(item.category)}</small></span>
+                  <span><bdi>{item.name}</bdi><small>{t(item.category)}{item.note && <em className="app-note" title={t(`AppNote${item.note}`)}>{t(`AppNote${item.note}Short`)}</em>}</small></span>
                 </button>
                 <div className="card-base">
                   <code dir="ltr">{item.id}</code>
@@ -315,7 +322,7 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
         {app && <SheetContent className="program-sheet" side={document.dir === 'rtl' ? 'left' : 'right'} onCloseAutoFocus={event => {event.preventDefault(); origin.current?.focus();}}>
           <AppIcon app={app} size={52} />
           <SheetTitle><bdi>{app.name}</bdi></SheetTitle>
-          <SheetDescription>{t(app.category)}</SheetDescription>
+          <SheetDescription>{t(app.category)}{app.note && <> · {t(`AppNote${app.note}`)}</>}</SheetDescription>
           <div className="id-row"><code dir="ltr">{app.id}</code><button className="quiet" aria-label={t('WingetCopyIdLabel')} onClick={() => void action(() => navigator.clipboard.writeText(app.id), () => setNotice('WingetIdCopied'), 'WingetIdCopyFailed')}><Copy className="size-3.5" aria-hidden="true" />{t('WingetCopyId')}</button></div>
             <div className="actions">
               <button className="secondary" disabled={busy || running || checking || blocked} onClick={() => perform({ action: 'Check', ids: [app.id] })}>{t('WingetCheck')}</button>
@@ -330,6 +337,7 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
       <div className="operation-status" role="status" aria-live="polite">
         {notice ? t(notice) : busy ? t('DesktopWorking') : ''}
       </div>
+      <OfficialLinks rtl={document.dir === 'rtl'} t={t} />
       <div className="support-grid">
         <div>
           <details className="support-panel">
@@ -377,6 +385,11 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
         </details>
       </div>
 
+      <AlertDialog open={updating} onOpenChange={setUpdating}><AlertDialogContent>
+        <AlertDialogHeader><AlertDialogTitle>{t('AppUpdateAll')}</AlertDialogTitle><AlertDialogDescription>{t('AppUpdateAllQuestion')}</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter><AlertDialogCancel>{t('DesktopCancel')}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => void action(() => native('upgradeAll'), () => setNotice('AppUpdateStarted'))}>{t('DesktopConfirm')}</AlertDialogAction></AlertDialogFooter>
+      </AlertDialogContent></AlertDialog>
       <AlertDialog open={!!confirmation} onOpenChange={open => { if (!open) setConfirmation(undefined); }}>
         {confirmation && <AlertDialogContent onCloseAutoFocus={event => { event.preventDefault(); reviewOrigin.current?.focus(); }}>
           <AlertDialogHeader>

@@ -3,7 +3,7 @@ Set-StrictMode -Version 2
 
 function Save-BarqWinGetRun([string]$Path,$Run) {
     $bytes = [Text.UTF8Encoding]::new($false).GetBytes(($Run | ConvertTo-Json -Depth 5 -Compress))
-    if ($bytes.Length -gt 16384) { throw 'WinGet result exceeds 16 KiB.' }
+    if ($bytes.Length -gt 65536) { throw 'WinGet result exceeds 64 KiB.' }
     $temporary = "$Path.$([guid]::NewGuid().ToString('N')).tmp"
     try {
         $stream = [IO.File]::Open($temporary,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
@@ -36,7 +36,7 @@ function Read-BarqWinGetRun([string]$Path,[string[]]$CatalogIds) {
     else { throw 'Invalid WinGet result filename.' }
     $stream = [IO.File]::Open($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
     try {
-        if ($stream.Length -gt 16384) { throw 'WinGet result exceeds 16 KiB.' }
+        if ($stream.Length -gt 65536) { throw 'WinGet result exceeds 64 KiB.' }
         $reader = [IO.StreamReader]::new($stream)
         try { $run = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
     } finally { $stream.Dispose() }

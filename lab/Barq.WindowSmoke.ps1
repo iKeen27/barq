@@ -28,9 +28,9 @@ if ($SmokeDirectory) {
         if ($ui.Navigation.SelectedItem -ne $ui.AppsTab -or $ui.WingetUninstall.Visibility -ne 'Visible') {
             throw 'Apps must open with the WinGet catalog and uninstall action available.'
         }
-        if (@($wingetCatalog | Where-Object { !$_.icon -or $_.icon.PixelWidth -ne 64 -or $_.icon.PixelHeight -ne 64 }).Count -or
+        if (@($wingetCatalog | Where-Object { if ([IO.File]::Exists((Join-Path $appIconDirectory ($_.id + '.png')))) { !$_.icon -or $_.icon.PixelWidth -ne 64 -or $_.icon.PixelHeight -ne 64 } else { $_.icon } }).Count -or
             $ui.AppIcon.Source -ne $ui.WingetPackage.SelectedItem.icon) {
-            throw 'Each catalog entry must load its packaged app icon and show it in the selection panel.'
+            throw 'Each packaged app icon must load and the window must show it in the selection panel.'
         }
         if ($ui.QueueEmpty.Text -cne (Get-Text 'WingetQueueEmpty') -or !$ui.QueueEmpty.IsVisible -or $ui.QueueCount.Text -ne '0' -or
             $ui.WingetQueueOpen.Visibility -ne 'Visible') {

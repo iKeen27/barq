@@ -17,8 +17,8 @@ $files = @(
 )
 $files += @(& (Join-Path $PSScriptRoot 'WingetCatalog.ps1') | ForEach-Object {
     $relative = 'ui/app-icons/{0}.png' -f $_.id
-    if (![IO.File]::Exists((Join-Path $PSScriptRoot $relative))) { throw "Missing catalog artwork: $relative" }
-    $relative
+    # An app without publisher artwork shows its name only.
+    if ([IO.File]::Exists((Join-Path $PSScriptRoot $relative))) { $relative }
 })
 $name = 'Barq-Measure.zip'
 if ($FullTweakLab) {

@@ -42,7 +42,6 @@ Publisher favicons converted to 64 x 64 PNG. Other entries use text when artwork
 | AntibodySoftware.WizTree | [WizTree](https://diskanalyzer.com/favicon.ico) |
 | Rufus.Rufus | [Rufus](https://rufus.ie/favicon.ico) |
 | Bitwarden.Bitwarden | [Bitwarden](https://bitwarden.com/favicon.ico) |
-| Tonec.InternetDownloadManager | [Internet Download Manager](https://www.internetdownloadmanager.com/favicon.ico) |
 | OpenJS.NodeJS.LTS | [Node.js LTS](https://nodejs.org/favicon.ico) |
 | Python.Python.3.14 | [Python 3.14](https://www.python.org/favicon.ico) |
 
@@ -89,3 +88,57 @@ Publisher pages, official repositories and product CDNs. Battle.net uses the [Bl
 | Microsoft.DotNet.DesktopRuntime.10 | [.NET Desktop Runtime 10](https://raw.githubusercontent.com/dotnet/brand/main/logo/dotnet-logo.png) |
 | Microsoft.VCRedist.2015+.x64 | [Microsoft VC_redist.x64.exe 14.51.36247.0](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) |
 | Microsoft.VCRedist.2015+.x86 | [Microsoft VC_redist.x86.exe 14.51.36247.0](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) |
+| ONLYOFFICE.DesktopEditors | [ONLYOFFICE](https://static-site.onlyoffice.com/public/images/favicons/favicon325.png) |
+| geeksoftwareGmbH.PDF24Creator | [PDF24 Creator](https://www.pdf24.org/favicon.ico) |
+| Cyanfish.NAPS2 | [NAPS2](https://www.naps2.com/images/favicon.ico) |
+| Parsec.Parsec | [Parsec](https://parsec.app/favicon.ico) |
+| HeroicGamesLauncher.HeroicGamesLauncher | [Heroic Games Launcher](https://heroicgameslauncher.com/favicon.ico) |
+| Roblox.Roblox | [Roblox](https://images.rbxcdn.com/905bd722ee0a6ceda3caacde54c0b081.png) |
+| MoonlightGameStreamingProject.Moonlight | [Moonlight](https://moonlight-stream.org/images/manifest/icons-192.png) |
+| LizardByte.Sunshine | [Sunshine](https://raw.githubusercontent.com/LizardByte/Sunshine/master/sunshine.png) |
+| CXWorld.CapFrameX | [CapFrameX](https://www.capframex.com/assets/icons/apple-touch-icon.png) |
+| Logitech.GHUB | [Logitech G HUB](https://www.logitechg.com/favicon-gaming.ico) |
+| OpenRGB.OpenRGB | [OpenRGB](https://openrgb.org/apple-touch-icon.5819aa8b.png) |
+| Geeks3D.FurMark.2 | [FurMark 2](https://geeks3d.com/furmark/favicon.ico) |
+| Ookla.Speedtest.Desktop | [Speedtest by Ookla](https://r.cdnst.net/assets/favicon-180-BbNRXvqt.png) |
+| Wagnardsoft.DisplayDriverUninstaller | [Display Driver Uninstaller](https://www.wagnardsoft.com/sites/default/files/untitled.ico) |
+| TechPowerUp.NVCleanstall | [NVCleanstall](https://tpucdn.com/apple-touch-icon-v1797335573.png) |
+| Intel.IntelDriverAndSupportAssistant | [Intel Driver & Support Assistant](https://www.intel.com/favicon.ico) |
+| CodecGuide.K-LiteCodecPack.Standard | [K-Lite Codec Pack](https://codecguide.com/mpc_logo.png) |
+| DuongDieuPhap.ImageGlass | [ImageGlass](https://imageglass.org/favicon.ico?favicon.448-tycfsh_ur.ico) |
+| ByteDance.CapCut | [CapCut](https://sf16-web-tos-buz.capcutstatic.com/obj/capcut-web-buz-sg/common/images/lv_web-2.ico) |
+| KDE.Kdenlive | [Kdenlive](https://kdenlive.org/apple-touch-icon.png) |
+| Streamlabs.Streamlabs | [Streamlabs Desktop](https://cdn.streamlabs.com/static/imgs/streamlabs-logos/favicon/apple-touch-icon.png) |
+| streamerbot.streamerbot | [Streamer.bot](https://streamer.bot/apple-touch-icon.png) |
+| Elgato.StreamDeck | [Elgato Stream Deck](https://res.cloudinary.com/elgato-pwa/image/upload/f_auto,q_auto/meta-icons/favicon-192.png) |
+| Elgato.WaveLink | [Elgato Wave Link](https://res.cloudinary.com/elgato-pwa/image/upload/f_auto,q_auto/meta-icons/favicon-192.png) |
+| KeePassXCTeam.KeePassXC | [KeePassXC](https://keepassxc.org/assets/img/apple-touch-icon-precomposed.png) |
+| DucFabulous.UltraViewer | [UltraViewer](https://www.ultraviewer.net/images/favicon.ico) |
+| Ventoy.Ventoy | [Ventoy](https://www.ventoy.net/favicon.ico) |
+| RaspberryPiFoundation.RaspberryPiImager | [Raspberry Pi Imager](https://www.raspberrypi.com/favicon.ico) |
+| CGSecurity.TestDisk | [TestDisk & PhotoRec](https://www.cgsecurity.org/favicon.ico) |
+| Piriform.Recuva | [Recuva](https://s1.pir.fm/pf/favicons--AwgCBwYOBQc/apple-touch-icon.png) |
+| Hasleo.BackupSuiteFree | [Hasleo Backup Suite](https://www.easyuefi.com/favicon.ico) |
+| WinDirStat.WinDirStat | [WinDirStat](https://windirstat.net/favicon.ico) |
+| Klocman.BulkCrapUninstaller | [Bulk Crap Uninstaller](https://www.bcuninstaller.com/assets/favicon-96x96.png) |
+| BleachBit.BleachBit | [BleachBit](https://www.bleachbit.org/images/apple-touch-icon.png) |
+| RamenSoftware.Windhawk | [Windhawk](https://windhawk.net/favicon.ico) |
+| StartIsBack.StartAllBack | [StartAllBack](https://www.startallback.com/favicon.ico) |
+| Famatech.AdvancedIPScanner | [Advanced IP Scanner](https://www.advanced-ip-scanner.com/favicon.ico) |
+| WiresharkFoundation.Wireshark | [Wireshark](https://www.wireshark.org/favicon.ico) |
+| WinSCP.WinSCP | [WinSCP](https://winscp.net/favicon.ico) |
+| Tailscale.Tailscale | [Tailscale](https://tailscale.com/favicon.png) |
+| Proton.ProtonVPN | [Proton VPN](https://protonvpn.com/favicon.ico) |
+| Malwarebytes.Malwarebytes | [Malwarebytes](https://www.malwarebytes.com/wp-content/uploads/sites/2/2026/10/app.png?w=192) |
+| Malwarebytes.AdwCleaner | [AdwCleaner](https://www.malwarebytes.com/wp-content/uploads/sites/2/2026/10/app.png?w=192) |
+| Emsisoft.EmergencyKit | [Emsisoft Emergency Kit](https://www.emsisoft.com/wp-content/themes/emsisoft_base/dist/images/favicon.ico?id=8d0c97e25b562df9b5546bae7953cae6) |
+| Microsoft.SafetyScanner | [Microsoft Safety Scanner](https://www.microsoft.com/favicon.ico?v2) |
+| Microsoft.Sysinternals.Autoruns | [Autoruns](https://learn.microsoft.com/favicon.ico) |
+| Microsoft.Sysinternals.ProcessExplorer | [Process Explorer](https://learn.microsoft.com/favicon.ico) |
+| Anthropic.Claude | [Claude](https://claude.com/icon.png) |
+| OpenAI.ChatGPT | [ChatGPT](https://openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png) |
+| Ollama.Ollama | [Ollama](https://ollama.com/public/apple-touch-icon.png) |
+| ElementLabs.LMStudio | [LM Studio](https://lmstudio.ai/assets/marketing/logo-192x192.png) |
+| Microsoft.DirectX | [DirectX End-User Runtime](https://www.microsoft.com/favicon.ico?v2) |
+| CharlesMilette.TranslucentTB | [TranslucentTB](https://translucenttb.github.io/favicon.ico) |
+| Microsoft.VCRedist.2010, 2012 and 2013 (x64, x86) | Same Microsoft artwork as the 2015+ package |
