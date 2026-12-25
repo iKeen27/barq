@@ -264,7 +264,10 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
   await p.evaluate(()=>document.fonts.ready)
   await p.waitForTimeout(330)
   await p.screenshot({path:out+name+'.png'})
-  const overflow=await p.evaluate(()=>[...document.querySelectorAll('.app-main,.apps-workspace,.program-card,.app-sidebar,.queue-panel,.app-nav')].filter(e=>e.scrollWidth>e.clientWidth+1||e.matches('.app-nav')&&e.scrollHeight>e.clientHeight+1).map(e=>[e.className,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]))
+  // A moving highlight can stick out for a moment on a slow machine; a real overflow is still there after three seconds.
+  const measure=()=>p.evaluate(()=>[...document.querySelectorAll('.app-main,.apps-workspace,.program-card,.app-sidebar,.queue-panel,.app-nav')].filter(e=>e.scrollWidth>e.clientWidth+1||e.matches('.app-nav')&&e.scrollHeight>e.clientHeight+1).map(e=>[e.className,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]))
+  let overflow=await measure()
+  for(let i=0;overflow.length&&i<10;i++){await p.waitForTimeout(300);overflow=await measure()}
   assert.deepEqual(overflow,[],name+' overflow')
  }
  if(visual){
