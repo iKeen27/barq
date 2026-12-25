@@ -5,7 +5,7 @@ using System.Text.Json;
 if (args is ["window" or "stubborn"])
 {
     var form = new Form { Text = "Barq probe", Width = 320, Height = 160 };
-    if (args[0] == "stubborn") form.FormClosing += (_, e) => e.Cancel = e.CloseReason == CloseReason.UserClosing;
+    if (args[0] == "stubborn") form.FormClosing += (_, e) => e.Cancel = true;
     Application.Run(form);
     return 0;
 }

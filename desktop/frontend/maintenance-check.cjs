@@ -55,8 +55,11 @@ exports.check=async(p,shot)=>{
  await page.locator('.space-page[data-phase=ready]').waitFor()
  await box('Discord').click();await box('CrashDumps').click()
  await page.locator('[data-action=clean]').click()
+ // Slow enough that the stop always lands during the first item.
+ await p.evaluate(()=>window.slow=2500)
  await dialog.locator('[data-danger]').click()
  await dock.locator('.secondary').click()
+ await p.evaluate(()=>delete window.slow)
  await page.locator('.space-page[data-phase=done]').waitFor()
  assert.equal(await page.locator('[data-result=Failed]').count(),1)
  assert.equal(await page.locator('[data-result=Skipped]').count(),3)

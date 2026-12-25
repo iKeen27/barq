@@ -5,6 +5,8 @@ exports.check=async(p,shot)=>{
  const card=id=>page.locator('article[data-profile="'+id+'"]')
  const pick=id=>card(id).locator('[data-mode]')
  const wait=mode=>page.locator('section.update-state[data-profile="'+mode+'"]').waitFor()
+ // The cards grow while a strip opens. Click only once their heights stop changing.
+ const settle=async()=>{const size=()=>page.locator('article').evaluateAll(list=>list.map(e=>e.offsetHeight).join());let last='';for(let same=0;same<3;){await p.waitForTimeout(100);const now=await size();same=now===last?same+1:0;last=now}}
  const calls=()=>p.evaluate(()=>window.updateCalls??[])
  const reload=async fields=>{await p.evaluate(f=>Object.assign(window.updateState,f),fields);await page.locator('.update-state>.secondary').click()}
  await nav(8)
@@ -27,6 +29,7 @@ exports.check=async(p,shot)=>{
  await card('Off').locator('.update-strip .quiet').click()
  assert.deepEqual(await calls(),[])
  await pick('Off').click()
+ await settle()
  await card('Off').locator('.update-strip .primary').click()
  await wait('Off')
  await card('Off').locator('[data-ok=true]').waitFor()
@@ -39,9 +42,11 @@ exports.check=async(p,shot)=>{
 
  // Back on, then back to exactly what the user had.
  await pick('On').click()
+ await settle()
  await card('On').locator('.update-strip .primary').click()
  await wait('On')
  await page.locator('[data-mode=Original]').click()
+ await settle()
  await page.locator('.original-strip .primary').click()
  await wait('Ask')
  await page.locator('.original-strip [data-ok=true]').waitFor()
@@ -50,6 +55,7 @@ exports.check=async(p,shot)=>{
  // An answer that does not match what Windows holds is reported as a failure.
  await p.evaluate(()=>window.updateFail='Changed')
  await pick('Safe').click()
+ await settle()
  await card('Safe').locator('.update-strip .primary').click()
  await card('Safe').locator('[data-ok=false]').waitFor()
  await wait('Ask')

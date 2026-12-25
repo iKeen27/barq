@@ -16,7 +16,7 @@ try {
     }
     if (!$browser) { throw 'The WebView2 process did not start.' }
     # First the loading screen, then the open application. Loading ends after 15 seconds at the latest.
-    foreach ($shot in @(2,'-loading.png'),@(18,'.png')) {
+    foreach ($shot in @(2,'-loading.png'),@(28,'.png')) {
         Start-Sleep -Seconds $shot[0]
         $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
         $image = [Drawing.Bitmap]::new($area.Width,$area.Height)

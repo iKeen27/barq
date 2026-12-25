@@ -125,7 +125,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
        systemFeatures:()=>({restart:!!window.pendingRestart,build:26200,states:{NetFx3:1,DirectPlay:2,WindowsMediaPlayer:2,'NetFx4-AdvSrvs':1,'Microsoft-Windows-Subsystem-Linux':2,VirtualMachinePlatform:2,'ServicesForNFS-ClientOnly':2,'Microsoft-Hyper-V-All':2}}),
       }
       const result=make[action]()
-      setTimeout(()=>receive({data:{id,result}}),action==='cleanScan'?window.slow??160:action.startsWith('clean')?160:20)
+      setTimeout(()=>receive({data:{id,result}}),action.startsWith('clean')?window.slow??160:20)
       return
     }
     if(action.startsWith('overview')||action==='resourceSample'){
