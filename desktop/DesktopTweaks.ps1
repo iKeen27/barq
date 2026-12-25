@@ -128,6 +128,11 @@ $preferences += @(
 )
 $advanced += @(
     @{ Id='GameBarController'; Aliases='xbox button controller game bar guide زر اليد' }
+    @{ Id='KeyboardPopups'; Aliases='sticky keys filter keys toggle keys shift popup shortcut' }
+    @{ Id='WindowedFlip'; Aliases='optimizations for windowed games borderless flip vrr' }
+    @{ Id='HagsOn'; Scope='TweakDevice'; Aliases='hags hardware accelerated gpu scheduling' }
+    @{ Id='PowerThrottling'; Scope='TweakDevice'; Aliases='power throttling ecoqos background' }
+    @{ Id='TimerResolution'; Scope='TweakDevice'; Aliases='timer resolution global requests 0.5ms' }
 )
 # Entries handled by RegistryTweaks.ps1 and when each change becomes visible.
 $registryRestart = @{
@@ -135,12 +140,13 @@ $registryRestart = @{
         'StartupDelay','LogonBlur','LogonVerbose','CompanionApps','ActivityHistory','ConsumerFeatures','DeliveryOptimization','LocationAccess',
         'OptionalDiagnostics','LockScreen','StartupNumLock','SettingsHome'
     TweakRestartExplorer='ClassicContextMenu','StartBing','WidgetsButton'
-    TweakRestartSignOut='PerformanceEffects','MenuDelay'
+    TweakRestartSignOut='PerformanceEffects','MenuDelay','KeyboardPopups'
+    TweakRestartGame='WindowedFlip'
     TweakRestartBrowser='EdgeStartupBoost','EdgeBackgroundApps','EdgeFeed','EdgeDebloat','BraveBackgroundApps','BraveDebloat'
-    TweakRestartWindows='TelemetryService','LongPaths','BsodVerbose','Wpbt','RecallSnapshots','BackgroundApps','HardwareUtc','Hvci'
+    TweakRestartWindows='TelemetryService','LongPaths','BsodVerbose','Wpbt','RecallSnapshots','BackgroundApps','HardwareUtc','Hvci','HagsOn','PowerThrottling','TimerResolution'
 }
 # These run as the signed-in account. Every other registry entry needs administrator approval.
-$accountRegistry = 'AdvertisingId','NewOutlook','ClassicContextMenu','WindowsSuggestions','InputPrivacy','PerformanceEffects','MenuDelay','StartupDelay','GameBarController'
+$accountRegistry = 'AdvertisingId','NewOutlook','ClassicContextMenu','WindowsSuggestions','InputPrivacy','PerformanceEffects','MenuDelay','StartupDelay','GameBarController','KeyboardPopups','WindowedFlip'
 function Set-RegistryEntry($Setting) {
     foreach ($restart in $registryRestart.Keys) {
         if ($Setting.Id -notin $registryRestart[$restart]) { continue }

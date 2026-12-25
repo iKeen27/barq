@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, LoaderCircle, RefreshCw, Trash2 } from 'lucide-react';
+import { TriangleAlert, ExternalLink, LoaderCircle, RefreshCw, Trash2 } from 'lucide-react';
 import { AdapterDns } from './adapter-dns';
 import type { Translate } from './apps';
 import { native } from './bridge';
@@ -8,6 +8,7 @@ import { Checkbox } from './components/checkbox';
 import { Input } from './components/input';
 import { Impact } from './tweak-impact';
 import { oneClick } from './tweak-plan';
+import { guide } from './tweak-guide';
 import type { Entry, Preview } from './tweaks';
 
 const reviews = ['PreferenceReview', 'EssentialReview', 'AdvancedReview', 'PackageReview', 'PrivacyReview', 'CloudReview'];
@@ -29,8 +30,11 @@ export function TweakDetails({ entry, state, locale, t, label }: {
 }) {
   const rtl = locale === 'ar';
   const say = (key: keyof typeof copy) => copy[key][rtl ? 1 : 0];
+  const care = guide[entry.Id]?.care;
+  const caution = care && <p className="tweak-care"><TriangleAlert className="size-4" aria-hidden="true" />{care[rtl ? 1 : 0]}</p>;
   const value = (text: string) => text === 'absent' ? say('absent') : text.replace(/^(DWord|QWord|String|ExpandString|Binary):/, '') || '""';
   if (oneClick(entry)) return <>
+    {caution}
     <Impact id={entry.Id} rtl={rtl} />
     <dl className="tweak-facts">
       <dt>{say('scope')}</dt><dd>{t(entry.Scope)}</dd>
@@ -44,7 +48,7 @@ export function TweakDetails({ entry, state, locale, t, label }: {
       <ul dir="ltr">{state.changes.map(change => <li key={change.path + change.name}><code>{change.path}\{change.name || '(Default)'}</code>
         <span>{value(change.before)} → <strong>{value(change.after)}</strong></span></li>)}</ul></details>}
   </>;
-  return <Guide {...{ entry, rtl, locale, t, label, say }} />;
+  return <>{caution}<Guide {...{ entry, rtl, locale, t, label, say }} /></>;
 }
 
 function Guide({ entry, rtl, locale, t, label, say }: {

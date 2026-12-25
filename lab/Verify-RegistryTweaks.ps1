@@ -35,6 +35,11 @@ Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAcce
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\DiagTrack' Start 2 -Type DWord
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' HiberbootEnabled 1 -Type DWord
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled 0 -Type DWord
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' HwSchMode 1 -Type DWord
+# Auto HDR shares this string with the windowed games tokens and must survive.
+$null = New-Item 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences' -Force
+Set-ItemProperty 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences' DirectXUserGlobalSettings 'AutoHDREnable=1;SwapEffectUpgradeEnable=0;'
+foreach ($pair in @('StickyKeys','510'),@('Keyboard Response','126'),@('ToggleKeys','62')) { Set-ItemProperty ('HKCU:\Control Panel\Accessibility\' + $pair[0]) Flags $pair[1] }
 Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' NoAutoRebootWithLoggedOnUsers,AUOptions -ErrorAction SilentlyContinue
 
 $tested = 0
@@ -51,6 +56,7 @@ foreach ($scope in 'Account','Machine') {
         foreach ($id in $ready) {
             $applied[$id] = Read-State $scope $id
             Confirm-That $id "$pass apply" ($applied[$id].current -eq 'TweakStateOn' -and $applied[$id].hasRecovery -and $applied[$id].canRestore)
+            if ($id -eq 'WindowedFlip') { Confirm-That $id 'Auto HDR kept' ($applied[$id].changes[0].before -ceq 'String:AutoHDREnable=1;SwapEffectUpgradeEnable=1;VRROptimizeEnable=1;') }
             Confirm-That $id "$pass undo file" (Test-Path -LiteralPath $applied[$id].recovery)
         }
         if ($pass -eq 'Restore') { Invoke-Change $scope Restore $applied }

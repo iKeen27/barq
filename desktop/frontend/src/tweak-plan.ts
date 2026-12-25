@@ -1,4 +1,5 @@
 import type { Entry, Preview } from './tweaks';
+import { guide } from './tweak-guide';
 
 export type Mode = 'Apply' | 'Restore';
 export type States = Record<string, Preview | null | undefined>;
@@ -10,17 +11,13 @@ export type Plan = {
   skipped: Record<string, string>;
 };
 
-const on = (ids: string) => Object.fromEntries(ids.split(' ').map(id => [id, 'On']));
-// Each goal is a starting list. The user can remove any item before applying it.
-export const goals: Record<'NewPc' | 'Privacy' | 'Clean' | 'Gaming', Choices> = {
-  NewPc: { ...on('ConsumerFeatures WindowsSuggestions DeliveryOptimization FastStartup AutoReboot StartBing CompanionApps'),
-    ExplorerExtensions: 'ExplorerShow', StartRecommendations: 'Off' },
-  Privacy: { ...on('TelemetryService OptionalDiagnostics ActivityHistory AdvertisingId InputPrivacy WindowsSuggestions StartBing RecallSnapshots'),
-    PersonalizedOffers: 'Off', AppLaunchTracking: 'Off' },
-  Clean: { ...on('WidgetsButton WindowsSuggestions ConsumerFeatures ClassicContextMenu EdgeDebloat EdgeFeed EdgeStartupBoost EdgeBackgroundApps MenuDelay'),
-    StartRecommendations: 'Off' },
-  Gaming: { ...on('GameMode GameBarController EdgeStartupBoost EdgeBackgroundApps'),
-    BackgroundRecording: 'Off', FortniteGraphics: 'HighPerformance', PointerPrecision: '0' },
+const wanted = (ids: string): Choices => Object.fromEntries(ids.split(' ').map(id => [id, guide[id].best!]));
+// Each goal is a starting list of recommended states. The user can remove any item before applying it.
+export const goals: Record<'Gaming' | 'NewPc' | 'Clean' | 'Privacy', Choices> = {
+  Gaming: wanted('PointerPrecision KeyboardPopups GameBarController GameMode BackgroundRecording FortniteGraphics WindowedFlip HagsOn XboxStartup EdgeStartupBoost EdgeBackgroundApps DeliveryOptimization'),
+  NewPc: wanted('ConsumerFeatures WindowsSuggestions StartBing StartRecommendations AutoReboot DeliveryOptimization ExplorerExtensions StorageSense EndTask'),
+  Clean: wanted('WindowsSuggestions ConsumerFeatures StartBing StartRecommendations SettingsSuggestedContent PersonalizedOffers WidgetsButton EdgeDebloat EdgeFeed EdgeStartupBoost EdgeBackgroundApps CompanionApps'),
+  Privacy: wanted('TelemetryService OptionalDiagnostics ActivityHistory AdvertisingId InputPrivacy PersonalizedOffers RecallSnapshots'),
 };
 
 export const oneClick = (entry: Entry) => entry.Tier === 'Direct' || entry.Tier === 'Setting';
@@ -28,20 +25,26 @@ const token = /^[A-F0-9]{64}$/;
 // Some engines report a wanted value under a different name than the choice that sets it.
 const reported: Record<string, string> = {
   'GameMode:On': 'GameModeOn', 'FortniteGraphics:HighPerformance': 'GraphicsHighPerformance', 'PointerPrecision:0': 'Off',
+  'XboxStartup:Off': 'XboxStartupOff',
 };
 
 export function matches(entry: Entry, state: Preview | null | undefined, target: string) {
   if (!state) return false;
   if (entry.Engine === 'Registry') return state.current === 'TweakStateOn';
-  return state.current === target || state.current === reported[`${entry.Id}:${target}`];
+  return state.current === target || !!guide[entry.Id]?.fine?.includes(state.current) || state.current === reported[`${entry.Id}:${target}`];
 }
 
+// The recommended choice, when this PC offers it.
+export const preferred = (id: string, state: Preview | null | undefined) => state?.options.find(option => option.value === guide[id]?.best)?.value;
+
 export type Standing = 'reading' | 'applied' | 'already' | 'ready' | 'blocked';
-export function standing(state: Preview | null | undefined): Standing {
+export function standing(entry: Entry, state: Preview | null | undefined): Standing {
   if (state === undefined) return 'reading';
   if (!state) return 'blocked';
   if (state.hasRecovery) return 'applied';
-  if (state.reason === 'TweakAlreadyApplied') return 'already';
+  const best = guide[entry.Id]?.best;
+  // The recommended state counts as done. Barq must not offer the way back as if it were an improvement.
+  if (state.reason === 'TweakAlreadyApplied' || best && matches(entry, state, best)) return 'already';
   return state.options.length ? 'ready' : 'blocked';
 }
 
@@ -71,7 +74,7 @@ export function plan(mode: Mode, ids: string[], entries: Entry[], states: States
       if (!state.canRestore) { result.skipped[id] = state.reason || 'TweakBatchBlocked'; continue; }
     } else {
       if (state.hasRecovery) { result.skipped[id] = state.reason || 'TweakRestoreBefore'; continue; }
-      const choice = choices[id] ?? (state.options.length === 1 ? state.options[0].value : undefined);
+      const choice = choices[id] ?? preferred(id, state) ?? (state.options.length === 1 ? state.options[0].value : undefined);
       if (choice && matches(entry, state, choice)) { result.skipped[id] = 'TweakBatchSame'; continue; }
       if (!state.options.length) { result.skipped[id] = state.reason || 'TweakBatchNoChoice'; continue; }
       if (!choice || !state.options.some(option => option.value === choice)) { result.skipped[id] = 'TweakBatchPick'; continue; }

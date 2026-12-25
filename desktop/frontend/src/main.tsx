@@ -221,7 +221,7 @@ function App() {
           <Overview active={tab === 'OverviewTab'} language={language} ready={!!catalog} />
         </TabsContent>
         <TabsContent value="TweaksTab" forceMount className="app-content">
-          {visitedTweaks && <Suspense fallback={null}><Tweaks t={t} locale={language} active={tab === 'TweaksTab' && !!catalog} onSelection={setSelected} /></Suspense>}
+          {visitedTweaks && <Suspense fallback={null}><Tweaks t={t} locale={language} active={tab === 'TweaksTab' && !!catalog} onSelection={setSelected} go={setTab} /></Suspense>}
         </TabsContent>
         <TabsContent value="MaintenanceTab" forceMount className="app-content">
           {visitedMaintenance && <Suspense fallback={null}><Maintenance locale={language} active={tab === 'MaintenanceTab' && !!catalog} /></Suspense>}

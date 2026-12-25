@@ -1551,5 +1551,16 @@
   "AppNoteOldShort": "Old",
   "AppUpdateAll": "Update all apps",
   "AppUpdateAllQuestion": "WinGet updates every app it recognises on this PC, including apps Barq did not install. Close your open apps first. A window shows the progress and stays open with the results. Some installers can ask for administrator approval.",
-  "AppUpdateStarted": "The update window is open. Its results show what was updated."
+  "AppUpdateStarted": "The update window is open. Its results show what was updated.",
+  "TweakAdvancedKeyboardPopups": "Stop the Shift key popup",
+  "TweakHoverKeyboardPopups": "Pressing Shift five times opens the Sticky Keys window and throws you out of the game. This turns off that shortcut and two like it.",
+  "TweakAdvancedWindowedFlip": "Lower delay in windowed games",
+  "TweakHoverWindowedFlip": "Older DirectX 10 and 11 games in a window get the modern display path and variable refresh.",
+  "TweakAdvancedHagsOn": "Turn on HAGS",
+  "TweakHoverHagsOn": "The graphics card schedules its own work. DLSS Frame Generation does not run without it.",
+  "TweakAdvancedPowerThrottling": "Turn off power throttling",
+  "TweakHoverPowerThrottling": "Windows stops slowing background programs. Useful when a stream or recording runs behind the game.",
+  "TweakAdvancedTimerResolution": "Global timer requests",
+  "TweakHoverTimerResolution": "Restores the older Windows behavior, where one program's precise timer applies to all.",
+  "TweakAccessibilityInUse": "An accessibility feature is on for this account, so Barq leaves its settings alone."
 }

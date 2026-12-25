@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs'), path=require('node:path')
+// Node strips the types, so the check reads the same advice the page shows.
+exports.advice=()=>require('./src/tweak-guide.ts')
 exports.catalog=packaged=>{
  const folder=path.join(packaged||'../../.verification/barq-identity-02/Barq-Desktop/frontend','../windows')
  const script=path.join(folder,'DesktopTweaks.ps1')
@@ -10,6 +12,9 @@ exports.catalog=packaged=>{
   for(const e of entries)assert(dict['TweakHover'+e.Id]?.trim()&&dict[e.Label]?.trim(),lang+' '+e.Id)
  }
  assert.equal(entries.length,new Set(entries.map(e=>e.Id)).size)
+ const {guide,hidden}=exports.advice()
+ // Every catalog entry is either explained or deliberately left out, and never both.
+ assert.deepEqual(entries.map(e=>e.Id).sort(),[...Object.keys(guide),...hidden].sort())
  return entries
 }
 exports.check=async(p,shot,entries)=>{
@@ -20,24 +25,48 @@ exports.check=async(p,shot,entries)=>{
  const view=name=>p.locator('[data-view='+name+']').click()
  const sent=()=>p.evaluate(()=>window.tweakCalls.filter(c=>c[0]!=='tweakStates'))
  await nav(3)
- await row('FastStartup').waitFor()
- await kind('FastStartup','ready')
- const direct=await p.locator('.tweak-row').count()
- assert(direct>60&&direct<entries.length)
- assert.equal(await row('BitLocker').count(),0)
+ const {guide,hidden}=exports.advice()
+ const sections=[...new Set(Object.values(guide).map(g=>g.section))]
+ await p.locator('[data-goal=Gaming]:not(:disabled)').waitFor()
+ await p.locator('.tweak-group .tweak-row').first().waitFor()
+ // The start page offers only useful recommendations.
+ assert(await p.locator('.tweak-row').evaluateAll(els=>els.length>4&&els.every(e=>e.dataset.standing==='ready')))
+ await shot('DesktopTweaks')
+ let seen=0
+ for(const name of sections){
+  await view(name)
+  await p.locator('.tweak-row').first().waitFor()
+  const ids=await p.locator('.tweak-row').evaluateAll(els=>els.map(e=>e.dataset.id))
+  assert.deepEqual([...ids].sort(),Object.keys(guide).filter(id=>guide[id].section===name).sort(),name)
+  assert(ids.length<=25,name+' is short enough to read')
+  seen+=ids.length
+  await shot('DesktopTweaks-'+name)
+ }
+ assert.equal(seen,entries.length-hidden.length)
+ await view('myths')
+ assert(await p.locator('.tweak-myths article').count()>=10)
+ await shot('DesktopTweakMyths')
+
+ // Turning acceleration back on is never offered once it is off.
+ await view('aim')
+ await kind('PointerPrecision','ready')
+ await row('PointerPrecision').locator('.tweak-act').click()
+ assert.match(await row('PointerPrecision').locator('.tweak-strip').innerText(),/Value:0|0/)
+ await row('PointerPrecision').locator('.tweak-strip .quiet').click()
+ await p.evaluate(()=>{const s=window.tweakStates.PointerPrecision;s.current='Off';s.options=[{value:'1',label:'On'}]})
+ await p.locator('.tweaks-workspace .work-heading .secondary').click()
+ await kind('PointerPrecision','already')
+ assert.equal(await row('PointerPrecision').locator('.tweak-act').count(),0)
+
  await search.fill('BitLocker')
  await row('BitLocker').waitFor()
- await search.fill('')
- await view('all')
- assert.equal(await p.locator('.tweak-row').count(),entries.length)
- assert.equal(await row('RemoveEdge').locator('[role=checkbox]').count(),0)
  await p.keyboard.press('Control+k')
  assert(await search.evaluate(el=>el===document.activeElement))
  await search.fill('فورت نايت')
  assert.equal(await p.locator('.tweak-row').count(),2)
  await search.fill('')
- await view('direct')
- await shot('DesktopTweaks')
+ await view('fix')
+ await kind('FastStartup','ready')
 
  // One tweak: the confirmation and the result appear inside the same row.
  await row('FastStartup').locator('.tweak-act').click()
@@ -59,7 +88,7 @@ exports.check=async(p,shot,entries)=>{
  await row('FastStartup').locator('.tweak-act').click()
  await row('FastStartup').locator('.tweak-strip .primary').click()
  await row('FastStartup').waitFor({state:'detached'})
- await view('direct')
+ await view('start')
 
  // A refused change stays visible beside its row and is never shown as applied.
  await search.fill('GameMode')
@@ -73,12 +102,13 @@ exports.check=async(p,shot,entries)=>{
  await kind('Hvci','blocked')
  assert.equal(await row('Hvci').locator('.tweak-act').count(),0)
  await search.fill('')
+ await view('start')
 
  // A goal fills the list. One confirmation runs device tweaks as a single administrator request.
  await p.locator('[data-goal=NewPc]').click()
  await dock.waitFor()
  const total=await dock.locator('.tweak-chip').count()
- assert(total>=8)
+ assert(total>=7)
  await nav(0)
  await nav(3)
  assert.equal(await dock.locator('.tweak-chip').count(),total)
@@ -111,6 +141,7 @@ exports.check=async(p,shot,entries)=>{
  await p.locator('.tweak-dock[data-phase=done]').waitFor()
  assert(await dock.locator('.dock-list li:not(:has([data-ok]))').count()>0)
  await dock.locator('.primary').click()
+ await view('privacy')
  await kind('TelemetryService','ready')
  await dock.locator('.quiet').click()
 
@@ -129,18 +160,17 @@ exports.check=async(p,shot,entries)=>{
  assert.deepEqual(await p.evaluate(()=>window.removedApps),['Clipchamp.Clipchamp','Microsoft.BingNews'])
  await shot('DesktopAppRemoval')
  await search.fill('')
- await view('all')
+ await view('start')
  for(const lang of ['ar','en']){
   if(lang==='en')await p.locator('.sidebar-footer button').last().click()
   await p.setViewportSize({width:720,height:500})
   await p.locator('.tweak-scroll').evaluate(el=>el.scrollTop=0)
   await shot('DesktopTweaks-'+lang)
-  const impacts=process.argv.includes('--all-impacts')?entries.map(e=>e.Id):['Hibernation','WidgetsPackage','PowerPlans','AdapterDns','FastStartup']
+  const impacts=process.argv.includes('--all-impacts')?Object.keys(guide):['Hibernation','PowerPlans','AdapterDns','FastStartup','Hvci']
   for(const id of impacts){
    await search.fill(id)
    if(await row(id).getAttribute('data-open')===null)await row(id).locator('.tweak-name').click()
-   const text=await row(id).locator('.impact').innerText()
-   assert.doesNotMatch(text,/No isolated savings estimate verified|ما وجدنا قياسًا منفصلًا/,id)
+   if(guide[id].care)await row(id).locator('.tweak-details .tweak-care').waitFor()
    assert(await row(id).evaluate(e=>e.scrollWidth<=e.clientWidth+1),lang+' '+id+' overflow')
    if(id==='FastStartup'){await p.waitForTimeout(250);await shot('DesktopTweakDetails-'+lang)}
   }

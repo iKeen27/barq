@@ -46,6 +46,9 @@ $machineTweaks = [ordered]@{
     EdgeDebloat = @(($edge+'|HideFirstRunExperience|DWord:1'),($edge+'|ShowRecommendationsEnabled|DWord:0'),($edge+'|EdgeShoppingAssistantEnabled|DWord:0'),($edge+'|SpotlightExperiencesAndRecommendationsEnabled|DWord:0'),($edge+'|DefaultBrowserSettingsCampaignEnabled|DWord:0'),($edge+'|ShowMicrosoftRewards|DWord:0'),($edge+'|PersonalizationReportingEnabled|DWord:0'))
     BraveBackgroundApps = @(($brave+'|BackgroundModeEnabled|DWord:0'))
     BraveDebloat = @(($brave+'|BraveRewardsDisabled|DWord:1'),($brave+'|BraveWalletDisabled|DWord:1'),($brave+'|BraveVPNDisabled|DWord:1'),($brave+'|BraveAIChatEnabled|DWord:0'),($brave+'|BraveNewsDisabled|DWord:1'),($brave+'|BraveTalkDisabled|DWord:1'))
+    HagsOn = @(($control+'\GraphicsDrivers|HwSchMode|DWord:2'))
+    PowerThrottling = @(($control+'\Power\PowerThrottling|PowerThrottlingOff|DWord:1'))
+    TimerResolution = @(($control+'\Session Manager\kernel|GlobalTimerResolutionRequests|DWord:1'))
     Hvci = @(($control+'\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity|Enabled|DWord:0'))
 }
 $accountTweaks = [ordered]@{
@@ -57,7 +60,22 @@ $accountTweaks = [ordered]@{
     PerformanceEffects = @(($user+'\Explorer\VisualEffects|VisualFXSetting|DWord:3'),'HKCU\Control Panel\Desktop\WindowMetrics|MinAnimate|String:0',($user+'\Explorer\Advanced|TaskbarAnimations|DWord:0'),($user+'\Explorer\Advanced|ListviewAlphaSelect|DWord:0'),($user+'\Themes\Personalize|EnableTransparency|DWord:0'))
     MenuDelay = @('HKCU\Control Panel\Desktop|MenuShowDelay|String:100')
     StartupDelay = @(($user+'\Explorer\Serialize|StartupDelayInMSec|DWord:0'),($user+'\Explorer\Serialize|WaitForIdleState|DWord:0'))
+    KeyboardPopups = @('HKCU\Control Panel\Accessibility\StickyKeys|Flags|String:506','HKCU\Control Panel\Accessibility\Keyboard Response|Flags|String:122','HKCU\Control Panel\Accessibility\ToggleKeys|Flags|String:58')
+    WindowedFlip = @('HKCU\Software\Microsoft\DirectX\UserGpuPreferences|DirectXUserGlobalSettings|Tokens:SwapEffectUpgradeEnable=1;VRROptimizeEnable=1')
     GameBarController = @('HKCU\Software\Microsoft\GameBar|UseNexusForGameBarEnabled|DWord:0')
+}
+# One string can hold several Windows settings, such as Auto HDR. Only the named tokens change.
+function Resolve-After($After,$Before) {
+    if (!$After.StartsWith('Tokens:')) { return $After }
+    $parts = @(if ($Before.StartsWith('String:')) { $Before.Substring(7).Split(';') | Where-Object { $_ } })
+    $same = $true
+    foreach ($token in $After.Substring(7).Split(';')) {
+        $name = $token.Split('=')[0] + '='
+        if ($parts -ccontains $token) { continue }
+        $same = $false
+        $parts = @($parts | Where-Object { !$_.StartsWith($name,[StringComparison]::OrdinalIgnoreCase) }) + $token
+    }
+    if ($same) { $Before } else { 'String:' + ($parts -join ';') + ';' }
 }
 # These never replace a value another tool or administrator already stored.
 $absentOnly = 'AutoReboot','SettingsHome'
@@ -166,8 +184,8 @@ function Read-TweakRecord($Id) {
     for ($i=0; $i -lt $rows.Count; $i++) {
         $path,$name,$after = $rows[$i].Split('|')
         $item = @($record.items)[$i]
-        if ($item.path -cne (Resolve-TweakPath $path) -or $item.name -cne $name -or $item.after -cne $after -or
-            $item.before -isnot [string] -or $item.before -notmatch '^(absent$|(DWord|QWord):-?\d+$|Binary:[0-9A-F]*$|(Expand)?String:)') { throw 'Invalid recovery record' }
+        if ($item.path -cne (Resolve-TweakPath $path) -or $item.name -cne $name -or $item.before -isnot [string] -or
+            $item.after -cne (Resolve-After $after $item.before) -or $item.before -notmatch '^(absent$|(DWord|QWord):-?\d+$|Binary:[0-9A-F]*$|(Expand)?String:)') { throw 'Invalid recovery record' }
     }
     foreach ($key in @($record.created)) {
         if (!@($record.items | Where-Object { $_.path -ceq $key -or $_.path.StartsWith($key+'\',[StringComparison]::Ordinal) }).Count) { throw 'Invalid recovery record' }
@@ -206,6 +224,14 @@ function Get-TweakBlock($Id,$States) {
         if (!$key) { return 'TweakComponentMissing' }
         $key.Dispose()
     }
+    # Without this value the driver does not offer hardware scheduling.
+    if ($Id -eq 'HagsOn' -and $States[0] -eq 'absent') { return 'TweakComponentMissing' }
+    if ($Id -eq 'KeyboardPopups') {
+        # Bit 1 means the feature itself is in use. Bit 4 is the keyboard shortcut that opens the window.
+        $flags = @($States | ForEach-Object { if ($_ -match '^String:(\d{1,6})$') { [int]$Matches[1] } else { 4 } })
+        if (@($flags | Where-Object { $_ -band 1 }).Count) { return 'TweakAccessibilityInUse' }
+        if (!@($flags | Where-Object { $_ -band 4 }).Count) { return 'TweakAlreadyApplied' }
+    }
     # A shorter delay than ours is already faster. Applying would slow it down.
     if ($Id -eq 'MenuDelay' -and $States[0] -match '^String:\d{1,2}$') { return 'TweakAlreadyApplied' }
     if ($States -contains 'unsupported') { return 'TweakShellManaged' }
@@ -215,7 +241,8 @@ function Get-TweakPreview($Id) {
     $rows = @(foreach ($row in $tweaks[$Id]) {
         $path,$name,$after = $row.Split('|')
         $path = Resolve-TweakPath $path
-        [pscustomobject]@{path=$path;name=$name;before=(Read-TweakValue $path $name);after=$after}
+        $before = Read-TweakValue $path $name
+        [pscustomobject]@{path=$path;name=$name;before=$before;after=(Resolve-After $after $before)}
     })
     $done = @($rows | Where-Object { $_.before -ceq $_.after }).Count
     $current = if ($done -eq $rows.Count) { 'TweakStateOn' } elseif ($done) { 'TweakStatePartial' } else { 'TweakStateOff' }

@@ -1551,5 +1551,16 @@
   "AppNoteOldShort": "قديم",
   "AppUpdateAll": "حدّث كل البرامج",
   "AppUpdateAllQuestion": "WinGet بيحدّث كل برنامج يتعرف عليه في الجهاز، حتى اللي ما ثبّته Barq. أقفل برامجك المفتوحة أولًا. راح تطلع نافذة فيها التقدم وتبقى مفتوحة مع النتائج، وبعض المثبتات ممكن تطلب موافقة المسؤول.",
-  "AppUpdateStarted": "نافذة التحديث مفتوحة، والنتائج بتطلع فيها."
+  "AppUpdateStarted": "نافذة التحديث مفتوحة، والنتائج بتطلع فيها.",
+  "TweakAdvancedKeyboardPopups": "أوقف نافذة زر Shift",
+  "TweakHoverKeyboardPopups": "لو ضغطت Shift خمس مرات تطلع نافذة Sticky Keys وتطردك من اللعبة. هذا يوقف الاختصار ومعه اختصارين مثله.",
+  "TweakAdvancedWindowedFlip": "تأخير أقل للألعاب في وضع النافذة",
+  "TweakHoverWindowedFlip": "ألعاب DirectX 10 و11 القديمة في وضع النافذة تاخذ طريقة العرض الحديثة وتدعم التردد المتغيّر.",
+  "TweakAdvancedHagsOn": "فعّل HAGS",
+  "TweakHoverHagsOn": "كرت الشاشة ينظّم شغله بنفسه. DLSS Frame Generation ما يشتغل بدونه.",
+  "TweakAdvancedPowerThrottling": "أوقف خنق الطاقة",
+  "TweakHoverPowerThrottling": "Windows يوقف إبطاء برامج الخلفية. يفيد لو تبث أو تسجّل ورا اللعبة.",
+  "TweakAdvancedTimerResolution": "توقيت دقيق لكل البرامج",
+  "TweakHoverTimerResolution": "يرجّع طريقة Windows القديمة، يوم كان التوقيت الدقيق لبرنامج واحد يشمل الكل.",
+  "TweakAccessibilityInUse": "ميزة تسهيل استخدام مفعّلة لهذا الحساب، فما يلمس Barq إعداداتها."
 }

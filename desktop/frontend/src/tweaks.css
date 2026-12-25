@@ -11,7 +11,7 @@
 .tweak-goal small{color:#a9abb6;font-size:12px;overflow-wrap:anywhere}
 .tweak-goal em{font-style:normal;font-size:12px;font-weight:600;color:var(--sun)}
 .tweak-goal[data-done] :is(em,.progress-ring){color:var(--good)}
-.tweaks-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.tweaks-controls{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:10px}
 .tweaks-search-wrap{position:relative;display:flex;align-items:center}
 .apps-workspace .tweaks-search-input{padding-inline-start:38px}
 .tweaks-search-icon{position:absolute;inset-inline-start:13px;width:16px;pointer-events:none;color:#a9abb6}
@@ -146,3 +146,41 @@ html[data-theme=light] .tweak-state:is([data-kind=applied],[data-kind=already]){
 html[data-theme=light] .filter-pill-count{background:#0000000f;color:#545761}
 html[data-theme=light] .dock-bar{background:#0000001a}
 html[data-theme=light] .tweak-side option{background:#fff;color:#222}
+
+.tweak-sections{display:flex;flex-wrap:wrap;gap:4px}
+.tweak-sections .filter-pill{display:inline-flex;align-items:center;gap:7px;position:relative}
+.tweak-sections .filter-pill>:not(.pill-glide){position:relative}
+.tweak-stage{display:grid;gap:14px;margin-top:14px}
+.tweak-title{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.tweak-title h2,h2.tweak-title{font-size:19px;font-weight:680}
+.tweak-title p{font-size:13.5px}
+.tweak-score{display:flex;align-items:center;gap:11px}
+.tweak-score bdi{font-size:11.5px;font-variant-numeric:tabular-nums}
+.tweak-check{display:flex;align-items:center;gap:15px;text-align:start;padding:14px 18px;border-radius:18px;border:1px solid #ffda4547;background:linear-gradient(100deg,#ffda4517,transparent 70%),#1a1b1e;transition:border-color .2s,transform .2s}
+.tweak-check:hover{border-color:#ffda4599;transform:translateY(-2px)}
+.tweak-check>svg{color:var(--sun);flex:none}
+.tweak-check>span{flex:1;display:grid;min-width:0}
+.tweak-check strong{font-size:15.5px}
+.tweak-check small{font-size:13px;color:#b9bac4}
+.tweak-check em{flex:none;font-style:normal;font-weight:600;font-size:13.5px;padding:8px 15px;border-radius:12px;background:var(--sun);color:#1b170a}
+.tweak-level{font-size:11.5px;padding:1px 9px;border-radius:99px;white-space:nowrap;border:1px solid var(--edge);color:#b4b5bf}
+.tweak-level[data-level=strong]{color:var(--good);border-color:color-mix(in srgb,var(--good) 38%,transparent)}
+.tweak-level[data-level=medium]{color:var(--sun);border-color:#ffda4547}
+.tweak-care-icon{display:inline;margin-inline-start:7px;vertical-align:-1px;color:var(--color-amber-300,#fcd34d)}
+.tweak-details .tweak-care{display:flex;gap:9px;align-items:flex-start;padding:10px 13px;border-radius:12px;background:#f59e0b14;border:1px solid #f59e0b40;font-size:13.5px;color:inherit}
+.tweak-care svg{flex:none;margin-top:3px;color:var(--color-amber-300,#fcd34d)}
+.tweak-myths{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.tweak-myths article{display:grid;gap:8px;align-content:space-between;padding:15px 17px;border-radius:17px;border:1px solid var(--edge);background:var(--shine,none),#1a1b1e}
+.tweak-myths header{display:flex;align-items:flex-start;gap:9px}
+.tweak-myths header svg{flex:none;margin-top:3px;color:#9a9ca8}
+.tweak-myths header strong{flex:1;font-size:14.5px;text-decoration:line-through;text-decoration-color:#ffffff4d;text-decoration-thickness:1px}
+.tweak-myths em{flex:none;font-style:normal;font-size:11.5px;padding:1px 9px;border-radius:99px;background:#ffffff12;color:#c2c3cb}
+.tweak-myths [data-harm] em{background:#e11d4826;color:var(--bad)}
+.tweak-myths [data-harm] header svg{color:var(--bad)}
+.tweak-myths p{font-size:13.5px;line-height:1.75;color:inherit}
+.tweak-myths footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#a0a2ad}
+html[data-theme=light] :is(.tweak-check,.tweak-myths article){background-color:#fff}
+html[data-theme=light] :is(.tweak-check small,.tweak-level:not([data-level=strong],[data-level=medium]),.tweak-myths footer,.tweak-myths article:not([data-harm]) em){color:#545761}
+html[data-theme=light] .tweak-myths header strong{text-decoration-color:#0006}
+html[data-theme=light] .tweak-myths article:not([data-harm]) em{background:#0000000d}
+@container(max-width:560px){.tweak-check{flex-wrap:wrap}.tweak-check em{width:100%;text-align:center}}
