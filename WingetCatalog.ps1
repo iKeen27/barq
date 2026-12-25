@@ -155,6 +155,50 @@ $catalog = @(
     [pscustomobject]@{name='Visual C++ 2010 (x64)'; id='Microsoft.VCRedist.2010.x64'; source='winget'; category='AppDev'; note='Old'}
     [pscustomobject]@{name='Visual C++ 2010 (x86)'; id='Microsoft.VCRedist.2010.x86'; source='winget'; category='AppDev'; note='Old'}
     [pscustomobject]@{name='DirectX End-User Runtime'; id='Microsoft.DirectX'; source='winget'; category='AppDev'; note='Old'}
+    [pscustomobject]@{name='Minecraft Launcher'; id='Mojang.MinecraftLauncher'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='Prism Launcher'; id='PrismLauncher.PrismLauncher'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='VALORANT'; id='RiotGames.Valorant.EU'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='PS Remote Play'; id='PlayStation.PSRemotePlay'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='PlayStation Accessories'; id='PlayStation.PlayStationAccessories'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='Google Play Games'; id='Google.PlayGames'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='BlueStacks'; id='BlueStack.BlueStacks'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='RetroArch'; id='Libretro.RetroArch'; source='winget'; category='AppGaming'}
+    [pscustomobject]@{name='Razer Synapse 4'; id='RazerInc.RazerInstaller.Synapse4'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Armoury Crate'; id='Asus.ArmouryCrate'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='G-Helper'; id='seerge.g-helper'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='OCCT'; id='OCBase.OCCT.Personal'; source='winget'; category='AppHardware'; note='Personal'}
+    [pscustomobject]@{name='Geekbench 6'; id='PrimateLabs.Geekbench.6'; source='winget'; category='AppHardware'; note='Personal'}
+    [pscustomobject]@{name='Superposition Benchmark'; id='Unigine.SuperpositionBenchmark'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='GSmartControl'; id='AlexanderShaduri.GSmartControl'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Twinkle Tray'; id='xanderfrangos.twinkletray'; source='winget'; category='AppHardware'}
+    [pscustomobject]@{name='Spotify'; id='Spotify.Spotify'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Meld Studio'; id='MeldStudio.MeldStudio'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Elgato Camera Hub'; id='Elgato.CameraHub'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='DroidCam'; id='dev47apps.DroidCam'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Krita'; id='KDE.Krita'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Inkscape'; id='Inkscape.Inkscape'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Shotcut'; id='Meltytech.Shotcut'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='EarTrumpet'; id='File-New-Project.EarTrumpet'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='SoundSwitch'; id='AntoineAflalo.SoundSwitch'; source='winget'; category='AppMedia'}
+    [pscustomobject]@{name='Flow Launcher'; id='Flow-Launcher.Flow-Launcher'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Ditto'; id='Ditto.Ditto'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='qBittorrent'; id='qBittorrent.qBittorrent'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='NanaZip'; id='M2Team.NanaZip'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='TeraCopy'; id='CodeSector.TeraCopy'; source='winget'; category='AppUtilities'; note='Personal'}
+    [pscustomobject]@{name='QuickLook'; id='QL-Win.QuickLook'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Lively Wallpaper'; id='rocksdanister.LivelyWallpaper'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Rainmeter'; id='Rainmeter.Rainmeter'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Cloudflare WARP'; id='Cloudflare.Warp'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='UniGetUI'; id='Devolutions.UniGetUI'; source='winget'; category='AppUtilities'}
+    [pscustomobject]@{name='Opera GX'; id='Opera.OperaGX'; source='winget'; category='AppBrowsers'}
+    [pscustomobject]@{name='Zen Browser'; id='Zen-Team.Zen-Browser'; source='winget'; category='AppBrowsers'}
+    [pscustomobject]@{name='Java 21 (Temurin)'; id='EclipseAdoptium.Temurin.21.JRE'; source='winget'; category='AppDev'}
+    [pscustomobject]@{name='OpenAL'; id='CreativeTechnology.OpenAL'; source='winget'; category='AppDev'; note='Old'}
+    [pscustomobject]@{name='FFmpeg'; id='Gyan.FFmpeg'; source='winget'; category='AppDev'}
+    [pscustomobject]@{name='yt-dlp'; id='yt-dlp.yt-dlp'; source='winget'; category='AppDev'}
+    [pscustomobject]@{name='AutoHotkey'; id='AutoHotkey.AutoHotkey'; source='winget'; category='AppDev'}
+    [pscustomobject]@{name='Notion'; id='Notion.Notion'; source='winget'; category='AppOffice'}
+    [pscustomobject]@{name='MEGA'; id='Mega.MEGASync'; source='winget'; category='AppOffice'}
 )
 if ($Action -eq 'Catalog') { return $catalog }
 

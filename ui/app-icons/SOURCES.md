@@ -142,3 +142,45 @@ Publisher pages, official repositories and product CDNs. Battle.net uses the [Bl
 | Microsoft.DirectX | [DirectX End-User Runtime](https://www.microsoft.com/favicon.ico?v2) |
 | CharlesMilette.TranslucentTB | [TranslucentTB](https://translucenttb.github.io/favicon.ico) |
 | Microsoft.VCRedist.2010, 2012 and 2013 (x64, x86) | Same Microsoft artwork as the 2015+ package |
+| Mojang.MinecraftLauncher | [Minecraft Launcher](https://www.minecraft.net/etc.clientlibs/minecraftnet/clientlibs/clientlib-site/resources/android-icon-192x192.png) |
+| PrismLauncher.PrismLauncher | [Prism Launcher](https://prismlauncher.org/img/favicon.png) |
+| RiotGames.Valorant.EU | [VALORANT](https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/cbf4460132cdfeb2a97fad5f9dd25ba0bc058f76-128x128.png?accountingTag=VAL) |
+| PlayStation.PSRemotePlay | [PS Remote Play](https://gmedia.playstation.com/is/image/SIEPDC/ps-logo-favicon?$icon-196-196--t$) |
+| PlayStation.PlayStationAccessories | [PlayStation Accessories](https://gmedia.playstation.com/is/image/SIEPDC/ps-logo-favicon?$icon-196-196--t$) |
+| Google.PlayGames | [Google Play Games](https://play.google.com/favicon.ico) |
+| BlueStack.BlueStacks | [BlueStacks](https://cdn-www.bluestacks.com/bs-images/favicon.png) |
+| Libretro.RetroArch | [RetroArch](https://raw.githubusercontent.com/libretro/RetroArch/master/pkg/apple/OSX/Media.xcassets/AppIcon.appiconset/mac256.png) |
+| RazerInc.RazerInstaller.Synapse4 | [Razer Synapse 4](https://www.razer.com/favicon.png) |
+| Asus.ArmouryCrate | [Armoury Crate](https://rog.asus.com/rog/nuxtStatic/img/favicon.ico) |
+| seerge.g-helper | [G-Helper](https://raw.githubusercontent.com/seerge/g-helper/main/app/favicon.ico) |
+| OCBase.OCCT.Personal | [OCCT](https://www.ocbase.com/favicon.ico) |
+| Unigine.SuperpositionBenchmark | [Superposition Benchmark](https://benchmark.unigine.com/images/android-chrome-192x192.png) |
+| AlexanderShaduri.GSmartControl | [GSmartControl](https://raw.githubusercontent.com/ashaduri/gsmartcontrol/master/data/128/gsmartcontrol.png) |
+| xanderfrangos.twinkletray | [Twinkle Tray](https://twinkletray.com/assets/img/logo.ico) |
+| Spotify.Spotify | [Spotify](https://open.spotifycdn.com/cdn/images/favicon32.b64ecc03.png) |
+| MeldStudio.MeldStudio | [Meld Studio](https://meldstudio.co/favicon.svg) |
+| Elgato.CameraHub | [Elgato Camera Hub](https://res.cloudinary.com/elgato-pwa/image/upload/f_auto,q_auto/meta-icons/favicon-192.png) |
+| dev47apps.DroidCam | [DroidCam](https://droidcam.app/favicon.ico) |
+| KDE.Krita | [Krita](https://raw.githubusercontent.com/KDE/krita/master/krita/pics/branding/default/256-apps-krita.png) |
+| Inkscape.Inkscape | [Inkscape](https://media.inkscape.org/static/images/inkscape-favicon.png) |
+| Meltytech.Shotcut | [Shotcut](https://shotcut.org/assets/img/favicon.svg) |
+| File-New-Project.EarTrumpet | [EarTrumpet](https://raw.githubusercontent.com/File-New-Project/EarTrumpet/master/EarTrumpet.Package/Assets/Square44x44Logo.altform-unplated_targetsize-256.png) |
+| AntoineAflalo.SoundSwitch | [SoundSwitch](https://soundswitch.aaflalo.me/favicon.ico) |
+| Flow-Launcher.Flow-Launcher | [Flow Launcher](https://raw.githubusercontent.com/Flow-Launcher/Flow.Launcher/dev/Flow.Launcher/Images/app.png) |
+| Ditto.Ditto | [Ditto](https://raw.githubusercontent.com/sabrogden/Ditto/master/DittoSetup/appx/ditto_150.png) |
+| qBittorrent.qBittorrent | [qBittorrent](https://raw.githubusercontent.com/qbittorrent/qBittorrent/master/src/icons/qbittorrent-tray.svg) |
+| M2Team.NanaZip | [NanaZip](https://raw.githubusercontent.com/M2Team/NanaZip/main/Assets/NanaZip.ico) |
+| CodeSector.TeraCopy | [TeraCopy](https://codesector.com/img/icon.svg) |
+| QL-Win.QuickLook | [QuickLook](https://github.com/QL-Win.png) |
+| rocksdanister.LivelyWallpaper | [Lively Wallpaper](https://raw.githubusercontent.com/rocksdanister/lively/core-separation/assets/icons/icon-lively-300.png) |
+| Rainmeter.Rainmeter | [Rainmeter](https://www.rainmeter.net/favicon.ico?v=2) |
+| Cloudflare.Warp | [Cloudflare WARP](https://one.one.one.one/favicon.ico) |
+| Devolutions.UniGetUI | [UniGetUI](https://raw.githubusercontent.com/marticliment/UniGetUI/main/media/icon.png) |
+| Opera.OperaGX | [Opera GX](https://cdn-production-opera-website.operacdn.com/staticfiles/assets/gx/images/welcomeGx/favicon/apple-touch-icon.16b2fb5b1ecc.png) |
+| Zen-Team.Zen-Browser | [Zen Browser](https://zen-browser.app/favicon.svg) |
+| EclipseAdoptium.Temurin.21.JRE | [Java 21 (Temurin)](https://adoptium.net/favicon.ico?favicon.3kciqgdfn7eki.ico) |
+| Gyan.FFmpeg | [FFmpeg](https://ffmpeg.org/favicon.ico) |
+| yt-dlp.yt-dlp | [yt-dlp](https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/devscripts/logo.ico) |
+| AutoHotkey.AutoHotkey | [AutoHotkey](https://www.autohotkey.com/static/ahk76.png) |
+| Notion.Notion | [Notion](https://www.notion.com/front-static/logo-ios-v2.png) |
+| Mega.MEGASync | [MEGA](https://mega.io/wp-content/uploads/logo-mega-300x300.png) |

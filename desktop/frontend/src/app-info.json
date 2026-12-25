@@ -3188,5 +3188,973 @@
       "forWho": "Gamers playing older titles that throw missing DLL errors.",
       "tip": "Legacy pack no longer updated; still needed because modern Windows omits these older files."
     }
+  },
+  "Mojang.MinecraftLauncher": {
+    "ar": {
+      "what": "المشغّل الرسمي للعبة Minecraft، ينزّل اللعبة ويحدّثها ويبدّل بين إصداراتها.",
+      "features": [
+        "يثبّت أكثر من إصدار للعبة",
+        "يجمع نسختي Java و Bedrock",
+        "يحدّث اللعبة لحاله"
+      ],
+      "forWho": "لاعبين Minecraft اللي يبون المشغّل الرسمي.",
+      "tip": "يحتاج حساب Microsoft مشترى عليه اللعبة."
+    },
+    "en": {
+      "what": "The official Minecraft launcher. It downloads, updates and switches between game versions.",
+      "features": [
+        "Installs several game versions",
+        "Covers both Java and Bedrock editions",
+        "Updates the game by itself"
+      ],
+      "forWho": "Minecraft players who want the official launcher.",
+      "tip": "Needs a Microsoft account that owns the game."
+    }
+  },
+  "PrismLauncher.PrismLauncher": {
+    "ar": {
+      "what": "مشغّل مفتوح المصدر لـ Minecraft Java، يفصل كل مجموعة مودات في نسخة مستقلة.",
+      "features": [
+        "نسخ منفصلة ما تخرب على بعض",
+        "ينزّل المودات والحزم من داخله",
+        "يتحكم بذاكرة Java لكل نسخة"
+      ],
+      "forWho": "لاعبين Minecraft Java اللي يستخدمون مودات كثيرة.",
+      "tip": "لازم تملك اللعبة، وتحتاج Java مثبّت (موجود هنا باسم Java 21)."
+    },
+    "en": {
+      "what": "Open-source launcher for Minecraft Java that keeps every mod setup in its own instance.",
+      "features": [
+        "Separate instances that never clash",
+        "Downloads mods and packs inside the app",
+        "Sets Java memory per instance"
+      ],
+      "forWho": "Minecraft Java players who run many mods.",
+      "tip": "You must own the game, and Java must be installed (listed here as Java 21)."
+    }
+  },
+  "RiotGames.Valorant.EU": {
+    "ar": {
+      "what": "لعبة التصويب التكتيكية 5 ضد 5 من Riot Games، وينزل معها مانع الغش Vanguard.",
+      "features": [
+        "مثبّت رسمي من خوادم Riot",
+        "لعبة مجانية",
+        "يثبّت Vanguard معها"
+      ],
+      "forWho": "لاعبين VALORANT على منطقة أوروبا.",
+      "tip": "على Windows 11 تطلب Secure Boot و TPM 2.0 مفعّلين من الـ BIOS."
+    },
+    "en": {
+      "what": "Riot Games' tactical 5v5 shooter. The Vanguard anti-cheat installs with it.",
+      "features": [
+        "Official installer from Riot servers",
+        "Free to play",
+        "Sets up Vanguard with the game"
+      ],
+      "forWho": "VALORANT players on the Europe region.",
+      "tip": "On Windows 11 it needs Secure Boot and TPM 2.0 enabled in the BIOS."
+    }
+  },
+  "PlayStation.PSRemotePlay": {
+    "ar": {
+      "what": "يعرض شاشة البلايستيشن على الكمبيوتر وتلعب منه عن بعد عبر الشبكة.",
+      "features": [
+        "يشغّل PS5 و PS4 عن بعد",
+        "يدعم يد DualSense بالسلك",
+        "تتحكم بجودة الصورة"
+      ],
+      "forWho": "اللي عنده بلايستيشن ويبي يلعب من الكمبيوتر.",
+      "tip": "وصّل الجهازين بالسلك قدر الإمكان، الواي فاي الضعيف يزيد التأخير."
+    },
+    "en": {
+      "what": "Shows your PlayStation screen on the PC and lets you play it over the network.",
+      "features": [
+        "Streams PS5 and PS4",
+        "Works with a wired DualSense",
+        "Adjustable picture quality"
+      ],
+      "forWho": "PlayStation owners who want to play from the PC.",
+      "tip": "Use a network cable where you can. Weak Wi-Fi adds delay."
+    }
+  },
+  "PlayStation.PlayStationAccessories": {
+    "ar": {
+      "what": "برنامج سوني الرسمي لتحديث يد DualSense وضبطها من الكمبيوتر.",
+      "features": [
+        "يحدّث نظام اليد",
+        "يعرض نسبة البطارية",
+        "يضبط أزرار DualSense Edge"
+      ],
+      "forWho": "اللي يلعب بيد DualSense على الكمبيوتر.",
+      "tip": "وصّل اليد بسلك USB وقت التحديث ولا تفصلها."
+    },
+    "en": {
+      "what": "Sony's official app for updating and setting up DualSense controllers on the PC.",
+      "features": [
+        "Updates controller firmware",
+        "Shows battery level",
+        "Customises DualSense Edge buttons"
+      ],
+      "forWho": "Anyone using a DualSense controller on a PC.",
+      "tip": "Keep the controller on a USB cable during an update and do not unplug it."
+    }
+  },
+  "Google.PlayGames": {
+    "ar": {
+      "what": "منصة قوقل الرسمية لتشغيل ألعاب أندرويد على الكمبيوتر بالكيبورد والماوس.",
+      "features": [
+        "ألعاب أندرويد رسمية على Windows",
+        "يزامن تقدمك مع الجوال",
+        "بدون إعدادات محاكي معقدة"
+      ],
+      "forWho": "اللي يلعب ألعاب الجوال ويبيها على شاشة كبيرة.",
+      "tip": "يحتاج تفعيل الـ Virtualization من الـ BIOS، ومو كل الألعاب متوفرة."
+    },
+    "en": {
+      "what": "Google's official way to play Android games on a PC with keyboard and mouse.",
+      "features": [
+        "Official Android games on Windows",
+        "Syncs progress with your phone",
+        "No emulator settings to tune"
+      ],
+      "forWho": "Mobile players who want a bigger screen.",
+      "tip": "Needs virtualization enabled in the BIOS, and not every game is available."
+    }
+  },
+  "BlueStack.BlueStacks": {
+    "ar": {
+      "what": "محاكي أندرويد يشغّل تطبيقات وألعاب الجوال على الكمبيوتر.",
+      "features": [
+        "يربط أزرار الكيبورد باللمس",
+        "يفتح أكثر من نسخة مع بعض",
+        "يحدد الذاكرة والأنوية المستخدمة"
+      ],
+      "forWho": "اللي يبي لعبة جوال مو موجودة في Google Play Games.",
+      "tip": "ثقيل على الأجهزة الضعيفة وفيه إعلانات، جرّب Google Play Games أول."
+    },
+    "en": {
+      "what": "Android emulator that runs phone apps and games on the PC.",
+      "features": [
+        "Maps keyboard keys to touch",
+        "Runs several instances",
+        "Limits memory and cores used"
+      ],
+      "forWho": "Players whose mobile game is missing from Google Play Games.",
+      "tip": "Heavy on weak PCs and shows ads. Try Google Play Games first."
+    }
+  },
+  "Libretro.RetroArch": {
+    "ar": {
+      "what": "واجهة وحدة تشغّل محاكيات الأجهزة القديمة بإعدادات مشتركة.",
+      "features": [
+        "يجمع محاكيات كثيرة في مكان واحد",
+        "فلاتر صورة تشبه الشاشات القديمة",
+        "يحفظ التقدم بأي لحظة"
+      ],
+      "forWho": "محبين الألعاب القديمة.",
+      "tip": "ما ينزل معه ألعاب، استخدم نسخ ألعاب تملكها."
+    },
+    "en": {
+      "what": "One interface that runs emulators for older consoles with shared settings.",
+      "features": [
+        "Many emulators in one place",
+        "Screen filters that mimic old displays",
+        "Save states at any moment"
+      ],
+      "forWho": "Fans of retro games.",
+      "tip": "No games are included. Use copies of games you own."
+    }
+  },
+  "RazerInc.RazerInstaller.Synapse4": {
+    "ar": {
+      "what": "برنامج Razer الرسمي لضبط الماوس والكيبورد والسماعات والإضاءة.",
+      "features": [
+        "يغيّر الـ DPI و Polling Rate",
+        "يبرمج الأزرار والماكرو",
+        "يتحكم بإضاءة Chroma"
+      ],
+      "forWho": "اللي عنده أجهزة Razer.",
+      "tip": "اضبط جهازك واحفظ الإعداد في ذاكرته إذا يدعمها، وبعدها تقدر تقفله من بدء التشغيل."
+    },
+    "en": {
+      "what": "Razer's official app for mice, keyboards, headsets and lighting.",
+      "features": [
+        "Changes DPI and polling rate",
+        "Programs buttons and macros",
+        "Controls Chroma lighting"
+      ],
+      "forWho": "Owners of Razer devices.",
+      "tip": "Save the setup to the device's own memory if it has one, then you can stop the app from starting with Windows."
+    }
+  },
+  "Asus.ArmouryCrate": {
+    "ar": {
+      "what": "برنامج ASUS الرسمي لإدارة لوحات وأجهزة ASUS و ROG وإضاءتها ومراوحها.",
+      "features": [
+        "يحدّث تعريفات أجهزة ASUS",
+        "يتحكم بإضاءة Aura",
+        "يبدّل أوضاع الأداء والمراوح"
+      ],
+      "forWho": "اللي عنده لوحة أم أو لابتوب ASUS.",
+      "tip": "يشغّل خدمات كثيرة بالخلفية. للابتوب شوف G-Helper كبديل أخف."
+    },
+    "en": {
+      "what": "ASUS's official app for managing ASUS and ROG boards, devices, lighting and fans.",
+      "features": [
+        "Updates ASUS drivers",
+        "Controls Aura lighting",
+        "Switches performance and fan modes"
+      ],
+      "forWho": "Owners of ASUS motherboards or laptops.",
+      "tip": "It runs many background services. On laptops, G-Helper is a lighter option."
+    }
+  },
+  "seerge.g-helper": {
+    "ar": {
+      "what": "بديل خفيف ومفتوح المصدر لـ Armoury Crate على لابتوبات ASUS.",
+      "features": [
+        "يبدّل أوضاع الأداء والمراوح",
+        "يحدد نسبة شحن البطارية",
+        "يبدّل بين كروت الشاشة"
+      ],
+      "forWho": "أصحاب لابتوبات ASUS مثل ROG و TUF.",
+      "tip": "مخصص للابتوبات ASUS بس، ما يفيد على كمبيوتر مكتبي."
+    },
+    "en": {
+      "what": "Light, open-source alternative to Armoury Crate for ASUS laptops.",
+      "features": [
+        "Switches performance and fan modes",
+        "Sets a battery charge limit",
+        "Switches between graphics cards"
+      ],
+      "forWho": "Owners of ASUS laptops such as ROG and TUF.",
+      "tip": "Made for ASUS laptops only. It does nothing useful on a desktop."
+    }
+  },
+  "OCBase.OCCT.Personal": {
+    "ar": {
+      "what": "يضغط على المعالج والرام وكرت الشاشة ومزود الطاقة عشان يكشف عدم الاستقرار.",
+      "features": [
+        "اختبار منفصل لكل قطعة",
+        "يكشف الأخطاء ويسجلها",
+        "يعرض الحرارة والفولت وقت الاختبار"
+      ],
+      "forWho": "الفني اللي يتأكد من ثبات الجهاز بعد كسر سرعة أو تجميع.",
+      "tip": "راقب الحرارة ووقف الاختبار إذا طلعت عالية."
+    },
+    "en": {
+      "what": "Stresses the processor, memory, graphics card and power supply to expose instability.",
+      "features": [
+        "Separate test for each part",
+        "Detects and logs errors",
+        "Shows temperature and voltage while testing"
+      ],
+      "forWho": "Technicians checking stability after a build or an overclock.",
+      "tip": "Watch the temperatures and stop the test if they climb too high."
+    }
+  },
+  "PrimateLabs.Geekbench.6": {
+    "ar": {
+      "what": "يعطي رقم لأداء المعالج وكرت الشاشة تقدر تقارنه مع أجهزة ثانية.",
+      "features": [
+        "نتيجة لنواة وحدة ولكل الأنوية",
+        "اختبار حسابات لكرت الشاشة",
+        "مقارنة النتائج في موقعه"
+      ],
+      "forWho": "اللي يبي يقارن جهازه بسرعة.",
+      "tip": "النسخة المجانية ترفع نتيجتك لموقعهم. الرقم ما يعني فريمات بالألعاب."
+    },
+    "en": {
+      "what": "Scores processor and graphics performance so you can compare with other PCs.",
+      "features": [
+        "Single-core and multi-core scores",
+        "Graphics compute test",
+        "Compares results on its website"
+      ],
+      "forWho": "Anyone who wants a quick comparison.",
+      "tip": "The free version uploads your result to its website. The score does not equal game FPS."
+    }
+  },
+  "Unigine.SuperpositionBenchmark": {
+    "ar": {
+      "what": "اختبار رسومي ثقيل يقيس كرت الشاشة ويبين ثباته وحرارته.",
+      "features": [
+        "مشهد ثلاثي الأبعاد ثقيل",
+        "مستويات جاهزة للمقارنة",
+        "يعرض أقل وأعلى فريمات"
+      ],
+      "forWho": "اللي يبي يقيس كرت الشاشة قبل وبعد تعديل.",
+      "tip": "شغّله بنفس الإعداد كل مرة عشان تكون المقارنة صحيحة."
+    },
+    "en": {
+      "what": "Heavy graphics benchmark that measures a graphics card and shows its stability and heat.",
+      "features": [
+        "Demanding 3D scene",
+        "Ready-made presets for comparison",
+        "Shows minimum and maximum FPS"
+      ],
+      "forWho": "Anyone measuring a graphics card before and after a change.",
+      "tip": "Use the same preset every time so the comparison is fair."
+    }
+  },
+  "AlexanderShaduri.GSmartControl": {
+    "ar": {
+      "what": "يقرأ حالة الهارد والـ SSD من داخلهم ويشغّل فحصهم الذاتي.",
+      "features": [
+        "يعرض بيانات SMART كاملة",
+        "يشغّل الفحص القصير والطويل",
+        "يلوّن القيم المقلقة"
+      ],
+      "forWho": "الفني اللي يشك في هارد أو SSD.",
+      "tip": "إذا لقى قطاعات تالفة، انسخ الملفات أول قبل أي فحص طويل."
+    },
+    "en": {
+      "what": "Reads the health data stored in hard drives and SSDs and runs their built-in tests.",
+      "features": [
+        "Shows full SMART data",
+        "Runs short and long self-tests",
+        "Highlights worrying values"
+      ],
+      "forWho": "Technicians who suspect a failing drive.",
+      "tip": "If it reports bad sectors, copy the files off before running a long test."
+    }
+  },
+  "xanderfrangos.twinkletray": {
+    "ar": {
+      "what": "يتحكم بسطوع الشاشات الخارجية من شريط المهام بدون أزرار الشاشة.",
+      "features": [
+        "شريط سطوع لكل شاشة",
+        "اختصارات كيبورد للسطوع",
+        "يغيّر السطوع حسب الوقت"
+      ],
+      "forWho": "اللي عنده شاشة مكتبية أو أكثر من شاشة.",
+      "tip": "لازم خيار DDC/CI يكون مفعّل من قائمة الشاشة نفسها."
+    },
+    "en": {
+      "what": "Controls external monitor brightness from the taskbar instead of the monitor buttons.",
+      "features": [
+        "A slider for each monitor",
+        "Keyboard shortcuts for brightness",
+        "Changes brightness by time of day"
+      ],
+      "forWho": "Anyone with a desktop monitor or several screens.",
+      "tip": "DDC/CI must be enabled in the monitor's own menu."
+    }
+  },
+  "Spotify.Spotify": {
+    "ar": {
+      "what": "تطبيق الموسيقى والبودكاست الرسمي من Spotify.",
+      "features": [
+        "مكتبة موسيقى وبودكاست كبيرة",
+        "قوائم تشغيل تتزامن مع الجوال",
+        "تتحكم فيه من جهاز ثاني"
+      ],
+      "forWho": "اللي يسمع موسيقى أو بودكاست على الكمبيوتر.",
+      "tip": "النسخة المجانية فيها إعلانات. لا تشغّل موسيقى محمية بالبث، ممكن تجيك مخالفة."
+    },
+    "en": {
+      "what": "The official Spotify app for music and podcasts.",
+      "features": [
+        "Large music and podcast library",
+        "Playlists sync with your phone",
+        "Remote control from another device"
+      ],
+      "forWho": "Anyone who listens on the PC.",
+      "tip": "The free tier has ads. Avoid copyrighted music on stream, since it can cause a strike."
+    }
+  },
+  "MeldStudio.MeldStudio": {
+    "ar": {
+      "what": "برنامج بث وتسجيل حديث وأسهل من OBS في الإعداد.",
+      "features": [
+        "يبث طولي وعرضي",
+        "مشاهد وطبقات سهلة الترتيب",
+        "تنبيهات ودردشة داخل البرنامج"
+      ],
+      "forWho": "الستريمر اللي يحس OBS معقد.",
+      "tip": "يحتاج حساب. جرّبه بتسجيل قصير قبل ما تعتمد عليه في بث."
+    },
+    "en": {
+      "what": "Modern streaming and recording app that is easier to set up than OBS.",
+      "features": [
+        "Streams vertical and landscape",
+        "Scenes and layers that are easy to arrange",
+        "Alerts and chat inside the app"
+      ],
+      "forWho": "Streamers who find OBS complicated.",
+      "tip": "Needs an account. Try a short recording before relying on it live."
+    }
+  },
+  "Elgato.CameraHub": {
+    "ar": {
+      "what": "يضبط كاميرات Elgato Facecam من الكمبيوتر.",
+      "features": [
+        "يتحكم بالإضاءة والتباين والزوم",
+        "يحفظ الإعداد في الكاميرا",
+        "يحدّث نظام الكاميرا"
+      ],
+      "forWho": "اللي عنده كاميرا Elgato.",
+      "tip": "ما يفيد مع كاميرات الشركات الثانية."
+    },
+    "en": {
+      "what": "Sets up Elgato Facecam cameras from the PC.",
+      "features": [
+        "Controls exposure, contrast and zoom",
+        "Saves settings to the camera",
+        "Updates camera firmware"
+      ],
+      "forWho": "Owners of an Elgato camera.",
+      "tip": "It does not help with other brands of camera."
+    }
+  },
+  "dev47apps.DroidCam": {
+    "ar": {
+      "what": "يخلي كاميرا جوالك كاميرا ويب للكمبيوتر.",
+      "features": [
+        "يشتغل بالواي فاي أو USB",
+        "يدعم أندرويد و آيفون",
+        "يظهر كاميرا داخل OBS"
+      ],
+      "forWho": "الستريمر اللي ما عنده كاميرا ويب.",
+      "tip": "ثبّت تطبيقه في الجوال بعد. الـ USB أثبت من الواي فاي، وبعض المزايا مدفوعة."
+    },
+    "en": {
+      "what": "Turns your phone camera into a webcam for the PC.",
+      "features": [
+        "Works over Wi-Fi or USB",
+        "Supports Android and iPhone",
+        "Appears as a camera in OBS"
+      ],
+      "forWho": "Streamers without a webcam.",
+      "tip": "Install its phone app too. USB is steadier than Wi-Fi, and some features are paid."
+    }
+  },
+  "KDE.Krita": {
+    "ar": {
+      "what": "برنامج رسم رقمي مجاني ومفتوح المصدر.",
+      "features": [
+        "فرش كثيرة قابلة للتعديل",
+        "يدعم أجهزة الرسم باللوح",
+        "رسم متحرك إطار بإطار"
+      ],
+      "forWho": "الرسامين ومصممين الإيموتات.",
+      "tip": "هو للرسم أكثر من تعديل الصور، للتعديل استخدم GIMP أو Paint.NET."
+    },
+    "en": {
+      "what": "Free, open-source digital painting program.",
+      "features": [
+        "Many adjustable brushes",
+        "Supports drawing tablets",
+        "Frame-by-frame animation"
+      ],
+      "forWho": "Artists and emote designers.",
+      "tip": "It is built for painting more than photo editing. For photos, use GIMP or Paint.NET."
+    }
+  },
+  "Inkscape.Inkscape": {
+    "ar": {
+      "what": "يصمم رسومات Vector اللي تكبر بدون ما تتشوه، مثل الشعارات.",
+      "features": [
+        "يفتح ويحفظ SVG",
+        "يحوّل الصورة إلى Vector",
+        "يصدّر PNG بأي مقاس"
+      ],
+      "forWho": "اللي يصمم شعارات أو أوفرلاي للبث.",
+      "tip": "لو تصميمك فيه خط خاص، حوّله إلى Path قبل ترسله لأحد."
+    },
+    "en": {
+      "what": "Creates vector graphics that scale without blur, such as logos.",
+      "features": [
+        "Opens and saves SVG",
+        "Traces images into vectors",
+        "Exports PNG at any size"
+      ],
+      "forWho": "Anyone designing logos or stream overlays.",
+      "tip": "If your design uses a special font, convert the text to a path before sharing it."
+    }
+  },
+  "Meltytech.Shotcut": {
+    "ar": {
+      "what": "محرر فيديو مجاني ومفتوح المصدر وبدون علامة مائية.",
+      "features": [
+        "يفتح أغلب الصيغ مباشرة",
+        "فلاتر ألوان وصوت",
+        "يصدّر باستخدام كرت الشاشة"
+      ],
+      "forWho": "اللي يبي مونتاج بسيط بدون اشتراك.",
+      "tip": "احفظ المشروع أول ما تبدأ، ولا تنقل ملفات الفيديو من مكانها."
+    },
+    "en": {
+      "what": "Free, open-source video editor with no watermark.",
+      "features": [
+        "Opens most formats directly",
+        "Colour and audio filters",
+        "Exports using the graphics card"
+      ],
+      "forWho": "Anyone who wants simple editing without a subscription.",
+      "tip": "Save the project as soon as you start, and leave the source videos where they are."
+    }
+  },
+  "File-New-Project.EarTrumpet": {
+    "ar": {
+      "what": "يتحكم بصوت كل برنامج لحاله من شريط المهام.",
+      "features": [
+        "شريط صوت لكل برنامج",
+        "ينقل البرنامج لسماعة ثانية",
+        "اختصارات كيبورد"
+      ],
+      "forWho": "الستريمر واللاعب اللي يوازن بين صوت اللعبة و Discord.",
+      "tip": "تلقى أيقونته جنب الساعة، وممكن تكون مخفية تحت السهم."
+    },
+    "en": {
+      "what": "Controls the volume of each app separately from the taskbar.",
+      "features": [
+        "A volume slider for every app",
+        "Moves an app to another output",
+        "Keyboard shortcuts"
+      ],
+      "forWho": "Streamers and gamers balancing game sound and Discord.",
+      "tip": "Its icon sits near the clock and may be hidden under the arrow."
+    }
+  },
+  "AntoineAflalo.SoundSwitch": {
+    "ar": {
+      "what": "يبدّل بين السماعة والسبيكر أو بين المايكات باختصار كيبورد.",
+      "features": [
+        "اختصار لتبديل مخرج الصوت",
+        "اختصار ثاني للمايك",
+        "يبدّل تلقائي مع برنامج معين"
+      ],
+      "forWho": "اللي عنده أكثر من سماعة أو مايك.",
+      "tip": "حدد الأجهزة اللي تبيها بس، عشان الاختصار ما يلف على كلها."
+    },
+    "en": {
+      "what": "Switches between headphones and speakers, or between microphones, with a hotkey.",
+      "features": [
+        "Hotkey for the sound output",
+        "Second hotkey for the microphone",
+        "Switches automatically with a chosen app"
+      ],
+      "forWho": "Anyone with several outputs or microphones.",
+      "tip": "Tick only the devices you use so the hotkey does not cycle through all of them."
+    }
+  },
+  "Flow-Launcher.Flow-Launcher": {
+    "ar": {
+      "what": "شريط بحث سريع يفتح البرامج والملفات والمواقع من الكيبورد.",
+      "features": [
+        "يفتح البرامج بكتابة أول الحروف",
+        "إضافات كثيرة",
+        "يحسب ويحوّل من نفس الشريط"
+      ],
+      "forWho": "اللي يحب يشتغل بالكيبورد.",
+      "tip": "اختصاره Alt+Space، غيّره إذا يتعارض مع برنامج ثاني."
+    },
+    "en": {
+      "what": "Quick search bar that opens apps, files and sites from the keyboard.",
+      "features": [
+        "Opens apps from the first letters",
+        "Many plugins",
+        "Calculates in the same bar"
+      ],
+      "forWho": "Keyboard-first users.",
+      "tip": "Its shortcut is Alt+Space. Change it if another app uses the same keys."
+    }
+  },
+  "Ditto.Ditto": {
+    "ar": {
+      "what": "يحفظ كل اللي نسخته عشان ترجع له بعدين.",
+      "features": [
+        "يحفظ نصوص وصور",
+        "بحث في النسخ القديمة",
+        "يثبّت النسخ اللي تتكرر"
+      ],
+      "forWho": "اللي ينسخ ويلصق كثير.",
+      "tip": "يحفظ حتى كلمات المرور اللي تنسخها، نظّفه أو استثنِ برنامج كلمات المرور."
+    },
+    "en": {
+      "what": "Keeps everything you copied so you can return to it later.",
+      "features": [
+        "Stores text and images",
+        "Searches old copies",
+        "Pins items you reuse"
+      ],
+      "forWho": "Anyone who copies and pastes a lot.",
+      "tip": "It also stores passwords you copy. Clear it, or exclude your password manager."
+    }
+  },
+  "qBittorrent.qBittorrent": {
+    "ar": {
+      "what": "برنامج تورنت مفتوح المصدر وبدون إعلانات.",
+      "features": [
+        "يحدد سرعة التنزيل والرفع",
+        "يختار ملفات معينة من التورنت",
+        "بحث داخلي"
+      ],
+      "forWho": "اللي ينزّل ملفات كبيرة عن طريق التورنت.",
+      "tip": "يرفع من نتك وقت التنزيل، حدد سرعة الرفع قبل اللعب أو البث."
+    },
+    "en": {
+      "what": "Open-source torrent client without ads.",
+      "features": [
+        "Limits download and upload speed",
+        "Picks single files in a torrent",
+        "Built-in search"
+      ],
+      "forWho": "Anyone downloading large files over torrent.",
+      "tip": "It uploads while it downloads. Limit upload speed before gaming or streaming."
+    }
+  },
+  "M2Team.NanaZip": {
+    "ar": {
+      "what": "نسخة من 7-Zip مرتبة لقائمة Windows 11 الجديدة.",
+      "features": [
+        "يظهر في قائمة الزر اليمين الجديدة",
+        "يفتح نفس صيغ 7-Zip",
+        "يدعم الوضع الداكن"
+      ],
+      "forWho": "مستخدمين Windows 11.",
+      "tip": "ما تحتاجه مع 7-Zip، اختر واحد منهم."
+    },
+    "en": {
+      "what": "A version of 7-Zip fitted to the new Windows 11 menus.",
+      "features": [
+        "Appears in the new right-click menu",
+        "Opens the same formats as 7-Zip",
+        "Supports dark mode"
+      ],
+      "forWho": "Windows 11 users.",
+      "tip": "You do not need it together with 7-Zip. Pick one."
+    }
+  },
+  "CodeSector.TeraCopy": {
+    "ar": {
+      "what": "ينسخ الملفات الكبيرة ويتأكد إنها وصلت سليمة.",
+      "features": [
+        "يتحقق من الملفات بعد النسخ",
+        "يكمل بعد الانقطاع",
+        "يتخطى الملف التالف بدون ما يوقف"
+      ],
+      "forWho": "الفني اللي ينقل ملفات عميل من هارد لهارد.",
+      "tip": "فعّل خيار Verify قبل ما تمسح النسخة الأصلية."
+    },
+    "en": {
+      "what": "Copies large sets of files and checks that they arrived intact.",
+      "features": [
+        "Verifies files after copying",
+        "Resumes after an interruption",
+        "Skips a bad file without stopping"
+      ],
+      "forWho": "Technicians moving a customer's files between drives.",
+      "tip": "Turn on Verify before deleting the original copy."
+    }
+  },
+  "QL-Win.QuickLook": {
+    "ar": {
+      "what": "تضغط المسافة على أي ملف وتشوف محتواه بدون ما تفتحه.",
+      "features": [
+        "يعرض الصور والفيديو و PDF",
+        "يعرض محتوى الملف المضغوط",
+        "إضافات لصيغ أكثر"
+      ],
+      "forWho": "اللي يفرز ملفات كثيرة.",
+      "tip": "لازم يكون شغال بالخلفية عشان زر المسافة يشتغل."
+    },
+    "en": {
+      "what": "Press Space on any file to see its content without opening it.",
+      "features": [
+        "Previews images, video and PDF",
+        "Shows what is inside archives",
+        "Plugins for more formats"
+      ],
+      "forWho": "Anyone sorting through many files.",
+      "tip": "It has to run in the background for the Space key to work."
+    }
+  },
+  "rocksdanister.LivelyWallpaper": {
+    "ar": {
+      "what": "يحط فيديو أو صفحة ويب متحركة خلفية لسطح المكتب.",
+      "features": [
+        "خلفيات فيديو وويب",
+        "خلفية لكل شاشة",
+        "يتوقف وقت اللعب"
+      ],
+      "forWho": "اللي يبي سطح مكتب حي.",
+      "tip": "تأكد إن خيار الإيقاف وقت ملء الشاشة شغال عشان ما ياكل من أداء اللعبة."
+    },
+    "en": {
+      "what": "Uses a video or an animated web page as the desktop background.",
+      "features": [
+        "Video and web wallpapers",
+        "A wallpaper for each monitor",
+        "Pauses while you play"
+      ],
+      "forWho": "Anyone who wants a live desktop.",
+      "tip": "Check that pausing for fullscreen apps is on, so it does not take performance from the game."
+    }
+  },
+  "Rainmeter.Rainmeter": {
+    "ar": {
+      "what": "يضيف أدوات على سطح المكتب مثل الساعة والحرارة واستهلاك الجهاز.",
+      "features": [
+        "أشكال جاهزة كثيرة من المستخدمين",
+        "يعرض المعالج والرام والشبكة",
+        "كل شي فيه قابل للتعديل"
+      ],
+      "forWho": "اللي يحب يخصص شكل سطح المكتب.",
+      "tip": "نزّل الأشكال من مصادر معروفة، لأن بعضها يشغّل سكربتات."
+    },
+    "en": {
+      "what": "Adds desktop widgets such as a clock, temperatures and system usage.",
+      "features": [
+        "Many ready-made skins",
+        "Shows processor, memory and network",
+        "Everything can be customised"
+      ],
+      "forWho": "People who like customising the desktop.",
+      "tip": "Get skins from known sources, because some of them run scripts."
+    }
+  },
+  "Cloudflare.Warp": {
+    "ar": {
+      "what": "يغيّر الـ DNS إلى 1.1.1.1 ويقدر يشفّر اتصالك عبر شبكة Cloudflare.",
+      "features": [
+        "وضع DNS بس أو وضع WARP",
+        "تشغيل وإيقاف بزر واحد",
+        "النسخة الأساسية مجانية"
+      ],
+      "forWho": "اللي عنده مشاكل DNS أو توجيه مع مزود الخدمة.",
+      "tip": "قِس البنق قبل وبعد، ممكن يزيده بدل ما ينقصه. وما يغيّر دولتك."
+    },
+    "en": {
+      "what": "Switches DNS to 1.1.1.1 and can encrypt your connection through Cloudflare's network.",
+      "features": [
+        "DNS-only mode or WARP mode",
+        "One button to turn on or off",
+        "Basic version is free"
+      ],
+      "forWho": "Anyone with DNS or routing trouble from their provider.",
+      "tip": "Measure ping before and after, because it can go up instead of down. It does not change your country."
+    }
+  },
+  "Devolutions.UniGetUI": {
+    "ar": {
+      "what": "واجهة رسومية لمديري الحزم مثل WinGet و Scoop و Chocolatey.",
+      "features": [
+        "يبحث في أكثر من مصدر",
+        "يحدّث كل البرامج مرة وحدة",
+        "يصدّر قائمة برامجك ويرجعها"
+      ],
+      "forWho": "اللي يبي برامج أكثر من الموجودة في برق.",
+      "tip": "اقرأ اسم الناشر قبل التثبيت، لأنه يعرض كل الموجود في المصادر."
+    },
+    "en": {
+      "what": "Graphical interface for package managers such as WinGet, Scoop and Chocolatey.",
+      "features": [
+        "Searches several sources",
+        "Updates all apps at once",
+        "Exports and restores your app list"
+      ],
+      "forWho": "Anyone who needs more apps than Barq lists.",
+      "tip": "Read the publisher name before installing, because it shows everything in those sources."
+    }
+  },
+  "Opera.OperaGX": {
+    "ar": {
+      "what": "متصفح موجه للاعبين فيه حدود لاستهلاك الرام والمعالج.",
+      "features": [
+        "يحدد الرام والمعالج والنت",
+        "شريط جانبي لـ Discord و Twitch",
+        "أشكال وألوان كثيرة"
+      ],
+      "forWho": "اللاعب اللي يخلي المتصفح مفتوح وقت اللعب.",
+      "tip": "تحديد الرام بقوة يخلي الصفحات تعيد التحميل، لا تنزّله كثير."
+    },
+    "en": {
+      "what": "Browser aimed at gamers, with limits for memory and processor use.",
+      "features": [
+        "Limits memory, processor and network",
+        "Sidebar for Discord and Twitch",
+        "Many themes"
+      ],
+      "forWho": "Gamers who keep a browser open while playing.",
+      "tip": "A very low memory limit makes pages reload. Do not set it too low."
+    }
+  },
+  "Zen-Team.Zen-Browser": {
+    "ar": {
+      "what": "متصفح مبني على Firefox بتبويبات جانبية وشكل هادي.",
+      "features": [
+        "تبويبات عمودية ومساحات عمل",
+        "يقسم الشاشة بين صفحتين",
+        "يدعم إضافات Firefox"
+      ],
+      "forWho": "اللي يفتح تبويبات كثيرة.",
+      "tip": "بعض خدمات الأفلام المحمية ممكن ما تشتغل عليه."
+    },
+    "en": {
+      "what": "Firefox-based browser with side tabs and a calm layout.",
+      "features": [
+        "Vertical tabs and workspaces",
+        "Splits the window between pages",
+        "Supports Firefox add-ons"
+      ],
+      "forWho": "People who keep many tabs open.",
+      "tip": "Some protected movie services may not play in it."
+    }
+  },
+  "EclipseAdoptium.Temurin.21.JRE": {
+    "ar": {
+      "what": "بيئة تشغيل Java مجانية من Eclipse Adoptium، تحتاجها بعض البرامج والألعاب.",
+      "features": [
+        "يشغّل برامج Java",
+        "تحديثات أمنية طويلة المدى",
+        "بدون إعلانات أو إضافات"
+      ],
+      "forWho": "لاعبين Minecraft Java بالمودات، واللي عنده برنامج يطلب Java.",
+      "tip": "إصدارات Minecraft من 1.20.5 وفوق تطلب Java 21. الأقدم ممكن تحتاج إصدار ثاني."
+    },
+    "en": {
+      "what": "Free Java runtime from Eclipse Adoptium that some programs and games need.",
+      "features": [
+        "Runs Java programs",
+        "Long-term security updates",
+        "No ads or extras"
+      ],
+      "forWho": "Modded Minecraft Java players and anyone whose program asks for Java.",
+      "tip": "Minecraft 1.20.5 and newer needs Java 21. Older versions may need a different one."
+    }
+  },
+  "CreativeTechnology.OpenAL": {
+    "ar": {
+      "what": "مكتبة صوت تحتاجها ألعاب قديمة عشان تشتغل أو يطلع صوتها.",
+      "features": [
+        "يحل خطأ OpenAL32.dll الناقص",
+        "مثبّت صغير",
+        "ما يشغّل شي بالخلفية"
+      ],
+      "forWho": "اللي عنده لعبة قديمة تطلب OpenAL.",
+      "tip": "ثبّته بس إذا اللعبة طلبته."
+    },
+    "en": {
+      "what": "Sound library that some older games need to start or play audio.",
+      "features": [
+        "Fixes the missing OpenAL32.dll error",
+        "Small installer",
+        "Runs nothing in the background"
+      ],
+      "forWho": "Anyone whose older game asks for OpenAL.",
+      "tip": "Install it only if a game asks for it."
+    }
+  },
+  "Gyan.FFmpeg": {
+    "ar": {
+      "what": "أداة أوامر تحوّل وتقص وتدمج الفيديو والصوت.",
+      "features": [
+        "يحوّل بين أغلب الصيغ",
+        "يقص بدون إعادة ضغط",
+        "تعتمد عليه برامج كثيرة"
+      ],
+      "forWho": "اللي يعرف يستخدم سطر الأوامر.",
+      "tip": "ما له نافذة. إذا تبي واجهة استخدم HandBrake."
+    },
+    "en": {
+      "what": "Command-line tool that converts, cuts and joins video and audio.",
+      "features": [
+        "Converts between most formats",
+        "Cuts without re-encoding",
+        "Many other programs rely on it"
+      ],
+      "forWho": "People comfortable with the command line.",
+      "tip": "It has no window. For an interface, use HandBrake."
+    }
+  },
+  "yt-dlp.yt-dlp": {
+    "ar": {
+      "what": "أداة أوامر تنزّل الفيديو والصوت من مواقع كثيرة.",
+      "features": [
+        "تختار الجودة والصيغة",
+        "تنزّل قوائم تشغيل كاملة",
+        "تنزّل الترجمة مع الفيديو"
+      ],
+      "forWho": "اللي يبي يحفظ بثوثه أو مقاطعه.",
+      "tip": "ما لها نافذة. نزّل المحتوى اللي تملكه أو مسموح لك فيه."
+    },
+    "en": {
+      "what": "Command-line tool that downloads video and audio from many sites.",
+      "features": [
+        "Chooses quality and format",
+        "Downloads whole playlists",
+        "Saves subtitles with the video"
+      ],
+      "forWho": "Anyone archiving their own streams or clips.",
+      "tip": "It has no window. Download only content you own or are allowed to save."
+    }
+  },
+  "AutoHotkey.AutoHotkey": {
+    "ar": {
+      "what": "يصنع اختصارات كيبورد وسكربتات تسوي المهام المتكررة.",
+      "features": [
+        "يغيّر وظيفة أي زر",
+        "يكتب نصوص جاهزة باختصار",
+        "يشغّل سلسلة خطوات بضغطة"
+      ],
+      "forWho": "اللي يكرر نفس الخطوات كل يوم.",
+      "tip": "سكّره قبل الألعاب التنافسية، بعض أنظمة منع الغش تمنعه."
+    },
+    "en": {
+      "what": "Creates keyboard shortcuts and scripts for repeated tasks.",
+      "features": [
+        "Remaps any key",
+        "Types saved text from a shortcut",
+        "Runs several steps with one press"
+      ],
+      "forWho": "Anyone who repeats the same steps every day.",
+      "tip": "Close it before competitive games, because some anti-cheat systems block it."
+    }
+  },
+  "Notion.Notion": {
+    "ar": {
+      "what": "ملاحظات ومهام وجداول في مكان واحد ويتزامن بين أجهزتك.",
+      "features": [
+        "صفحات وقواعد بيانات بسيطة",
+        "قوالب جاهزة",
+        "مشاركة مع فريق"
+      ],
+      "forWho": "اللي يرتب شغله أو جدول بثوثه.",
+      "tip": "يحتاج حساب ونت أغلب الوقت. إذا تبي ملفاتك عندك استخدم Obsidian."
+    },
+    "en": {
+      "what": "Notes, tasks and tables in one place, synced between devices.",
+      "features": [
+        "Pages and simple databases",
+        "Ready-made templates",
+        "Sharing with a team"
+      ],
+      "forWho": "People organising work or a stream schedule.",
+      "tip": "Needs an account and mostly a connection. To keep files on your own PC, use Obsidian."
+    }
+  },
+  "Mega.MEGASync": {
+    "ar": {
+      "what": "يزامن مجلداتك مع تخزين MEGA السحابي المشفّر.",
+      "features": [
+        "يزامن مجلدات تختارها",
+        "ينزّل روابط MEGA الكبيرة",
+        "تشفير من جهازك"
+      ],
+      "forWho": "اللي يستخدم MEGA للنسخ أو المشاركة.",
+      "tip": "احفظ مفتاح الاسترداد، بدونه ما ترجع ملفاتك لو نسيت كلمة المرور."
+    },
+    "en": {
+      "what": "Syncs your folders with MEGA's encrypted cloud storage.",
+      "features": [
+        "Syncs folders you choose",
+        "Downloads large MEGA links",
+        "Encrypts on your device"
+      ],
+      "forWho": "Anyone using MEGA for backup or sharing.",
+      "tip": "Save the recovery key. Without it, a forgotten password means lost files."
+    }
   }
 }
