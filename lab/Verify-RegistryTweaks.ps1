@@ -36,6 +36,7 @@ Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\DiagTrack' Start 2 -Ty
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' HiberbootEnabled 1 -Type DWord
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled 0 -Type DWord
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' HwSchMode 1 -Type DWord
+Remove-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel' GlobalTimerResolutionRequests -ErrorAction SilentlyContinue
 # Auto HDR shares this string with the windowed games tokens and must survive.
 $null = New-Item 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences' -Force
 Set-ItemProperty 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences' DirectXUserGlobalSettings 'AutoHDREnable=1;SwapEffectUpgradeEnable=0;'

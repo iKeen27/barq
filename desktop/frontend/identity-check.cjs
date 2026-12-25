@@ -11,7 +11,8 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
  try{
  const p=await browser.newPage({viewport:{width:1200,height:820},offline:true})
- p.setDefaultTimeout(4000)
+ // Hosted runners draw without a graphics card.
+ p.setDefaultTimeout(process.env.GITHUB_ACTIONS?15000:4000)
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error') errors.push(m.text())})

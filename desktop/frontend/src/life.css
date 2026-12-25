@@ -12,8 +12,9 @@ html[data-theme=light] .nav-glide{background:#ffe996;border-color:#d1a025}
 .shimmer:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff8c 50%,transparent 65%);transform:translateX(-110%);pointer-events:none}
 :is(.primary,.secondary,.filter-pill,.sys-item):not(:disabled):active{transform:scale(.97)}
 html[data-motion=full]{
- .aurora i{animation:drift 26s ease-in-out infinite alternate}
- .aurora i+i{animation-duration:34s;animation-direction:alternate-reverse}
+ /* About ten small moves a second. The eye sees the same drift, and a PC without a graphics card repaints far less. */
+ .aurora i{animation:drift 26s steps(260) infinite alternate}
+ .aurora i+i{animation-duration:34s;animation-timing-function:steps(340);animation-direction:alternate-reverse}
  .shimmer:not(:disabled):after{animation:shimmer 3.2s ease-in-out infinite}
  .program-card,.stagger>*{animation:rise .38s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*24ms)}
  .stagger>:nth-child(2){--i:2}.stagger>:nth-child(3){--i:4}.stagger>:nth-child(4){--i:6}.stagger>:nth-child(n+5){--i:8}
