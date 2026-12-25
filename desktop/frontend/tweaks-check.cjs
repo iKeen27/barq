@@ -22,7 +22,7 @@ exports.check=async(p,shot,entries)=>{
  const row=id=>p.locator('.tweak-row[data-id="'+id+'"]')
  const kind=(id,value)=>p.locator('.tweak-row[data-id="'+id+'"][data-standing="'+value+'"]').waitFor()
  const search=p.locator('.tweaks-controls input'), dock=p.locator('.tweak-dock')
- const view=name=>p.locator('[data-view='+name+']').click()
+ const view=name=>p.locator('.filter-pill[data-view='+name+']').click()
  const sent=()=>p.evaluate(()=>window.tweakCalls.filter(c=>c[0]!=='tweakStates'))
  await nav(3)
  const {guide,hidden}=exports.advice()

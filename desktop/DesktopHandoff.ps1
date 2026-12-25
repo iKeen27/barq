@@ -35,13 +35,13 @@ function Get-ActivitySections($resources) {
     $setup = 'F8On','F8Off','F8Restore','Daily','DailyRestore','Ssh','SshRestore','Ntp','NtpRestore','FeatureRestore','ProfileAdd','ProfileRemove'
     $codes = @{Verified='WingetOutcomeVerified';Cancelled='TweakCancelled';Restart='ReceiptRestart';Unchanged='ReceiptUnchanged'}
     $other = @{
-        maintCleanupPreview=@('CleanupPreview',@{Partial='ReceiptPartialScan';Complete='ReceiptScan'})
-        maintStartupReview=@('StartupReview',@{Listed='ReceiptListed'})
-        maintXboxServices=@('XboxServices',@{Listed='ReceiptListed'})
-        maintExportHelper=@('CleanupHelperExport',@{CleanupHelperExported='CleanupHelperExported'})
+        Cleanup=@('CleanSpaceTitle',@{Cleaned='ReceiptCleaned'})
+        Startup=@('StartupAppsTitle',@{Changed='WingetOutcomeVerified'})
         Profile=@('ObsProfiles',@{ObsPrepared='ObsPrepared'})
         Scenes=@('ObsScenes',@{ObsScenePrepared='ObsScenePrepared'})
     }
+    $repairs = @{Fixed='ReceiptRepairRan';RestartNeeded='ReceiptRestart';Opened='ReceiptRepairOpened'}
+    foreach ($name in 'NetRenew','NetReset','Sound','Printer','UpdateReset','Search','Clock','Store','Installer') { $other['Fix'+$name] = @(('Fix'+$name),$repairs) }
     $groups = [ordered]@{ReceiptSetup=@();UpdatesTab=@();MaintenanceTab=@();ReceiptPresets=@()}
     foreach ($event in $request.activity) {
         $ids = @($event.ids)
@@ -66,7 +66,7 @@ function Get-ActivitySections($resources) {
             $label = $resources.($other[$id][0])
             $allowed = $other[$id][1]
             if ($status -cin $allowed.Keys) { $result = $allowed[$status] }
-        } elseif ($ids.Count -eq 1 -and $id -cin 'RepairWindows','WindowsIntegrity','ScanWindowsImage') {
+        } elseif ($ids.Count -eq 1 -and $id -cin 'RepairWindows','WindowsIntegrity','ScanWindowsImage','DiskScan') {
             $group = 'MaintenanceTab'
             $label = $resources.$id
             if ($status -ceq ($id+'Started') -or $status -ceq ($id+'Cancelled')) { $result = $status }

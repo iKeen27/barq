@@ -63,7 +63,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 foreach ($name in 'DesktopApps.ps1','DesktopHistory.ps1','DesktopVisit.ps1','DesktopHandoff.ps1','frontend\src\paper.css',
     'DesktopUpdateProfile.ps1','DesktopRecoveryGuide.ps1','DesktopOverview.ps1','DesktopTweaks.ps1','DesktopShellPreference.ps1',
     'DesktopAdvanced.ps1','DesktopEssential.ps1','DesktopPreferences.ps1','DesktopCloudReview.ps1','DesktopAppReview.ps1',
-    'DesktopDns.ps1','DesktopMaintenance.ps1','RegistryTweaks.ps1','DesktopAppRemoval.ps1','DesktopHealth.ps1') {
+    'DesktopDns.ps1','DesktopRepair.ps1','CleanupEngine.ps1','StartupEngine.ps1','RegistryTweaks.ps1','DesktopAppRemoval.ps1','DesktopHealth.ps1') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $windows
 }
 

@@ -1562,5 +1562,22 @@
   "TweakHoverPowerThrottling": "Windows stops slowing background programs. Useful when a stream or recording runs behind the game.",
   "TweakAdvancedTimerResolution": "Global timer requests",
   "TweakHoverTimerResolution": "Restores the older Windows behavior, where one program's precise timer applies to all.",
-  "TweakAccessibilityInUse": "An accessibility feature is on for this account, so Barq leaves its settings alone."
+  "TweakAccessibilityInUse": "An accessibility feature is on for this account, so Barq leaves its settings alone.",
+  "CleanSpaceTitle": "Free up space",
+  "StartupAppsTitle": "Startup apps",
+  "ReceiptCleaned": "Removed. Rebuildable files only.",
+  "ReceiptRepairRan": "Finished without an error.",
+  "ReceiptRepairOpened": "Opened in Windows.",
+  "FixNetRenew": "Renewed the network address",
+  "FixNetReset": "Reset Windows networking",
+  "FixSound": "Restarted Windows sound",
+  "FixPrinter": "Cleared stuck print jobs",
+  "FixUpdateReset": "Gave Windows Update a fresh folder",
+  "FixSearch": "Restarted Windows search",
+  "FixClock": "Synced the clock",
+  "FixStore": "Reset the Microsoft Store cache",
+  "FixInstaller": "Registered WinGet again",
+  "DiskScan": "Scan the drive with CHKDSK",
+  "DiskScanStarted": "Drive scan started. Read the result in Command Prompt.",
+  "DiskScanCancelled": "Drive scan cancelled."
 }

@@ -21,7 +21,7 @@ code{font-family:GeistMono,Plex,monospace}
 .collapse-menu:hover,.view-switch button:hover{background:#ffffff10}
 .app-nav{scrollbar-width:none}
 .app-sidebar :is(.lang-toggle,[data-slot=tabs-trigger]):focus-visible{outline:2px solid var(--sun);outline-offset:-3px}
-.app-shell :is(.report-tools button,.config-filter button,.maint-card:not(.maint-clean),.visit-results,.tests-page form,.study){background-image:var(--shine,none)}
+.app-shell :is(.report-tools button,.visit-results,.tests-page form,.study){background-image:var(--shine,none)}
 .app-nav [data-slot=tabs-trigger],.sidebar-footer .lang-toggle{height:clamp(32px,5vh,52px)!important;border-radius:14px;padding-inline:13px;gap:13px;color:#e4e4e8;background-image:var(--shine,none);font-weight:550}
 .app-nav [data-slot=tabs-trigger]:nth-child(8){margin-block-start:1rem}
 .app-sidebar svg{width:18px;height:18px}

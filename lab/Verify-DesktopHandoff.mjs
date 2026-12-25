@@ -55,7 +55,8 @@ for(const language of ['en','ar']) {
     {ids:['Net35','Wsl'],status:'Restart'},
     {ids:['Defer'],status:'Verified'},
     {ids:['Default'],status:'Cancelled'},
-    {ids:['maintCleanupPreview'],status:'Partial',sample:'private-fixture'},
+    {ids:['Cleanup'],status:'Cleaned',sample:'private-fixture'},
+    {ids:['FixPrinter'],status:'Fixed'},
     {ids:['RepairWindows'],status:'RepairWindowsStarted'},
     {ids:['Profile'],status:'ObsPrepared',path:'private-fixture'},
     {ids:['Scenes'],status:'ObsScenePrepared'}
@@ -69,16 +70,16 @@ for(const language of ['en','ar']) {
   const measurements={before:{frames:{status:'Observed',p99Ms:13.25,spikeCount:0},private:'private-fixture'},
     after:{frames:{status:'Observed',p99Ms:10}},comparison:{status:'ObservedDifference',frameDeltas:{p99Ms:-3.25}}};
   assert.ok(preview.includes(t.SysNet35+' + '+t.SysWsl));
-  for (const key of ['ReceiptRestart','SysDefer','SysDefault','ReceiptPartialScan','RepairWindowsStarted','ObsPrepared','ObsScenePrepared','TweakCancelled'])
+  for (const key of ['ReceiptRestart','SysDefer','SysDefault','ReceiptCleaned','FixPrinter','ReceiptRepairRan','RepairWindowsStarted','ObsPrepared','ObsScenePrepared','TweakCancelled'])
     assert.ok(preview.includes(t[key]),key);
   assert.ok(!preview.includes('private-fixture') && !html.includes(t.ReceiptSetup));
   const invalid=run('visitReceipt',{language,selected:[],runs:[],outcomes:[],activity:[
     {ids:['private-fixture'],status:'Verified'}, {ids:['Scenes'],status:'Verified'},
     {ids:['Profile'],status:'private-fixture'}, {ids:['Cache','Disable'],status:'Verified'},
     {ids:['Cache'],status:'CachePartial'}, {ids:['SshRestore'],status:'SshReview'},
-    {ids:['maintStartupReview'],status:'Listed'}, {ids:['maintXboxServices'],status:'Listed'}
+    {ids:['Startup'],status:'private-fixture'}, {ids:['FixUnknown'],status:'Fixed'}
   ]});
-  for (const key of ['SysCachePartial','SysSshReview','ReceiptListed','VisitReceiptUnverified'])
+  for (const key of ['SysCachePartial','SysSshReview','StartupAppsTitle','VisitReceiptUnverified'])
     assert.ok(invalid.includes(t[key]),key);
   assert.ok(!invalid.includes('private-fixture') && !invalid.includes(t.SysDisable) && !invalid.includes(t.WingetOutcomeVerified));
   const attached=run('visitReceipt',{language,activity,selected:[],runs:[sample],outcomes:[

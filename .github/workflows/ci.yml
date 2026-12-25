@@ -29,6 +29,9 @@ jobs:
       - name: Apply and undo every registry tweak on this disposable runner
         if: ${{ !cancelled() }}
         run: .\lab\Verify-RegistryTweaks.ps1
+      - name: Check cleanup, startup switches and repairs on this disposable runner
+        if: ${{ !cancelled() }}
+        run: .\lab\Verify-Maintenance.ps1
       - name: Check the packaged interface
         if: ${{ !cancelled() }}
         working-directory: desktop/frontend

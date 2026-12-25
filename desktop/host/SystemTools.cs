@@ -72,13 +72,12 @@ internal static class SystemTools
         return Task.FromResult<object>(new { token });
     }
 
-    // Runs the embedded definitions only. The request carries tweak names and the state hashes the user reviewed.
-    internal static async Task<bool> RunMachineTweaks(string mode, string items)
+    // Runs an embedded script only. Callers pass checked identifiers, never text from the page.
+    // Returns the exit code, or null when the administrator prompt was refused.
+    private static async Task<int?> RunElevated(string resource, string before, string after)
     {
-        using var input = typeof(SystemTools).Assembly.GetManifestResourceStream("Barq.RegistryTweaks.ps1") ?? throw new InvalidOperationException();
-        var body = await new StreamReader(input).ReadToEndAsync();
-        var sid = System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value;
-        var script = "& {\r\n" + body + $"\r\n}} -Scope Machine -Action {mode} -Sid {sid} -Items '{items}'";
+        using var input = typeof(SystemTools).Assembly.GetManifestResourceStream(resource) ?? throw new InvalidOperationException();
+        var script = before + await new StreamReader(input).ReadToEndAsync() + after;
         if (script.Contains('"') || script.Length > 30000) throw new InvalidOperationException();
         try
         {
@@ -88,9 +87,43 @@ internal static class SystemTools
                 Arguments = "-NoLogo -NoProfile -NonInteractive -Command \"" + script + "\""
             }) ?? throw new InvalidOperationException();
             await worker.WaitForExitAsync();
-            return true;
+            return worker.ExitCode;
         }
-        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return false; }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return null; }
+    }
+
+    // The request carries tweak names and the state hashes the user reviewed.
+    internal static async Task<bool> RunMachineTweaks(string mode, string items)
+    {
+        var sid = System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value;
+        return await RunElevated("Barq.RegistryTweaks.ps1", "& {\r\n",
+            $"\r\n}} -Scope Machine -Action {mode} -Sid {sid} -Items '{items}'") != null;
+    }
+
+    internal static async Task<object> CleanMachine(string items)
+    {
+        var ticket = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+        var code = await RunElevated("Barq.CleanupEngine.ps1", "& {\r\n",
+            $"\r\n}} -Scope Machine -Action Clean -Items '{items}' -Ticket {ticket}");
+        if (code == null) return new { status = "Cancelled" };
+        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Barq");
+        using var saved = System.Text.Json.JsonDocument.Parse(key?.GetValue("LastCleanup") as string ?? "{}");
+        if (code != 0 || !saved.RootElement.TryGetProperty("ticket", out var owner) || owner.GetString() != ticket)
+            throw new InvalidOperationException();
+        return new { status = "Cleaned", items = saved.RootElement.GetProperty("items").Clone() };
+    }
+
+    internal static async Task<string> SetMachineStartup(string id, string to, string expected) =>
+        await RunElevated("Barq.StartupEngine.ps1", "& {\r\n",
+            $"\r\n}} -Scope Machine -Action Set -Id {id} -To {to} -Expected {expected}") switch { 0 => "Changed", null => "Cancelled", _ => "Failed" };
+
+    internal static async Task<string> Repair(string id)
+    {
+        if (id is not ("NetRenew" or "NetReset" or "Sound" or "Printer" or "UpdateReset" or "Search" or "Clock")) throw new ArgumentException();
+        return await RunElevated("Barq.RepairActions.ps1", $"$op='{id}'\r\n", "") switch
+        {
+            0 => "Fixed", 3 => "RestartNeeded", 8 => "ServiceOff", 9 => "RestartFirst", null => "Cancelled", _ => "Failed"
+        };
     }
 
     // Windows restarts the shell by itself. Start it only when that did not happen.

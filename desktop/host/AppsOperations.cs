@@ -99,6 +99,7 @@ internal sealed partial class AppsOperations
                 SystemTools.Open(request.Value);
                 return null;
             case "systemHistory": return await InvokeScriptAsync("DesktopHistory.ps1");
+            case "systemFeatures": return await InvokeScriptAsync("DesktopRepair.ps1", "-Action", "Features");
             case "systemRecords": return SystemTools.Records();
             case "systemGuide":
                 if (request.Value is not ("Config" or "Updates")) throw new ArgumentException();
@@ -224,30 +225,41 @@ internal sealed partial class AppsOperations
                 return await InvokeAsync("Tool", "-Operation", request.Value, "-Selection", tool);
             case "installedApps": OpenExternal("ms-settings:appsfeatures"); return null;
             case "installerHelp": OpenExternal("https://learn.microsoft.com/windows/package-manager/winget/"); return null;
-            case "maintCleanupPreview":
-                if (request.Value is not ("14" or "30" or "60" or "90")) throw new ArgumentException();
-                return await InvokeScriptAsync("DesktopMaintenance.ps1", "-Action", "CleanupPreview", "-AgeDays", request.Value);
-            case "maintOpenHelper":
-                if (request.Value is not (null or "14" or "30" or "60" or "90")) throw new ArgumentException();
-                OpenTweakSettings("TempPreview", request.Value);
-                return null;
-            case "maintExportHelper":
-                using (var dialog = new SaveFileDialog { Filter = "ZIP (*.zip)|*.zip", DefaultExt = "zip", FileName = "Barq-CleanupPreview.zip", OverwritePrompt = false })
+            case "cleanScan": return await InvokeScriptAsync("CleanupEngine.ps1");
+            case "cleanRun":
+                if (request.Ids is not [{ } cleanTarget] || !AccountCleanup.Contains(cleanTarget)) throw new ArgumentException();
+                return await InvokeScriptAsync("CleanupEngine.ps1", "-Action", "Clean", "-Items", cleanTarget);
+            case "cleanRunMachine":
+                if (request.Ids is not { Length: > 0 } wanted || wanted.Distinct().Count() != wanted.Length || !wanted.All(MachineCleanup.Contains))
+                    throw new ArgumentException();
+                return await SystemTools.CleanMachine(string.Join(',', wanted));
+            case "driveSpace":
+                var drive = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!);
+                return new { name = drive.Name, free = drive.AvailableFreeSpace, total = drive.TotalSize,
+                    old = Directory.Exists(Path.Combine(drive.Name, "Windows.old")) };
+            case "startupList": return await InvokeScriptAsync("StartupEngine.ps1");
+            case "startupSet":
+                if (request.Ids is not [("Account" or "Machine") and var startupScope, var entry, ("On" or "Off") and var to] ||
+                    !Matches(entry, "^[A-F0-9]{24}$") || !Matches(request.Value, "^(absent|[A-F0-9]{2,64}|(absent|[0-9]{1,10})(,(absent|[0-9]{1,10})){2})$"))
+                    throw new ArgumentException();
+                // A comma would become a list inside the elevated command. Store apps never need that scope.
+                if (startupScope == "Machine")
                 {
-                    if (dialog.ShowDialog(owner) != DialogResult.OK) throw new OperationCanceledException();
-                    return await InvokeScriptAsync("DesktopMaintenance.ps1", "-Action", "ExportHelper", "-Path", dialog.FileName);
+                    if (request.Value!.Contains(',')) throw new ArgumentException();
+                    return new { status = await SystemTools.SetMachineStartup(entry, to, request.Value!) };
                 }
-            case "maintStartupReview":
-                return await InvokeScriptAsync("DesktopMaintenance.ps1", "-Action", "StartupReview");
-            case "maintXboxServices":
-                return await InvokeScriptAsync("DesktopMaintenance.ps1", "-Action", "XboxServices");
-            case "maintShowReport":
-                ShowReport(request.Value);
-                return null;
-            case "maintOpenSettings":
-                if (request.Value is not ("StorageSense" or "CleanupRecommendations" or "ShaderCache")) throw new ArgumentException();
-                OpenTweakSettings(request.Value == "ShaderCache" ? "StorageSense" : request.Value);
-                return null;
+                await InvokeScriptAsync("StartupEngine.ps1", "-Action", "Set", "-Id", entry, "-To", to, "-Expected", request.Value!);
+                return new { status = "Changed" };
+            case "repairRun":
+                if (request.Value == "Store") { using (Process.Start(Path.Combine(Environment.SystemDirectory, "wsreset.exe"))) { } return "Opened"; }
+                if (request.Value == "Installer")
+                {
+                    await InvokeScriptAsync("DesktopRepair.ps1", "-Action", "Installer");
+                    return "Fixed";
+                }
+                // The current addresses are kept in the account folder before Windows forgets them.
+                if (request.Value == "NetReset") await InvokeScriptAsync("DesktopRepair.ps1", "-Action", "SaveNetwork");
+                return await SystemTools.Repair(request.Value ?? "");
             case "maintRepair":
                 var repairStatus = StartWindowsRepair(request.Value);
                 RecordActivity([request.Value!], repairStatus);
@@ -259,6 +271,8 @@ internal sealed partial class AppsOperations
         }
     }
 
+    private static readonly string[] AccountCleanup = ["Temp", "Edge", "Chrome", "Brave", "Firefox", "Discord", "Teams", "Spotify", "Shaders", "CrashDumps", "RecycleBin"];
+    private static readonly string[] MachineCleanup = ["WindowsTemp", "Delivery", "SystemDumps", "Components"];
     private static bool Matches(string? value, string pattern) => value is not null && Regex.IsMatch(value, pattern);
     private static string TweakId(string? value) => Matches(value, "^[A-Za-z][A-Za-z0-9]{0,31}$") ? value! : throw new ArgumentException();
     private static string TweakToken(string? value) => Matches(value, "^[A-F0-9]{64}$") ? value! : throw new ArgumentException();
@@ -309,24 +323,6 @@ internal sealed partial class AppsOperations
         return dialog.FileName;
     }
 
-    private void ShowReport(string? candidatePath)
-    {
-        if (string.IsNullOrWhiteSpace(candidatePath) || candidatePath.Contains('"')) throw new ArgumentException();
-        var fullPath = Path.GetFullPath(candidatePath);
-        var cleanupRoot = Path.GetFullPath(Path.Combine(DataRoot, "Cleanup")) + Path.DirectorySeparatorChar;
-        var startupRoot = Path.GetFullPath(Path.Combine(DataRoot, "Startup")) + Path.DirectorySeparatorChar;
-        if (!fullPath.StartsWith(cleanupRoot, StringComparison.OrdinalIgnoreCase) &&
-            !fullPath.StartsWith(startupRoot, StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException();
-        if (!File.Exists(fullPath)) throw new FileNotFoundException();
-        var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-        using var process = Process.Start(new ProcessStartInfo(explorer)
-        {
-            Arguments = $"/select,\"{fullPath}\"",
-            UseShellExecute = false
-        });
-    }
-
     private static string StartWindowsRepair(string? operation)
     {
         var system = Environment.SystemDirectory;
@@ -338,6 +334,7 @@ internal sealed partial class AppsOperations
             "RepairWindows" => $"/d /k \"\"{dism}\" /Online /Cleanup-Image /RestoreHealth && \"{sfc}\" /scannow\"",
             "ScanWindowsImage" => $"/d /k \"\"{dism}\" /Online /Cleanup-Image /ScanHealth\"",
             "WindowsIntegrity" => $"/d /k \"\"{sfc}\" /verifyonly\"",
+            "DiskScan" => $"/d /k \"\"{Path.Combine(system, "chkdsk.exe")}\" {Path.GetPathRoot(system)![..2]} /scan\"",
             _ => throw new ArgumentException()
         };
         try
@@ -476,7 +473,8 @@ internal sealed partial class AppsOperations
         using var limit = new CancellationTokenSource(script switch
         {
             "DesktopDns.ps1" or "DesktopAppRemoval.ps1" or "DesktopAppReview.ps1" or "DesktopVisit.ps1" => Timeout.InfiniteTimeSpan,
-            "DesktopMaintenance.ps1" => TimeSpan.FromSeconds(90),
+            "CleanupEngine.ps1" => TimeSpan.FromMinutes(20),
+            "DesktopRepair.ps1" => TimeSpan.FromSeconds(90),
             _ => TimeSpan.FromSeconds(45)
         });
         try

@@ -85,15 +85,26 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
       queueMicrotask(()=>receive({data:{id,result:{token:'fixture',data}}}))
       return
     }
-    if(action.startsWith('maint')){
-      const empty=value==='90'
-      const result=action==='maintCleanupPreview'?{
-       planPath:'fixture',minimumAgeDays:Number(value),count:empty?0:32,logicalBytes:empty?0:812345678,
-       scannedEntries:empty?91:10000,scanLimitReached:!empty,skippedEntries:empty?0:7,
-       sample:empty?[]:[{relativePath:'installer/preview.tmp',logicalBytes:550000000},{relativePath:'Cache/'+'a'.repeat(150)+'.tmp',logicalBytes:155000000}]
-      }:action==='maintStartupReview'?{sections:[{key:'Services',count:1,entries:[{name:'Example',state:'Running',workingSetMiB:7}]}]}:{services:[]}
-      if(action==='maintOpenHelper') window.helperAge=value
-      setTimeout(()=>receive({data:{id,result}}),150)
+    if(/^(clean|driveSpace|startup|repairRun|maintRepair|systemFeatures|explorerRestart)/.test(action)){
+      ;(window.careCalls??=[]).push([action,value??null,ids??null])
+      const GB=2**30,row=(id,files,bytes,more)=>({id,status:'Ready',running:false,roots:['C:\\Fixture\\'+id],files,bytes,kept:0,skipped:0,largest:[{path:'C:\\Fixture\\'+id+'\\'+'a'.repeat(90)+'.bin',bytes}],...more})
+      const drive=window.drive??={name:'C:\\',free:41*GB,total:476*GB,old:true}
+      const cache=window.cache??=Object.fromEntries([row('Temp',1204,.9*GB,{kept:312}),row('Edge',0,0),row('Chrome',5210,1.4*GB),row('Brave',900,.6*GB,{running:true}),row('Firefox',0,0),row('Discord',700,.3*GB),
+       row('Teams',0,0),row('Spotify',0,0),row('Shaders',340,7.8*GB),row('CrashDumps',4,.2*GB),row('RecycleBin',31,2.2*GB)].map(r=>[r.id,r]))
+      const startup=window.startup??=[['Steam','Valve Corporation','Account',true],['OneDrive','Microsoft Corporation','Account',true],['SecurityHealth','Microsoft Corporation','Machine',true],['LogiOptions','Logitech','Machine',true],
+       ['MysteryTool',null,'Account',true],['Discord','Discord Inc.','Account',false]].map(([name,publisher,scope,on],i)=>({id:String(i).repeat(24),name,title:name,publisher,scope,on,program:'C:/Fixture/'+name+'.exe',source:'UserRun',value:'absent',changed:false,missing:false,locked:false,picture:null}))
+      const wiped=id=>{const r=cache[id]??row(id,12,.4*GB);if(window.failClean===id)return{...r,status:'Failed',bytes:0};drive.free+=r.bytes;cache[id]={...r,files:0,bytes:0};return{...r,status:'Cleaned',skipped:id==='Temp'?3:0}}
+      const make={
+       driveSpace:()=>({...drive}),cleanScan:()=>({items:Object.values(cache)}),
+       cleanRun:()=>({items:ids.map(wiped)}),
+       cleanRunMachine:()=>window.refuse?{status:'Cancelled'}:{status:'Cleaned',items:ids.map(wiped).map(({roots,largest,...r})=>r)},
+       startupList:()=>({items:structuredClone(startup)}),
+       startupSet:()=>{if(window.refuse)return{status:'Cancelled'};const e=startup.find(x=>x.id===ids[1]);e.on=ids[2]==='On';e.changed=!e.changed;e.value=e.changed?'03'+'0'.repeat(22):'absent';return{status:'Changed'}},
+       repairRun:()=>window.repairResult??'Fixed',maintRepair:()=>({status:value+'Started'}),explorerRestart:()=>null,
+       systemFeatures:()=>({restart:!!window.pendingRestart,build:26200,states:{NetFx3:1,DirectPlay:2,WindowsMediaPlayer:2,'NetFx4-AdvSrvs':1,'Microsoft-Windows-Subsystem-Linux':2,VirtualMachinePlatform:2,'ServicesForNFS-ClientOnly':2,'Microsoft-Hyper-V-All':2}}),
+      }
+      const result=make[action]()
+      setTimeout(()=>receive({data:{id,result}}),action.startsWith('clean')?160:20)
       return
     }
     if(action.startsWith('overview')||action==='resourceSample'){

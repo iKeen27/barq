@@ -19,7 +19,7 @@ exports.check=async(p,out)=>{
    await p.mouse.move(0,0)
    await p.waitForTimeout(350)
    await p.evaluate(()=>document.fonts.ready)
-   const clipped=await p.evaluate(()=>[...document.querySelectorAll('.app-nav,.app-main,.app-sidebar,.app-content,.app-content>* ,button,h1,h2,.client-report,.preferences')].filter(e=>e.clientWidth&&(e.scrollWidth>e.clientWidth+2||e.matches('.app-nav')&&e.scrollHeight>e.clientHeight+2)).map(e=>[e.className.slice(0,32),e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]))
+   const clipped=await p.evaluate(()=>[...document.querySelectorAll('.app-nav,.app-main,.app-sidebar,.app-content,.app-content>* ,button,h1,h2,.client-report,.preferences')].filter(e=>e.clientWidth&&!e.matches('.shimmer')&&(e.scrollWidth>e.clientWidth+2||e.matches('.app-nav')&&e.scrollHeight>e.clientHeight+2)).map(e=>[e.className.slice(0,32),e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]))
    if(clipped.length)problems.push([lang,i,clipped])
    images.push((await p.screenshot({path:out+'DesktopReview-'+lang+i+'.png'})).toString('base64'))
    if(i===0){

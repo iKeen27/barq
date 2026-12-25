@@ -1,5 +1,5 @@
 import type { Entry, Preview } from './tweaks';
-import { guide } from './tweak-guide';
+import { guide } from './tweak-guide.ts';
 
 export type Mode = 'Apply' | 'Restore';
 export type States = Record<string, Preview | null | undefined>;

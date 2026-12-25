@@ -40,7 +40,8 @@ const tabIcons: Record<TabKey, typeof Package> = {
 const Tweaks = lazy(() => import('./tweaks').then(module => ({ default: module.Tweaks })));
 const Health = lazy(() => import('./health').then(module => ({ default: module.Health })));
 const Maintenance = lazy(() => import('./maintenance').then(module => ({ default: module.Maintenance })));
-const SystemTools = lazy(() => import('./system-tools'));
+const Updates = lazy(() => import('./updates'));
+const Config = lazy(() => import('./config'));
 const Tests = lazy(() => import('./tests'));
 const ObsTools = lazy(() => import('./obs-tools'));
 const desktopStrings = {
@@ -100,6 +101,10 @@ function App() {
   const [visitedTweaks, setVisitedTweaks] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [visitedMaintenance, setVisitedMaintenance] = useState(false);
+  useEffect(() => {
+    if (tab === 'TweaksTab') setVisitedTweaks(true);
+    if (tab === 'MaintenanceTab') setVisitedMaintenance(true);
+  }, [tab]);
   const [error, setError] = useState('');
   const [about, setAbout] = useState({ version: '', contact: '' });
   const [startup, restart] = useState(0);
@@ -153,11 +158,7 @@ function App() {
     <LimitedMotion.Provider value={limited}>
     <MotionConfig reducedMotion={limited ? 'always' : 'user'} {...(limited && { transition: { duration: 0 } })}>
     <Intro intro={prefs.intro}/>
-    <Tabs orientation="vertical" value={tab} onValueChange={value => {
-      setTab(value);
-      if (value === 'TweaksTab') setVisitedTweaks(true);
-      if (value === 'MaintenanceTab') setVisitedMaintenance(true);
-    }} dir={rtl ? 'rtl' : 'ltr'} activationMode="manual" className={'app-shell' + (folded ? ' folded' : '')}>
+    <Tabs orientation="vertical" value={tab} onValueChange={setTab} dir={rtl ? 'rtl' : 'ltr'} activationMode="manual" className={'app-shell' + (folded ? ' folded' : '')}>
       <div className="aurora" aria-hidden="true"><i /><i /></div>
       <aside className="app-sidebar">
         <div className="sidebar-top">
@@ -212,10 +213,7 @@ function App() {
           {catalog ? <Apps catalog={catalog} t={t} active={tab === 'AppsTab'} /> : !error && <p className="app-content-message" role="status">{t('LoadingCatalog')}</p>}
         </TabsContent>
         <TabsContent value="HealthTab" forceMount className="app-content">
-          <Suspense fallback={null}><Health active={tab === 'HealthTab' && !!catalog} rtl={rtl} t={t} go={value => {
-            setTab(value);
-            if (value === 'MaintenanceTab') setVisitedMaintenance(true);
-          }} /></Suspense>
+          <Suspense fallback={null}><Health active={tab === 'HealthTab' && !!catalog} rtl={rtl} t={t} go={setTab} /></Suspense>
         </TabsContent>
         <TabsContent value="OverviewTab" forceMount className="app-content">
           <Overview active={tab === 'OverviewTab'} language={language} ready={!!catalog} />
@@ -224,11 +222,14 @@ function App() {
           {visitedTweaks && <Suspense fallback={null}><Tweaks t={t} locale={language} active={tab === 'TweaksTab' && !!catalog} onSelection={setSelected} go={setTab} /></Suspense>}
         </TabsContent>
         <TabsContent value="MaintenanceTab" forceMount className="app-content">
-          {visitedMaintenance && <Suspense fallback={null}><Maintenance locale={language} active={tab === 'MaintenanceTab' && !!catalog} /></Suspense>}
+          {visitedMaintenance && <Suspense fallback={null}><Maintenance locale={language} active={tab === 'MaintenanceTab' && !!catalog} go={setTab} /></Suspense>}
         </TabsContent>
-        {(['ConfigTab','UpdatesTab'] as const).map(key => <TabsContent key={key} value={key} forceMount className="app-content">
-          <Suspense fallback={null}><SystemTools updates={key === 'UpdatesTab'} active={tab === key} t={t} ar={rtl} /></Suspense>
-        </TabsContent>)}
+        <TabsContent value="ConfigTab" forceMount className="app-content">
+          <Suspense fallback={null}><Config active={tab === 'ConfigTab' && !!catalog} t={t} ar={rtl} /></Suspense>
+        </TabsContent>
+        <TabsContent value="UpdatesTab" forceMount className="app-content">
+          <Suspense fallback={null}><Updates active={tab === 'UpdatesTab'} t={t} ar={rtl} /></Suspense>
+        </TabsContent>
         <TabsContent value="TestsTab" forceMount className="app-content">
           {catalog && <Suspense fallback={null}><Tests t={t} ar={rtl} /></Suspense>}
         </TabsContent>

@@ -48,17 +48,21 @@ Run `node identity-check.cjs <staged-frontend-folder> --presets` from desktop/fr
 
 Run `node identity-check.cjs <staged-frontend-folder> --tests` from desktop/frontend for the offline fixture. Capture and file dialogs are simulated. Keep the existing host visit tokens and comparison status authoritative. Bars share a millisecond scale and exclude spike counts. Published examples use the references in docs/history/PLAN.md and never enter the visit or receipt. Only six fixed source IDs are mapped to external destinations by the host. Check native navigation and existing visit reopening separately inside the guest. Skip live Fortnite testing per owner request.
 
-## Maintenance migration, 2026-12-15
+## Cleanup and maintenance
 
-The scan control displays logical candidate bytes from the Temp preview. The desktop saves the local plan and displays the largest candidates. Opening the independent helper passes only the age choice and language. The helper runs a fresh scan on request and requires its own file selection and confirmation. A changed age invalidates a pending preview in either window. Keep post-removal results in the helper and never infer recovered disk space from the preview.
+The page has three parts: `clean-space.tsx`, `startup-apps.tsx` and `fix-problem.tsx`. Opening it reads the free space only.
 
-Run `node identity-check.cjs <staged-frontend-folder> --maintenance` from desktop/frontend. It substitutes the bridge and exercises age changes, partial and empty scans, startup inspection and cancellation. Verify actual WPF handoff, exclusions and independent cleanup in a disposable Windows guest before release.
+`CleanupEngine.ps1` holds every folder that can be cleaned. It scans first, never follows links, never enters a folder outside its list, and keeps temporary files newer than seven days by both creation and write time. An open program blocks its own row. The host runs the Account scope one item at a time, so Stop takes effect between items. It embeds the same file and runs the Machine scope once, elevated. That run enters only folders owned by Windows or an administrator and returns its numbers through `HKLM\SOFTWARE\Barq\LastCleanup` with a one-time ticket. Cookies, history, passwords, site storage, Prefetch, event logs, `WinSxS` by hand and `/ResetBase` stay out on purpose. File removal has no undo, and the page says so.
 
-## Config migration, 2026-12-15
+`StartupEngine.ps1` writes the same `StartupApproved` value as Task Manager and leaves the entry itself alone. The original bytes, or their absence, are saved in `SOFTWARE\Barq\Startup` before the first change, and switching back restores them exactly. A request built from an old reading is refused. Microsoft does not document this format. Services and scheduled tasks are not listed.
 
-Config filters the existing SystemTools actions in place. Checked features represent a pending installation request. Switching groups preserves the request. Arrows pointing up and right open an external destination directly. Other actions retain their review dialogs, including the original restart and recovery guidance. Saved recovery entries remain available across filter changes.
+`host/RepairActions.ps1` is embedded and receives a compiled operation name only. It reports a service that someone turned off instead of turning it on. DISM, SFC and CHKDSK open in their own console.
 
-Run `node identity-check.cjs <staged-frontend-folder> --config` from desktop/frontend. The offline fixture supplies synthetic recovery entries and an inspection token. It checks keyboard selection, review cancellation, focus return, tool counts and both directions without launching Windows tools. Repeat the native review and recovery checks in a disposable guest before promotion.
+Run `lab/Verify-Maintenance.ps1` for the engines. Outside GitHub Actions it works on a synthetic folder only. The `--maintenance` fixture covers the page.
+
+## System setup
+
+`config.tsx` has three parts: Windows features with their current state from `Win32_OptionalFeature`, shortcuts to the classic panels, and expert tools. An expert tool with a saved record shows Undo in place of its actions. `system-change.tsx` holds the review dialog shared with `updates.tsx`. Repairs live in Cleanup and maintenance. Run the `--config` fixture after a change.
 
 ## Tweaks and PC check, 2026-12-25
 

@@ -23,18 +23,18 @@ internal sealed partial class AppsOperations
                 if (request.Ids is { Length: > 0 and <= 9 } ids)
                     RecordActivity(ids, result as string);
                 return;
-            case "maintCleanupPreview": case "maintExportHelper":
-                if (result is JsonElement scan && scan.ValueKind == JsonValueKind.Object &&
-                    scan.TryGetProperty("status", out var code) && code.ValueKind == JsonValueKind.String)
-                    status = code.GetString();
-                RecordActivity([request.Action], status);
+            case "cleanRun": case "cleanRunMachine":
+                // A row that was skipped because its program is open changed nothing, so it stays out of the receipt.
+                if (result is null) RecordActivity(["Cleanup"], null);
+                else if (JsonSerializer.SerializeToElement(result).TryGetProperty("items", out var rows) &&
+                    rows.EnumerateArray().Any(row => row.GetProperty("status").GetString() == "Cleaned")) RecordActivity(["Cleanup"], "Cleaned");
                 return;
-            case "maintStartupReview": case "maintXboxServices":
-                if (result is JsonElement review && review.ValueKind == JsonValueKind.Object &&
-                    review.TryGetProperty(request.Action == "maintStartupReview" ? "sections" : "services", out var entries)
-                    && entries.ValueKind == JsonValueKind.Array && entries.GetArrayLength() > 0)
-                    status = "Listed";
-                RecordActivity([request.Action], status);
+            case "startupSet":
+                status = result is null ? null : JsonSerializer.SerializeToElement(result).GetProperty("status").GetString();
+                if (status != "Cancelled") RecordActivity(["Startup"], status);
+                return;
+            case "repairRun":
+                if (result is string repaired && repaired != "Cancelled") RecordActivity(["Fix" + request.Value], repaired);
                 return;
             case "dnsApply": case "dnsRestore":
                 id = "AdapterDns";

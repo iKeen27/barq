@@ -1,34 +1,40 @@
-.sys-page.config-page{max-width:1500px;margin:auto;padding:clamp(16px,2.5vw,40px);container-type:inline-size;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent;scroll-padding:54px}
-.config-page h1{font-size:clamp(24px,2.4vw,35px);line-height:1.3;margin-bottom:5px}
-.config-page section{padding:0;border:none;margin-top:24px}
-.config-page h2{margin-bottom:10px}
-.config-filter,.config-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.config-filter{gap:4px;margin-top:18px}
-.config-filter button{border:1px solid transparent;border-radius:12px;color:#c7c7cc;padding:7px 13px;font-weight:500}
-.config-filter button:hover{background:#ffffff09}
-.config-filter button[aria-pressed=true]{background:#ffda451a;color:var(--sun);border-color:#ffda454d;box-shadow:inset 0 1px 2px #fff2}
-.config-options,.config-page .sys-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.config-options{gap:1px;background:#303135;border:1px solid var(--edge);border-radius:18px;overflow:hidden}
-.config-option,.config-page .sys-item{display:flex;align-items:center;gap:11px;min-width:0;text-align:start;background:var(--shine,linear-gradient(140deg,#ffffff08,transparent)),#1a1b1e;padding:12px 15px;font-size:13.5px;font-weight:500}
-.config-option{min-height:57px}
-.config-option svg,.config-page .sys-item svg{flex:none;color:#aeafb7}
-.config-option span{margin-inline-start:auto;width:18px;height:18px;display:grid;place-content:center;border:1px solid #ffffff42;border-radius:6px;flex:none}
-.config-option[aria-checked=true]{background-color:#352f1b;color:#ffea96}
-.config-option[aria-checked=true] svg,.config-page .sys-item:hover svg{color:var(--sun)}
-.config-option[aria-checked=true] span{background:var(--sun);border-color:transparent}
-.config-option span svg{color:#171510!important;stroke-width:3}
-.config-option:focus-visible{outline-offset:-4px}
-.config-page .sys-item{border-radius:13px;border:1px solid var(--edge);min-height:46px}
-.config-page .sys-item[data-risk=true] svg{color:inherit}
-.config-page .sys-item:hover{border-color:#ffda454d}
-.config-page:dir(rtl) .lucide-chevron-right{transform:scaleX(-1)}
-.config-actions{margin-top:11px}
-.config-actions .sys-grid{display:flex;flex-wrap:wrap}
-.config-actions .sys-item,.config-actions .primary{padding:8px 14px;min-height:40px;border-radius:12px}
-.config-actions .primary,.config-review [data-slot=alert-dialog-action]{background:var(--sun);color:#191713}
-.config-page details,.config-page .sys-status,.config-review{background:var(--glass);box-shadow:var(--rim);backdrop-filter:blur(28px);border:1px solid var(--edge);border-radius:18px;padding:14px 18px}
+.config-page{height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent}
+.config-page .work-heading{margin-bottom:14px;gap:16px}
+.config-page .sys-status{margin-bottom:12px}
+.config-page .primary,.config-review [data-slot=alert-dialog-action]{background:var(--sun);color:#191713;border-radius:11px}
+.updates-page details,.config-page .sys-status,.config-review{background:var(--glass);box-shadow:var(--rim);backdrop-filter:blur(28px);border:1px solid var(--edge);border-radius:18px;padding:14px 18px}
 .config-review{background-color:#1c1d20f5;padding:23px}
 .config-review [data-slot=alert-dialog-header]{text-align:start}
-.config-tip{max-width:min(350px,85vw);padding:10px 15px;background:#25262afc;border:1px solid #ffffff2b;box-shadow:var(--rim);border-radius:12px;font-size:13px;line-height:1.7;z-index:60}
-@container (max-width:770px){.config-options,.config-page section>.sys-grid,.config-page details>.sys-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (max-width:490px){.config-options,.config-page section>.sys-grid,.config-page details>.sys-grid{grid-template-columns:1fr}.config-filter button{padding:5px 8px}}
+.config-restart{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:15px;background:#f59e0b21;color:var(--color-amber-300,#fcd34d);font-size:14px}
+.config-group{margin-top:16px}
+.config-group h2{font-size:15px;font-weight:650;margin-bottom:8px}
+.config-cards,.config-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:9px}
+.config-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.config-card,.config-tile,.config-experts li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:13px;padding:12px 14px;border-radius:17px;border:1px solid var(--edge);background:#1a1b1e;text-align:start;transition:border-color .18s,transform .18s,background-color .18s}
+.config-card{align-items:start}
+:is(.config-card,.config-tile):not(:disabled):hover{border-color:#ffda4570;transform:translateY(-2px)}
+.config-card[aria-checked=true][data-state=off]{border-color:#ffda4599;background:#2a2617}
+.config-card[data-state=missing]{opacity:.55}
+.config-text{display:grid;gap:2px;min-width:0}
+.config-text strong{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.config-text>span{font-size:13px;color:#a9abb6;line-height:1.55}
+.config-text em{font-style:normal;font-size:12.5px;line-height:1.5;color:var(--color-amber-300,#fcd34d)}
+.config-state{font-size:12px;color:#a9abb6;padding-top:2px}
+.config-card[data-state=on] .config-state{color:var(--good)}
+.config-card[data-state=on] .space-icon{background:#10b9811c;color:var(--good)}
+.config-state i{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--sun);color:#171510}
+.config-search{display:flex;align-items:center;gap:10px;max-width:420px;margin-bottom:13px;padding:0 14px;border-radius:14px;border:1px solid var(--edge);background:#ffffff08}
+.config-search:focus-within{border-color:#ffda4599}
+.config-search input{flex:1;min-width:0;padding:10px 0;background:none;outline:none;font-size:14px}
+.config-go{color:#8f919d}
+.config-tile:hover .config-go,.config-tile:hover .space-icon{color:var(--sun)}
+.config-experts{display:grid;gap:9px}
+.expert-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+@media(max-width:900px){.config-page .work-heading{flex-wrap:wrap}.config-experts li{grid-template-columns:36px minmax(0,1fr)}.expert-actions{grid-column:2;justify-content:flex-start}}
+html[data-theme=light]{
+ & :is(.config-card,.config-tile,.config-experts li,.config-search){background:#fff}
+ & .config-card[aria-checked=true][data-state=off]{background:#fff6d6;border-color:#d1a025}
+ & :is(.config-text>span,.config-state,.config-page .space-links button){color:#575a68}
+ & :is(.config-text em,.config-restart){color:#8a5200}
+}
+.config-card[data-state=on]{opacity:1}

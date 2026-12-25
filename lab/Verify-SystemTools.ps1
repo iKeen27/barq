@@ -90,7 +90,7 @@ Apply-Numbers Ntp 'ntp|Enabled|1' $false
 Apply-Numbers Ntp 'ntp|Enabled|1' $true
 Assert-Equal $memory.Enabled 0
 $cs=Get-Content "$root\desktop\host\SystemTools.cs" -Raw
-$tsx=Get-Content "$root\desktop\frontend\src\system-tools.tsx" -Raw
+$tsx=('config.tsx','updates.tsx','system-change.tsx','fix-problem.tsx' | ForEach-Object { Get-Content "$root\desktop\frontend\src\$_" -Raw }) -join "`n"
 foreach ($lang in 'ar','en') {
     $strings=Get-Content "$root\ui\$lang.json" -Encoding UTF8 -Raw | ConvertFrom-Json
     foreach ($match in [regex]::Matches($cs,'(?m)^\s*"(\w+)" => \(')) {

@@ -1562,5 +1562,22 @@
   "TweakHoverPowerThrottling": "Windows يوقف إبطاء برامج الخلفية. يفيد لو تبث أو تسجّل ورا اللعبة.",
   "TweakAdvancedTimerResolution": "توقيت دقيق لكل البرامج",
   "TweakHoverTimerResolution": "يرجّع طريقة Windows القديمة، يوم كان التوقيت الدقيق لبرنامج واحد يشمل الكل.",
-  "TweakAccessibilityInUse": "ميزة تسهيل استخدام مفعّلة لهذا الحساب، فما يلمس Barq إعداداتها."
+  "TweakAccessibilityInUse": "ميزة تسهيل استخدام مفعّلة لهذا الحساب، فما يلمس Barq إعداداتها.",
+  "CleanSpaceTitle": "توفير مساحة",
+  "StartupAppsTitle": "برامج بدء التشغيل",
+  "ReceiptCleaned": "حُذفت. ملفات مؤقتة وكاش فقط.",
+  "ReceiptRepairRan": "انتهى بدون خطأ.",
+  "ReceiptRepairOpened": "انفتح في Windows.",
+  "FixNetRenew": "تجديد عنوان الشبكة",
+  "FixNetReset": "إعادة ضبط شبكة Windows",
+  "FixSound": "إعادة تشغيل صوت Windows",
+  "FixPrinter": "مسح مهام الطباعة العالقة",
+  "FixUpdateReset": "مجلد جديد لـWindows Update",
+  "FixSearch": "إعادة تشغيل بحث Windows",
+  "FixClock": "مزامنة الساعة",
+  "FixStore": "تصفير كاش Microsoft Store",
+  "FixInstaller": "إعادة تسجيل WinGet",
+  "DiskScan": "فحص القرص بـCHKDSK",
+  "DiskScanStarted": "بدأ فحص القرص. اطلع على النتيجة في Command Prompt.",
+  "DiskScanCancelled": "أُلغي فحص القرص."
 }

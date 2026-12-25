@@ -73,7 +73,7 @@ assert.ok(matchesTweak(searchTerms('Right Click Menu Previous Layout'), 'Classic
 assert.ok(matchesTweak(searchTerms('تسارع الماوس'), 'PointerPrecision', [find('PointerPrecision').Aliases]));
 assert.ok(matchesTweak(searchTerms('الصفحة الرئيسية'), 'ExplorerHome', ['الصّفحة الرئيسية']));
 assert.ok(!matchesTweak(searchTerms('BitLocker'), 'RemoveEdge', []));
-assert.equal(entries.length, 71);
+assert.equal(entries.length, 76);
 
 const T = 'A'.repeat(64);
 const off = value => ({ token: T, current: 'Before', options: [{ value, label: value }], hasRecovery: false, canRestore: false });
@@ -111,8 +111,10 @@ assert.equal(skip('Apply', 'TaskbarSearch', { ...off('A'), options: [{ value: 'A
 assert.equal(skip('Apply', 'LongPaths', off('On'), { LongPaths: 'Invalid' }), 'TweakBatchPick');
 assert.equal(skip('Restore', 'LongPaths', off('On')), 'TweakBatchNoBackup');
 assert.equal(skip('Restore', 'LongPaths', { ...applied, canRestore: false, reason: 'TweakExternalChange' }), 'TweakExternalChange');
-assert.deepEqual([undefined, null, applied, { ...off('On'), options: [], reason: 'TweakAlreadyApplied' }, off('On'), { ...off('On'), options: [] }].map(standing),
+assert.deepEqual([undefined, null, applied, { ...off('On'), options: [], reason: 'TweakAlreadyApplied' }, off('On'), { ...off('On'), options: [] }].map(state => standing(find('LongPaths'), state)),
   ['reading', 'blocked', 'applied', 'already', 'ready', 'blocked']);
+// Mouse acceleration that is already off counts as done, so Barq never offers to turn it on.
+assert.equal(standing(find('PointerPrecision'), { ...off('1'), current: 'Off' }), 'already');
 assert.ok(matches(find('PointerPrecision'), { ...off('0'), current: 'Off' }, '0'));
 
 // Machine work asks first. One failure is reported on its own and the rest continues.

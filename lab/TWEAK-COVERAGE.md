@@ -2,7 +2,7 @@
 
 Source audit only. Reference names describe the screenshots. The Barq column shows the actual scope. Direct entries still require a supported device and a valid preview. Removal depends on Windows support and separate confirmation.
 
-Goals propose a starting list that the user can edit. One review applies any mix of the 71 eligible settings. DNS and removal remain separate.
+Goals propose a starting list that the user can edit. One review applies any mix of the 76 eligible settings. DNS and removal remain separate.
 
 Power plans are limited to available plans. The AI entry covers Copilot and Recall only. AppX and Widgets use Windows for removal. O&O opens the publisher site.
 
