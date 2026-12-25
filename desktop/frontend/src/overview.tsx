@@ -136,7 +136,7 @@ export function Overview({ language, ready, active }: { active: boolean; languag
     <ResourceCards active={active && ready} rtl={rtl} title={tr('title')} intro={tr('intro')}
       processor={snapshot('cpu','hardware')} memory={snapshot('memoryBytes','hardware')}
       speed={snapshot('memorySpeed','hardware')} build={snapshot('build','windows')}
-      arch={snapshot('architecture','windows')} boot={snapshot('secureBoot','firmware')} />
+      arch={snapshot('architecture','windows')} boot={snapshot('secureBoot','firmware')} bootOn={typeof byId('secureBoot')?.value === 'boolean' ? byId('secureBoot')!.value as boolean : null} />
 
     <div className="overview-layout">
       <section className="catalog-panel overview-findings" aria-label={tr('title')}>

@@ -40,7 +40,7 @@ exports.check=async(p,out)=>{
     }
    }
    if(i===8 && theme==='light'){
-    const risk=p.locator('article[data-profile=Disable]')
+    const risk=p.locator('article[data-profile=Off]')
     assert.equal(await risk.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 241, 242)')
    }
   }

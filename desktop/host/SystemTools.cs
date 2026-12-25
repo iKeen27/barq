@@ -55,6 +55,7 @@ internal static class SystemTools
             "Updates" => ("ms-settings:windowsupdate",""),
             "History" => ("ms-settings:windowsupdate-history",""),
             "Advanced" => ("ms-settings:windowsupdate-options",""),
+            "Defender" => ("windowsdefender://threat",""),
             "Optional" => ("OptionalFeatures.exe",""),
             _ => throw new ArgumentException()
         };
@@ -116,6 +117,9 @@ internal static class SystemTools
     internal static async Task<string> SetMachineStartup(string id, string to, string expected) =>
         await RunElevated("Barq.StartupEngine.ps1", "& {\r\n",
             $"\r\n}} -Scope Machine -Action Set -Id {id} -To {to} -Expected {expected}") switch { 0 => "Changed", null => "Cancelled", _ => "Failed" };
+
+    internal static async Task<string> SetUpdateMode(string mode, string expected) =>
+        await RunElevated("Barq.UpdateMode.ps1", "& {\r\n", $"\r\n}} -Action Set -To {mode} -Expected {expected}") switch { 0 => "Changed", null => "Cancelled", _ => "Failed" };
 
     internal static async Task<string> Repair(string id)
     {

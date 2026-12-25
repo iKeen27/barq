@@ -57,11 +57,27 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
       return
     }
     if(action==='systemHistory'){
-      const result={profileState:window.profile??'None',restartRequired:window.unavailable?null:true,
+      const result={restartRequired:window.unavailable?null:true,defenderDays:window.unavailable?null:window.defenderDays??0,
        historyStatus:window.unavailable?'Unavailable':'Observed',history:[
         {title:'Windows 11 · Cumulative Update',dateUtc:'2026-12-10T08:00:00Z',result:2},
         {title:'Microsoft Defender Antivirus · Security Intelligence Update',dateUtc:'2026-12-09T08:00:00Z',result:4}]}
       queueMicrotask(()=>receive({data:{id,result}}))
+      return
+    }
+    if(action==='updateState'||action==='updateSet'){
+      const s=window.updateState??=({mode:'Ask',block:null,home:false,until:null,policy:false,pinned:null,barq:null,undo:'C:/Fixture/UpdateMode.reg'})
+      const row=(name,before,after)=>({path:'SOFTWARE/Fixture',name,before,after})
+      if(action==='updateSet'){
+        (window.updateCalls??=[]).push([value,ids])
+        if(!window.updateFail){
+          const to=ids[0]==='Original'?'Ask':ids[0]
+          Object.assign(s,{mode:to,barq:ids[0]==='Original'?null:to,policy:to==='Off',until:to==='Off'?'2126-12-25T00:00:00Z':null})
+        }
+      }
+      const changes={On:s.mode==='On'?[]:[row('AUOptions','DWord:2','absent')],Safe:s.mode==='Safe'?[]:[row('DeferQualityUpdates','absent','DWord:1')],
+       Off:[row('NoAutoUpdate','absent','DWord:1'),row('PauseUpdatesExpiryTime','absent','String:2126-12-25T00:00:00Z')],Original:s.barq?[row('AUOptions','absent','DWord:2')]:[]}
+      const result=action==='updateSet'?{status:window.updateFail??'Changed'}:JSON.parse(JSON.stringify({...s,token:'B'.repeat(64),changes}))
+      setTimeout(()=>receive({data:{id,...(window.updateBroken?{error:'failed'}:{result})}}),60)
       return
     }
     if(action.startsWith('obs')){

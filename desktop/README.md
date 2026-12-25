@@ -32,11 +32,20 @@ The desktop Links tab shows two owner-selected shortcuts. Change the ownerLink s
 
 From desktop/frontend run `node identity-check.cjs <staged-frontend-folder> --links`. This offline fixture checks keyboard access, two ID requests, simulated failure and retry, tab changes and Arabic and English alignment. Verify browser dispatch in an isolated guest during final qualification.
 
-## Windows Update migration, 2026-12-15
+## Windows Update, 2026-12-25
 
-The active indicator reflects matching Barq policy values only. Absence of a record does not prove Windows defaults. Keep the existing fixed deferral periods of 365 and 4 days in sync with SystemActions.ps1 and DesktopUpdateProfile.ps1. Custom durations in the preview remain outside this visual migration. The active outline reuses the preview's Magic UI Border Beam from https://magicui.design/r/border-beam.json and stops when the tab is inactive or reduced motion is enabled.
+`UpdateMode.ps1` holds the whole page. `Inspect` reads the state and the exact values each choice would change. The host embeds the same file and runs `Set` elevated with one of `On`, `Safe`, `Off` or `Original` and the token from the preview.
 
-From desktop/frontend run `node identity-check.cjs <staged-frontend-folder> --updates`. The mock bridge supplies nine policy states and local history. The fixture cancels all reviews before execution. Native policy changes, recovery and restart behavior remain guest-only qualification tasks.
+- **On** clears pauses, deferrals and blocks, including those left by other tools, and enables the two update services again.
+- **Safe** delays feature updates 365 days and quality updates 4 days and excludes drivers. Windows Home ignores these policies, so the choice is not offered there.
+- **Off** sets `NoAutoUpdate=1` and a pause that ends 100 years from now. Two layers are used because a far pause date alone is community practice that Microsoft does not document.
+- **Original** returns the values from before the first switch. A value that something else changed later is left alone. The record is in `HKLM\SOFTWARE\Barq\SystemRecovery` and `%ProgramFiles%\Barq Recovery\UpdateMode.reg` undoes it without Barq.
+
+Company-managed devices are refused. `lab/Verify-UpdateMode.ps1` performs real switches on the disposable CI runner only. It proves the registry state, not that Windows skips updates over months. Whether Defender definitions keep arriving while updates are off is not confirmed, so the page shows their real age.
+
+## Settings the user already made
+
+`RegistryTweaks.ps1` treats a tweak as done when its essential values match, or when `$otherWays` finds the same result through another policy or setting. Rows in `$extras` only polish the result. An app that is not installed reads as `TweakNotInstalled`. These answers come from Inspect. Applying still captures and verifies each exact value.
 
 ## Presets migration, 2026-12-15
 

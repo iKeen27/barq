@@ -250,6 +250,11 @@ internal sealed partial class AppsOperations
                 }
                 await InvokeScriptAsync("StartupEngine.ps1", "-Action", "Set", "-Id", entry, "-To", to, "-Expected", request.Value!);
                 return new { status = "Changed" };
+            case "updateState": return await InvokeScriptAsync("UpdateMode.ps1");
+            case "updateSet":
+                if (request.Ids is not [("On" or "Safe" or "Off" or "Original") and var updateMode] || !Matches(request.Value, "^[A-F0-9]{64}$"))
+                    throw new ArgumentException();
+                return new { status = await SystemTools.SetUpdateMode(updateMode, request.Value!) };
             case "repairRun":
                 if (request.Value == "Store") { using (Process.Start(Path.Combine(Environment.SystemDirectory, "wsreset.exe"))) { } return "Opened"; }
                 if (request.Value == "Installer")

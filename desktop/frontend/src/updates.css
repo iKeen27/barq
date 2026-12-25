@@ -5,20 +5,20 @@
 .update-state,.updates-page details,.updates-page .sys-status{background:var(--glass);box-shadow:var(--rim);border:1px solid var(--edge);border-radius:17px;backdrop-filter:blur(25px);padding:13px 16px;margin-top:15px}
 .update-state>div{flex:1 1 310px}
 .update-state p,.updates-page .sys-profiles p{font-size:13px;line-height:1.7}
-.update-state[data-profile=Disable] p,.update-state[data-profile=Conflict] p,.update-state[data-profile=Invalid] p{color:#ffafb7}
+.update-state[data-profile=Off] p,.update-state[data-profile=Conflict] p,.update-state[data-profile=Invalid] p{color:#ffafb7}
 .updates-page .secondary,.updates-page .sys-item{background:var(--shine,linear-gradient(155deg,#ffffff0b,transparent)),#222327;border-radius:12px;border:1px solid #ffffff1b;padding:8px 12px;font-size:13px;gap:7px}
 .updates-page button:not(:disabled):hover{border-color:#ffda455e}
 .updates-page .sys-profiles{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
 .updates-page .sys-profiles article{position:relative;background:var(--shine,linear-gradient(150deg,#ffffff08,transparent)),#191a1d;border:1px solid var(--edge);border-radius:19px;padding:18px;min-width:0}
 .profile-icon{color:var(--sun);margin-bottom:15px}
 .profile-icon span,.log-heading span,.sys-event span,.log-heading h2{display:flex;align-items:center;gap:6px;font-size:12px}
-.sys-profiles [data-profile=Default] .profile-icon{color:#c9d5e6}
+.sys-profiles [data-profile=On] .profile-icon{color:#c9d5e6}
 .updates-page .sys-profiles article[data-current=true]{border-color:#ffda456e;background-color:#29251a}
-.updates-page .sys-profiles article[data-profile=Disable]{background-color:#231b1f;border-color:#ff819129}
-.sys-profiles [data-profile=Disable] :is(.profile-icon,h2){color:#ff96a4}
+.updates-page .sys-profiles article[data-profile=Off]{background-color:#231b1f;border-color:#ff819129}
+.sys-profiles [data-profile=Off] :is(.profile-icon,h2){color:#ff96a4}
 .updates-page .sys-profiles h2{margin-bottom:7px;line-height:1.4}
-.updates-page .sys-profiles button{justify-content:center;background-color:#ffffff07}
-.updates-page .sys-profiles button:enabled:not([data-risk=true]){background-color:#ffda4512;color:var(--sun);border-color:#ffda4540}
+.updates-page .sys-profiles .sys-item{justify-content:center;background-color:#ffffff07}
+.updates-page .sys-profiles .sys-item:enabled:not([data-risk=true]){background-color:#ffda4512;color:var(--sun);border-color:#ffda4540}
 .updates-page button[data-risk=true]{border-color:#ff819136;color:#ffacb4}
 .update-risk [data-slot=alert-dialog-title]{color:#ffacb4}
 .update-risk [data-slot=alert-dialog-action]{background:#ffacb4;color:#211015}
@@ -54,3 +54,42 @@
  .updates-page .sys-event{grid-template-columns:1fr auto}
  .updates-page .sys-event bdi{grid-column:1/-1}
 }
+/* Current state, inline confirmation and undo */
+.update-state{padding:18px 20px}
+.updates-page section.update-state{border:1px solid var(--edge);padding:18px 20px;margin-top:15px}
+.state-orb{--tone:#ffda45;position:relative;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;color:var(--tone);background:color-mix(in srgb,var(--tone) 14%,transparent);flex:none}
+.state-orb:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--tone);opacity:0}
+html[data-motion=full] .state-orb:after{animation:ping 2.8s ease-out infinite}
+@keyframes ping{0%{opacity:.6;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.45)}}
+[data-profile=On] .state-orb,[data-profile=Safe] .state-orb{--tone:#78dfbc}
+[data-profile=Off] .state-orb,[data-profile=Unknown] .state-orb{--tone:#ff96a4}
+.update-state strong{font-size:18px}
+.state-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.state-facts :is(span,button){display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--edge);background:#ffffff0a}
+.state-facts [data-warn]{color:#ffd57c;border-color:#ffd57c55}
+.update-block{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;border-radius:14px;border:1px solid #ffd57c55;color:#ffd57c;font-size:14px}
+.update-strip{margin-top:12px;padding-top:12px;border-top:1px solid var(--edge);font-size:13px}
+.updates-page .update-strip p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:13px}
+.update-strip [data-ok=true]{color:#87dbaf}
+.update-strip [data-ok=false]{color:#ffd57c}
+.updates-page .update-strip details{all:unset;display:block;margin-bottom:10px}
+.update-strip summary{cursor:pointer;color:#b5b6bd}
+.update-strip ul{display:grid;gap:4px;margin-top:6px;max-height:170px;overflow:auto;font-size:11px}
+.update-strip li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;overflow-wrap:anywhere}
+.update-strip .actions{display:flex;gap:8px}
+.updates-page .update-strip .primary{background:var(--sun);color:#19170d;border-radius:11px}
+.updates-page .update-strip .primary[data-danger]{background:#ffacb4;color:#211015}
+.updates-page .sys-profiles .update-strip .quiet{background:none}
+.updates-page section.update-original{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:14px 18px;border:1px solid var(--edge);border-radius:17px;background:#191a1d}
+.update-original>div:first-child{flex:1 1 320px}
+.update-original p{font-size:13px;line-height:1.7}
+.original-strip{flex-basis:100%}
+html[data-theme=light] :is(.updates-page section.update-original){background:#fff}
+html[data-theme=light] :is(.state-facts [data-warn],.update-block,.update-strip [data-ok=false]){color:#7a4d00;border-color:#c98f2a}
+html[data-theme=light] .state-facts :is(span,button){background:#00000008}
+html[data-theme=light] .update-strip [data-ok=true]{color:#096343}
+html[data-theme=light] .update-strip summary{color:#5a5b61}
+html[data-theme=light] .state-orb{--tone:#9a6a00}
+html[data-theme=light] :is([data-profile=On],[data-profile=Safe]) .state-orb{--tone:#0b7a53}
+html[data-theme=light] [data-profile=Off] .state-orb{--tone:#ae243d}
+@container(max-width:750px){.updates-page .sys-profiles article>div:not(.profile-icon):not(.beam-track){grid-column:1/-1}}

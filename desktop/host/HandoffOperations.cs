@@ -33,6 +33,10 @@ internal sealed partial class AppsOperations
                 status = result is null ? null : JsonSerializer.SerializeToElement(result).GetProperty("status").GetString();
                 if (status != "Cancelled") RecordActivity(["Startup"], status);
                 return;
+            case "updateSet":
+                status = result is null ? null : JsonSerializer.SerializeToElement(result).GetProperty("status").GetString();
+                if (status != "Cancelled") RecordActivity(["Update" + request.Ids?.FirstOrDefault()], status);
+                return;
             case "repairRun":
                 if (result is string repaired && repaired != "Cancelled") RecordActivity(["Fix" + request.Value], repaired);
                 return;

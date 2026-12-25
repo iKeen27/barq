@@ -35,6 +35,10 @@ function Get-ActivitySections($resources) {
     $setup = 'F8On','F8Off','F8Restore','Daily','DailyRestore','Ssh','SshRestore','Ntp','NtpRestore','FeatureRestore','ProfileAdd','ProfileRemove'
     $codes = @{Verified='WingetOutcomeVerified';Cancelled='TweakCancelled';Restart='ReceiptRestart';Unchanged='ReceiptUnchanged'}
     $other = @{
+        UpdateOn=@('UpdateModeOn',@{Changed='WingetOutcomeVerified'})
+        UpdateSafe=@('UpdateModeSafe',@{Changed='WingetOutcomeVerified'})
+        UpdateOff=@('UpdateModeOff',@{Changed='WingetOutcomeVerified'})
+        UpdateOriginal=@('UpdateModeOriginal',@{Changed='WingetOutcomeVerified'})
         Cleanup=@('CleanSpaceTitle',@{Cleaned='ReceiptCleaned'})
         Startup=@('StartupAppsTitle',@{Changed='WingetOutcomeVerified'})
         Profile=@('ObsProfiles',@{ObsPrepared='ObsPrepared'})
@@ -62,7 +66,7 @@ function Get-ActivitySections($resources) {
             if ($id -ceq 'Cache' -and $status -ceq 'CachePartial') { $result = 'SysCachePartial' }
             if ($id -cin 'ProfileAdd','ProfileRemove' -and $status -cin 'Unsupported','Conflict') { $result = 'Receipt'+$status }
         } elseif ($ids.Count -eq 1 -and $id -cin $other.Keys) {
-            $group = if ($id -cin 'Profile','Scenes') { 'ReceiptPresets' } else { 'MaintenanceTab' }
+            $group = if ($id -cin 'Profile','Scenes') { 'ReceiptPresets' } elseif ($id -clike 'Update*') { 'UpdatesTab' } else { 'MaintenanceTab' }
             $label = $resources.($other[$id][0])
             $allowed = $other[$id][1]
             if ($status -cin $allowed.Keys) { $result = $allowed[$status] }

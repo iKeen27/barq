@@ -21,20 +21,19 @@ html[data-theme=light] :is(.catalog-toolbar input,.pick-program [data-slot=check
 html[data-theme=light] :is(.pref-choices,.preset-content dl,.preset-path,.tests-page option,.tests-page .visit-field input,.tests-page .visit-field select,.study table){background:#e8e9ed;color-scheme:light}
 html[data-theme=light] .scan-orb{background-color:#fff7e2}
 html[data-theme=light] .program-sheet{background:#fffffff7}
-html[data-theme=light] .updates-page .sys-profiles article[data-profile=Disable]{background-color:#fff1f2;border-color:#dc9caa}
+html[data-theme=light] .updates-page .sys-profiles article[data-profile=Off]{background-color:#fff1f2;border-color:#dc9caa}
 html[data-theme=light] .updates-page .sys-profiles article[data-current=true]{border-color:#ac7613}
-html[data-theme=light] .updates-page .sys-profiles article[data-profile=Disable][data-current=true]{border-color:#ae243d}
+html[data-theme=light] .updates-page .sys-profiles article[data-profile=Off][data-current=true]{border-color:#ae243d}
 html[data-theme=light] .sys-event :is([data-result="4"],[data-result="5"]),html[data-theme=light] .app-main .update-state:is([data-profile=Conflict],[data-profile=Invalid]) p{color:#9c1935}
 html[data-theme=light] .sys-event [data-result="3"]{color:#805000}
 html[data-theme=light] .meter.gpu{--ink:#4859ad}
 html[data-theme=light] .meter.ram{--ink:#006b52}
 html[data-theme=light] .meter.traffic{--ink:#00658d}
-html[data-theme=light] .disk-details meter::-webkit-meter-bar{background:#e7e8eb}
 html[data-theme=light] .visit-stages li:not([aria-current]){color:#545761}
 html[data-theme=light] .visit-stages li:after{background:var(--edge)}
 html[data-theme=light] .app-shell :is(.app-main,.tweak-scroll,.care-page,.sys-page,.catalog-scroll,.apps-workspace,.overview-workspace){scrollbar-color:#30281255 transparent}
 html[data-theme=light] :is(.scan-orb span,.operation-status,.readiness-warning,.preset-issue,.study[data-source=asif] summary span,.log-heading [data-restart=true]){color:#855300}
-html[data-theme=light] :is(.owner-links [role=alert],.updates-page button[data-risk=true],.update-risk [data-slot=alert-dialog-title],.sys-profiles [data-profile=Disable] h2,.sys-profiles [data-profile=Disable] .profile-icon,.app-main .update-state[data-profile=Disable] p){color:#9c1935}
+html[data-theme=light] :is(.owner-links [role=alert],.updates-page button[data-risk=true],.update-risk [data-slot=alert-dialog-title],.sys-profiles [data-profile=Off] h2,.sys-profiles [data-profile=Off] .profile-icon,.app-main .update-state[data-profile=Off] p){color:#9c1935}
 html[data-theme=light] :is(.preset-card[data-stage=prepared] .preset-status,.sys-event [data-result="2"]){color:#096343}
 html[data-theme=light] .preset-card[data-kind=Scenes] .preset-heading code{color:#09647d}
 html[data-theme=light] .secondary:hover{background-color:#e8e9ee}

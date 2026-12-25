@@ -16,6 +16,7 @@
     <EmbeddedResource Include="RepairActions.ps1" LogicalName="Barq.RepairActions.ps1" />
     <EmbeddedResource Include="..\RegistryTweaks.ps1" LogicalName="Barq.RegistryTweaks.ps1" />
     <EmbeddedResource Include="..\CleanupEngine.ps1" LogicalName="Barq.CleanupEngine.ps1" />
+    <EmbeddedResource Include="..\UpdateMode.ps1" LogicalName="Barq.UpdateMode.ps1" />
     <EmbeddedResource Include="..\StartupEngine.ps1" LogicalName="Barq.StartupEngine.ps1" />
     <EmbeddedResource Include="$(BarqCatalog)" LogicalName="Barq.Catalog.json" Condition="'$(BarqCatalog)' != ''" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
