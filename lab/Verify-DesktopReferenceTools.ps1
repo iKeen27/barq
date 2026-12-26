@@ -29,8 +29,8 @@ function Get-AppxPackage {
     }
 }
 $catalog=& $engine -Action Catalog | ConvertFrom-Json
-Assert-Equal @($catalog.Id | Sort-Object -Unique).Count 119
-Assert-Equal $catalog.Count 119
+Assert-Equal @($catalog.Id | Sort-Object -Unique).Count 156
+Assert-Equal $catalog.Count 156
 $hostSource=Get-Content "$project\desktop\host\AppsOperations.cs" -Raw
 Assert-Equal $hostSource.Contains('"ShutUpPublisher" => "https://www.oo-software.com/en/shutup10"') $true
 Assert-Equal $hostSource.Contains('"InstalledApps" => "ms-settings:appsfeatures"') $true
@@ -70,4 +70,4 @@ foreach ($path in 'ShellRecovery\ExplorerHome\Original.bin','GameModeRecovery\Ab
 $recovered=$true
 $ids=& $engine -Action RecoverySelection | ConvertFrom-Json
 Assert-Equal (($ids | Sort-Object) -join ',') 'ExplorerHome,GameMode,LongPaths,MenuDelay,Mpo,PowerPlans,XboxStartup'
-'PASS: 119 unique entries, EN/AR, package filters, publisher destination, six rejected writes and backup selection.'
+'PASS: 156 unique entries, EN/AR, package filters, publisher destination, six rejected writes and backup selection.'

@@ -51,6 +51,8 @@ $machineTweaks = [ordered]@{
     TimerResolution = @(($control+'\Session Manager\kernel|GlobalTimerResolutionRequests|DWord:1'))
     Hvci = @(($control+'\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity|Enabled|DWord:0'))
 }
+# The elevated command leaves out everything between these two markers, because a command line has a length limit.
+#region account
 $accountTweaks = [ordered]@{
     AdvertisingId = @(($user+'\AdvertisingInfo|Enabled|DWord:0'))
     NewOutlook = @('HKCU\Software\Microsoft\Office\16.0\Outlook\Preferences|UseNewOutlook|DWord:0','HKCU\Software\Microsoft\Office\16.0\Outlook\Options\General|HideNewOutlookToggle|DWord:1')
@@ -63,6 +65,26 @@ $accountTweaks = [ordered]@{
     KeyboardPopups = @('HKCU\Control Panel\Accessibility\StickyKeys|Flags|String:506','HKCU\Control Panel\Accessibility\Keyboard Response|Flags|String:122','HKCU\Control Panel\Accessibility\ToggleKeys|Flags|String:58')
     WindowedFlip = @('HKCU\Software\Microsoft\DirectX\UserGpuPreferences|DirectXUserGlobalSettings|Tokens:SwapEffectUpgradeEnable=1;VRROptimizeEnable=1')
     GameBarController = @('HKCU\Software\Microsoft\GameBar|UseNexusForGameBarEnabled|DWord:0')
+}
+#endregion account
+# One service switch per thing the user can recognise. Names Windows does not have on this PC are left out.
+# Microsoft marks every one of these as OK to disable for Windows 11 IoT Enterprise, except the four that carry a warning
+# in the page: SysMain, WerSvc, TermService and RemoteRegistry.
+$serviceTweaks = @{
+    SvcPrinter='Spooler,PrintNotify'; SvcFax='Fax'; SvcScanner='stisvc'; SvcXboxLive='XblAuthManager,XblGameSave,XboxNetApiSvc'; SvcXboxPad='XboxGipSvc'
+    SvcBluetooth='bthserv,BTAGService,BthAvctpSvc'; SvcPhone='PhoneSvc'; SvcHotspot='icssvc'; SvcNfc='SEMgrSvc'; SvcMediaShare='WMPNetworkSvc'
+    SvcDiscovery='fdPHost,FDResPub,SSDPSRV,upnphost'; SvcOfflineFiles='CscService'; SvcRemote='TermService,RemoteRegistry'; SvcSearch='WSearch'
+    SvcSysMain='SysMain'; SvcCompat='PcaSvc'; SvcLinks='TrkWks'; SvcLocation='lfsvc'; SvcMaps='MapsBroker'; SvcSensors='SensorService,SensrSvc,SensorDataService'
+    SvcBiometric='WbioSrvc'; SvcSmartCard='SCardSvr,ScDeviceEnum'; SvcErrorReport='WerSvc'; SvcInsider='wisvc'; SvcRetail='RetailDemo'; SvcFamily='WpcMonSvc'; SvcWallet='WalletService'
+}
+# Scheduled tasks use the same records. Their one value is on or off.
+$taskTweaks = @{
+    TaskCeip='Customer Experience Improvement Program\Consolidator,Customer Experience Improvement Program\UsbCeip'
+    TaskAppraiser='Application Experience\Microsoft Compatibility Appraiser,Application Experience\Microsoft Compatibility Appraiser Exp,Application Experience\ProgramDataUpdater'
+    TaskDisk='DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector,Autochk\Proxy'; TaskFeedback='Feedback\Siuf\DmClient,Feedback\Siuf\DmClientOnScenarioDownload'
+    TaskErrors='Windows Error Reporting\QueueReporting'; TaskMaps='Maps\MapsToastTask,Maps\MapsUpdateTask'; TaskFamily='Shell\FamilySafetyMonitor,Shell\FamilySafetyRefreshTask'
+    TaskMedia='Windows Media Sharing\UpdateLibrary'; TaskXbox='..\XblGameSave\XblGameSaveTask'
+    TaskOffice='..\Office\OfficeTelemetryAgentLogOn2016,..\Office\OfficeTelemetryAgentFallBack2016,..\Office\Office Performance Monitor'
 }
 # One string can hold several Windows settings, such as Auto HDR. Only the named tokens change.
 function Resolve-After($After,$Before) {
@@ -111,6 +133,12 @@ function Resolve-TweakPath($Path) {
     if ($Path.StartsWith('HKSID\')) { return 'HKU\' + $Sid + $Path.Substring(5) }
     $Path
 }
+function Open-TweakTask($Path) {
+    if (!$script:scheduler) { $script:scheduler = New-Object -ComObject Schedule.Service; $script:scheduler.Connect() }
+    $full = $Path.Substring(4)
+    $cut = $full.LastIndexOf('\')
+    try { $script:scheduler.GetFolder($full.Substring(0,$cut)).GetTask($full.Substring($cut+1)) } catch { $null }
+}
 function Open-TweakKey($Path,[switch]$Write) {
     $hive,$rest = $Path.Split('\',2)
     $root = switch ($hive) {
@@ -123,6 +151,11 @@ function Open-TweakKey($Path,[switch]$Write) {
 }
 # Canonical text form keeps the original type and an absent value distinguishable.
 function Read-TweakValue($Path,$Name) {
+    if ($Path.StartsWith('TASK\')) {
+        $task = Open-TweakTask $Path
+        if (!$task) { return 'absent' }
+        return $(if ($task.Enabled) { 'String:On' } else { 'String:Off' })
+    }
     $key = Open-TweakKey $Path
     if (!$key) { return 'absent' }
     try {
@@ -135,7 +168,8 @@ function Read-TweakValue($Path,$Name) {
     } finally { $key.Dispose() }
 }
 function Write-TweakValue($Path,$Name,$State) {
-    if ($State -eq 'absent') {
+    if ($Path.StartsWith('TASK\')) { (Open-TweakTask $Path).Enabled = $State -ceq 'String:On' }
+    elseif ($State -eq 'absent') {
         if ((Read-TweakValue $Path $Name) -ne 'absent') {
             $key = Open-TweakKey $Path -Write
             try { $key.DeleteValue($Name,$false) } finally { $key.Dispose() }
@@ -155,6 +189,7 @@ function Write-TweakValue($Path,$Name,$State) {
 }
 function Get-MissingKeys($Path) {
     $missing = @()
+    if ($Path.StartsWith('TASK\')) { return $missing }
     while ($Path.Contains('\')) {
         $key = Open-TweakKey $Path
         if ($key) { $key.Dispose(); break }
@@ -208,7 +243,13 @@ function Read-TweakRecord($Id) {
     }
     $record
 }
+# Registry files cannot switch a task, so tasks get a command file with the same job.
+function Get-UndoFile($Id) { Join-Path $undoFolder ((Get-RecordName $Id) + $(if ($Id -in $taskTweaks.Keys) { '.cmd' } else { '.reg' })) }
 function ConvertTo-UndoText($Id,$Record) {
+    if ($Id -in $taskTweaks.Keys) {
+        $lines = @('@echo off',('rem Barq undo: ' + $Id + '. Run as administrator.')) + @($Record.items | Where-Object { $_.before -ceq 'String:On' } | ForEach-Object { 'schtasks /Change /ENABLE /TN ' + $quote + $_.path.Substring(4) + $quote + ' || exit /b 1' })
+        return ($lines + ('reg delete ' + $quote + 'HKLM\SOFTWARE\Barq\TweakRecovery' + $quote + ' /v ' + $Id + ' /f') + '') -join [Environment]::NewLine
+    }
     $full = @{HKLM='HKEY_LOCAL_MACHINE';HKCU='HKEY_CURRENT_USER';HKU='HKEY_USERS'}
     $expand = { param($path) $hive,$rest = $path.Split('\',2); $full[$hive] + '\' + $rest }
     $lines = @('Windows Registry Editor Version 5.00','',('; Barq undo: ' + $Id))
@@ -276,6 +317,7 @@ function Get-BrowserBlock($Id) {
     } catch { $null = $_ }
 }
 function Get-TweakBlock($Id,$States) {
+    if (!$tweaks[$Id].Count) { return 'TweakComponentMissing' }
     if ($Id -eq 'Hvci') {
         $guard = @(Get-Service -Name vgc,vgk,faceit,FACEITService -ErrorAction SilentlyContinue)
         if ($guard.Count) { return 'TweakAntiCheat' }
@@ -307,7 +349,7 @@ function Get-TweakPreview($Id) {
         [pscustomobject]@{path=$path;name=$name;before=$before;after=(Resolve-After $after $before)}
     })
     $done = @($rows | Where-Object { $_.before -ceq $_.after }).Count
-    $current = if ($done -eq $rows.Count) { 'TweakStateOn' } elseif ($done) { 'TweakStatePartial' } else { 'TweakStateOff' }
+    $current = if (!$rows.Count) { 'TweakStateOff' } elseif ($done -eq $rows.Count) { 'TweakStateOn' } elseif ($done) { 'TweakStatePartial' } else { 'TweakStateOff' }
     $reason = $null
     $restore = $false
     $options = @()
@@ -323,7 +365,7 @@ function Get-TweakPreview($Id) {
         } catch { $reason = 'TweakShellInvalid' }
     } elseif ($current -eq 'TweakStateOn') { $reason = 'TweakAlreadyApplied' }
     else {
-        $reason = if (Test-TweakDone $Id $rows) { 'TweakAlreadyApplied' } else { Get-TweakBlock $Id @($rows.before) }
+        $reason = if ($rows.Count -and (Test-TweakDone $Id $rows)) { 'TweakAlreadyApplied' } else { Get-TweakBlock $Id @($rows.before) }
         if ($Action -eq 'Inspect') { $browser = Get-BrowserBlock $Id; if ($browser) { $reason = $browser } }
         if ($reason -eq 'TweakAlreadyApplied') { $current = 'TweakStateOn' }
         if (!$reason) { $options = @(@{value='On';label='TweakStateOn'}) }
@@ -332,7 +374,7 @@ function Get-TweakPreview($Id) {
     $hash = [Security.Cryptography.SHA256]::Create()
     try { $token = [BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($serial))).Replace('-','') } finally { $hash.Dispose() }
     @{ current=$current; original=$(if ($saved) {'TweakStateOriginal'} else {$null}); token=$token; options=$options; canRestore=$restore
-        hasRecovery=$saved; reason=$(if ($reason) {$reason} else {$null}); context=$null; recovery=(Join-Path $undoFolder ((Get-RecordName $Id)+'.reg')); changes=$rows }
+        hasRecovery=$saved; reason=$(if ($reason) {$reason} else {$null}); context=$null; recovery=(Get-UndoFile $Id); changes=$rows }
 }
 function Set-Tweak($Id,$Expected) {
     $preview = Get-TweakPreview $Id
@@ -351,7 +393,7 @@ function Set-Tweak($Id,$Expected) {
         $created = @(@($plan | ForEach-Object { Get-MissingKeys $_.path }) + @(Get-SharedKeys @($plan.path)) | Sort-Object -Unique)
         $record = [pscustomobject]@{schema=1;id=$Id;time=[DateTime]::UtcNow.ToString('s');items=$plan;created=$created}
         $null = [IO.Directory]::CreateDirectory($undoFolder)
-        [IO.File]::WriteAllText($undo,(ConvertTo-UndoText $Id $record),[Text.Encoding]::Unicode)
+        [IO.File]::WriteAllText($undo,(ConvertTo-UndoText $Id $record),$(if ($Id -in $taskTweaks.Keys) { [Text.Encoding]::ASCII } else { [Text.Encoding]::Unicode }))
         Write-TweakValue $recordKey (Get-RecordName $Id) ('String:' + (ConvertTo-Json $record -Depth 5 -Compress))
         $null = Read-TweakRecord $Id
     }
@@ -377,6 +419,25 @@ function Set-Tweak($Id,$Expected) {
         Remove-EmptyKeys $record.created
         Write-TweakValue $recordKey (Get-RecordName $Id) 'absent'
         [IO.File]::Delete($undo)
+    }
+}
+
+# A saved record names its own rows. Without one, only what exists on this PC is offered.
+function Resolve-DynamicTweak($Id) {
+    $names = if ($Id -in $serviceTweaks.Keys) { @($serviceTweaks[$Id].Split(',') | ForEach-Object { $services + '\' + $_ + '|Start|DWord:4' }) }
+        else { @($taskTweaks[$Id].Split(',') | ForEach-Object { 'TASK' + ('\Microsoft\Windows\' + $_).Replace('\Windows\..','') + '|Enabled|String:Off' }) }
+    $saved = $null
+    $text = Read-TweakValue $recordKey $Id
+    if ($text.StartsWith('String:')) { try { $saved = @(($text.Substring(7) | ConvertFrom-Json).items | ForEach-Object { $_.path }) } catch { $saved = $null } }
+    @($names | Where-Object {
+        $path,$name,$null = $_.Split('|')
+        if ($saved) { $path -cin $saved } else { (Read-TweakValue $path $name) -ne 'absent' }
+    })
+}
+if ($Scope -eq 'Machine') {
+    $asked = @(if ($Items) { $Items.Split(',') | ForEach-Object { $_.Split(':')[0] } })
+    foreach ($id in @($serviceTweaks.Keys) + @($taskTweaks.Keys)) {
+        if (!$asked.Count -or $id -in $asked) { $tweaks[$id] = @(Resolve-DynamicTweak $id) }
     }
 }
 

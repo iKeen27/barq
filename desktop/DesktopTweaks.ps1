@@ -134,6 +134,46 @@ $advanced += @(
     @{ Id='PowerThrottling'; Scope='TweakDevice'; Aliases='power throttling ecoqos background' }
     @{ Id='TimerResolution'; Scope='TweakDevice'; Aliases='timer resolution global requests 0.5ms' }
 )
+# Services change how they start, so they follow the new choice after a restart. Scheduled tasks follow it at once.
+$serviceEntries = @(
+    @{ Id='SvcPrinter'; Scope='TweakDevice'; Aliases='print spooler printer الطابعة طباعة' }
+    @{ Id='SvcScanner'; Scope='TweakDevice'; Aliases='scanner wia stisvc سكانر' }
+    @{ Id='SvcFax'; Scope='TweakDevice'; Aliases='fax فاكس' }
+    @{ Id='SvcXboxLive'; Scope='TweakDevice'; Aliases='xbox live auth game save network xblauthmanager اكس بوكس' }
+    @{ Id='SvcXboxPad'; Scope='TweakDevice'; Aliases='xbox controller accessory gip يد اكس بوكس' }
+    @{ Id='SvcBluetooth'; Scope='TweakDevice'; Aliases='bluetooth bthserv بلوتوث' }
+    @{ Id='SvcHotspot'; Scope='TweakDevice'; Aliases='mobile hotspot icssvc هوت سبوت' }
+    @{ Id='SvcPhone'; Scope='TweakDevice'; Aliases='phone service telephony جوال' }
+    @{ Id='SvcNfc'; Scope='TweakDevice'; Aliases='nfc payments semgrsvc دفع' }
+    @{ Id='SvcSearch'; Scope='TweakDevice'; Aliases='windows search wsearch indexing فهرسة بحث' }
+    @{ Id='SvcSysMain'; Scope='TweakDevice'; Aliases='sysmain superfetch prefetch سوبرفتش' }
+    @{ Id='SvcCompat'; Scope='TweakDevice'; Aliases='program compatibility assistant pcasvc توافق' }
+    @{ Id='SvcLinks'; Scope='TweakDevice'; Aliases='distributed link tracking trkwks اختصارات' }
+    @{ Id='SvcRemote'; Scope='TweakDevice'; Aliases='remote desktop rdp termservice registry تحكم عن بعد' }
+    @{ Id='SvcMediaShare'; Scope='TweakDevice'; Aliases='media player network sharing wmpnetworksvc مشاركة' }
+    @{ Id='SvcDiscovery'; Scope='TweakDevice'; Aliases='network discovery ssdp upnp fdphost شبكة' }
+    @{ Id='SvcOfflineFiles'; Scope='TweakDevice'; Aliases='offline files csc ملفات' }
+    @{ Id='SvcLocation'; Scope='TweakDevice'; Aliases='location geolocation lfsvc موقع' }
+    @{ Id='SvcMaps'; Scope='TweakDevice'; Aliases='maps mapsbroker خرائط' }
+    @{ Id='SvcSensors'; Scope='TweakDevice'; Aliases='sensor service rotation حساسات' }
+    @{ Id='SvcBiometric'; Scope='TweakDevice'; Aliases='biometric windows hello fingerprint بصمة' }
+    @{ Id='SvcSmartCard'; Scope='TweakDevice'; Aliases='smart card scardsvr بطاقة' }
+    @{ Id='SvcErrorReport'; Scope='TweakDevice'; Aliases='windows error reporting wersvc أعطال' }
+    @{ Id='SvcInsider'; Scope='TweakDevice'; Aliases='windows insider wisvc تجريبي' }
+    @{ Id='SvcRetail'; Scope='TweakDevice'; Aliases='retail demo عرض' }
+    @{ Id='SvcFamily'; Scope='TweakDevice'; Aliases='parental controls family wpcmonsvc عائلة' }
+    @{ Id='SvcWallet'; Scope='TweakDevice'; Aliases='wallet محفظة' }
+    @{ Id='TaskCeip'; Scope='TweakDevice'; Aliases='consolidator usbceip ceip استخدام' }
+    @{ Id='TaskAppraiser'; Scope='TweakDevice'; Aliases='compatibility appraiser compattelrunner توافق' }
+    @{ Id='TaskDisk'; Scope='TweakDevice'; Aliases='disk diagnostic autochk proxy قرص' }
+    @{ Id='TaskFeedback'; Scope='TweakDevice'; Aliases='feedback siuf dmclient تقييم' }
+    @{ Id='TaskErrors'; Scope='TweakDevice'; Aliases='queuereporting error أعطال' }
+    @{ Id='TaskMaps'; Scope='TweakDevice'; Aliases='maps update خرائط' }
+    @{ Id='TaskXbox'; Scope='TweakDevice'; Aliases='xblgamesave xbox اكس بوكس' }
+    @{ Id='TaskFamily'; Scope='TweakDevice'; Aliases='family safety عائلة' }
+    @{ Id='TaskMedia'; Scope='TweakDevice'; Aliases='media sharing وسائط' }
+    @{ Id='TaskOffice'; Scope='TweakDevice'; Aliases='office telemetry performance monitor اوفيس' }
+)
 # Entries handled by RegistryTweaks.ps1 and when each change becomes visible.
 $registryRestart = @{
     TweakRestartNone='AdvertisingId','WindowsSuggestions','InputPrivacy','GameBarController','NewOutlook','FastStartup','AutoEncryption','AutoReboot',
@@ -145,6 +185,8 @@ $registryRestart = @{
     TweakRestartBrowser='EdgeStartupBoost','EdgeBackgroundApps','EdgeFeed','EdgeDebloat','BraveBackgroundApps','BraveDebloat'
     TweakRestartWindows='TelemetryService','LongPaths','BsodVerbose','Wpbt','RecallSnapshots','BackgroundApps','HardwareUtc','Hvci','HagsOn','PowerThrottling','TimerResolution'
 }
+$registryRestart.TweakRestartWindows += @($serviceEntries.Id | Where-Object { $_ -like 'Svc*' })
+$registryRestart.TweakRestartNone += @($serviceEntries.Id | Where-Object { $_ -like 'Task*' })
 # These run as the signed-in account. Every other registry entry needs administrator approval.
 $accountRegistry = 'AdvertisingId','NewOutlook','ClassicContextMenu','WindowsSuggestions','InputPrivacy','PerformanceEffects','MenuDelay','StartupDelay','GameBarController','KeyboardPopups','WindowedFlip'
 function Set-RegistryEntry($Setting) {
@@ -168,6 +210,7 @@ $nativeGroups = @(
     @{ Category='Advanced'; LabelPrefix='TweakAdvanced'; Entries=$advanced }
     @{ Category='Privacy'; LabelPrefix='TweakPrivacy'; Entries=$privacy }
     @{ Category='Maintenance'; LabelPrefix='TweakMaintenance'; Entries=$maintenance }
+    @{ Category='Services'; LabelPrefix='TweakService'; Entries=$serviceEntries }
 )
 foreach ($group in $nativeGroups) {
     foreach ($setting in $group.Entries) {
@@ -186,7 +229,7 @@ foreach ($group in $nativeGroups) {
         Set-RegistryEntry $setting
     }
 }
-$catalog = @((Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'lib\Barq.Tweaks.psd1')).Entries) + $personalization + $privacy + $maintenance + $advanced + $preferences + $removals + $essential + $advancedReviews + @(
+$catalog = @((Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'lib\Barq.Tweaks.psd1')).Entries) + $personalization + $privacy + $maintenance + $serviceEntries + $advanced + $preferences + $removals + $essential + $advancedReviews + @(
     @{Id='AdapterDns'; Category='Network'; Label='TweakAdapterDns'; Tier='Dns'; Scope='TweakDevice'; Warning='TweakHoverAdapterDns'; Aliases='dns network adapter ethernet wifi ipv4 ipv6'}
 )
 # The classic window keeps Memory Integrity as information. The desktop app can change it behind an anti-cheat check.

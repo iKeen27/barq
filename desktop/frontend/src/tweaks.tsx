@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Ban, Bot, Crosshair, HardDrive, House, LifeBuoy, Megaphone, MonitorPlay, Moon, Palette, TriangleAlert, Zap, BrushCleaning, Check, CheckCircle2, ChevronDown, CircleAlert, EyeOff, Gamepad2, LoaderCircle, MonitorCheck, RefreshCw, Search, ShieldAlert, Undo2, X } from 'lucide-react';
+import { Bluetooth, CalendarClock, Cog, Fingerprint, Network, Printer, Send, Ban, Bot, Crosshair, HardDrive, House, LifeBuoy, Megaphone, MonitorPlay, Moon, Palette, TriangleAlert, Zap, BrushCleaning, Check, CheckCircle2, ChevronDown, CircleAlert, EyeOff, Gamepad2, LoaderCircle, MonitorCheck, RefreshCw, Search, ShieldAlert, Undo2, X } from 'lucide-react';
 import './tweaks.css';
 import type { Translate } from './apps';
 import { native } from './bridge';
@@ -8,7 +8,7 @@ import { matchesTweak, searchTerms } from './tweak-search';
 import { gameSearch } from './tweak-impact';
 import { TweakDetails } from './tweak-details';
 import { goalProgress, goals, matches, oneClick, plan, planned, preferred, run, standing, type Mode, type States } from './tweak-plan';
-import { guide, hidden, myths, type Section } from './tweak-guide';
+import { guide, hidden, myths, type Part, type Section } from './tweak-guide';
 import { Checkbox } from './components/checkbox';
 import { Input } from './components/input';
 import { ProgressRing } from './components/progress-ring';
@@ -35,8 +35,19 @@ const sections: { id: View; Icon: typeof Check; name: [string, string]; hint: [s
   { id: 'look', Icon: Palette, name: ['Look and comfort', 'الشكل والراحة'], hint: ['Mostly personal taste. No effect on frames.', 'أغلبها ذوق شخصي، وما تأثر على الفريمات.'] },
   { id: 'space', Icon: HardDrive, name: ['Space and apps', 'المساحة والتطبيقات'], hint: ['Bundled apps and storage.', 'التطبيقات المرفقة والتخزين.'] },
   { id: 'fix', Icon: LifeBuoy, name: ['Fix a problem', 'حل مشكلة'], hint: ['Find your symptom. Leave the rest alone.', 'دوّر المشكلة اللي عندك، واترك الباقي.'] },
+  { id: 'services', Icon: Cog, name: ['Services', 'الخدمات'], hint: ['Turn off what you do not use, one thing at a time. It lightens the background and does not raise frames. It takes effect after a restart.', 'أوقف اللي ما تستخدمه، كل شي لحاله. يخفف الخلفية وما يرفع الفريمات. يثبت بعد إعادة التشغيل.'] },
+  { id: 'tasks', Icon: CalendarClock, name: ['Scheduled tasks', 'المهام المجدولة'], hint: ['Jobs Windows starts by itself. The change works at once.', 'شغلات يبدأها Windows لحاله. التغيير يشتغل على طول.'] },
   { id: 'advanced', Icon: Zap, name: ['Advanced', 'متقدّم'], hint: ['Each one has a price. Read it before you apply.', 'كل واحد له ثمن. اقرأه قبل ما تطبّق.'] },
   { id: 'myths', Icon: Ban, name: ['Myths', 'خرافات'], hint: ['Popular tweaks Barq refuses to offer, and why.', 'تويكات مشهورة ما يحطها Barq لك، وليش.'] },
+];
+const parts: { id: Part; Icon: typeof Check; name: [string, string] }[] = [
+  { id: 'print', Icon: Printer, name: ['Printer and scanner', 'الطابعة والسكانر'] },
+  { id: 'xbox', Icon: Gamepad2, name: ['Xbox', 'اكس بوكس'] },
+  { id: 'wireless', Icon: Bluetooth, name: ['Bluetooth and phone', 'البلوتوث والجوال'] },
+  { id: 'speed', Icon: Search, name: ['Search and preloading', 'البحث والتحميل المسبق'] },
+  { id: 'network', Icon: Network, name: ['Network and remote control', 'الشبكة والتحكم عن بعد'] },
+  { id: 'sensors', Icon: Fingerprint, name: ['Location, sensors and sign-in', 'الموقع والحساسات والبصمة'] },
+  { id: 'reports', Icon: Send, name: ['Reports and extras', 'التقارير والإضافات'] },
 ];
 const levels = { strong: ['Strong effect', 'أثر قوي'], medium: ['Medium effect', 'أثر متوسط'], small: ['Small effect', 'أثر بسيط'], taste: ['Taste', 'ذوق'] } as const;
 const order = { strong: 0, medium: 1, small: 2, taste: 3 };
@@ -60,6 +71,7 @@ const copy = {
   set: ['Set', 'خلّه'], open: ['Open', 'افتح'], admin: ['Needs administrator approval', 'يحتاج موافقة المسؤول'],
   working: ['Working…', 'جارٍ التنفيذ…'], didApply: ['Applied and verified', 'تم التطبيق والتأكد منه'], didUndo: ['Original value is back', 'رجعت القيمة الأصلية'],
   selected: ['selected', 'محدّد'], needAdmin: ['need administrator approval (one prompt)', 'تحتاج موافقة المسؤول (نافذة وحدة)'],
+  every: ['All', 'الكل'], off: ['off', 'موقفة'], pickPart: ['Select these', 'حدّد هذي'],
   clear: ['Clear', 'امسح'], back: ['Back', 'رجوع'], close: ['Done', 'تمام'], skipped: ['Skipped', 'متخطّى'],
   review: ['Check the list, then confirm', 'راجع القائمة ثم أكّد'], ok: ['Succeeded:', 'نجح:'], failed: ['Not changed:', 'ما تغيّر:'],
   explorer: ['Restart File Explorer', 'أعد تشغيل مستكشف الملفات'], explorerDone: ['File Explorer restarted', 'اشتغل مستكشف الملفات من جديد'],
@@ -83,6 +95,7 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
   const [failed, setFailed] = useState(false);
   const [reads, reread] = useState(0);
   const [query, setQuery] = useState('');
+  const [part, setPart] = useState<Part | 'all'>('all');
   const [view, setView] = useState<View>('start');
   const [queue, setQueue] = useState<string[]>([]);
   const [choices, setChoices] = useState<Record<string, string>>({});
@@ -314,7 +327,7 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
             {[...sections, ...(mine.length ? [{ id: 'applied' as View, Icon: CheckCircle2, name: copy.mine }] : [])].map(({ id, Icon, name: title }) => {
               const left = id === 'applied' ? mine.length : id === 'start' || id === 'myths' ? 0 : missing(inSection(id)).length;
               return <button key={id} type="button" className="filter-pill" data-view={id} data-active={view === id && !words.length} aria-pressed={view === id && !words.length}
-                onClick={() => { setView(id); setQuery(''); setExpanded(''); }}>
+                onClick={() => { setView(id); setPart('all'); setQuery(''); setExpanded(''); }}>
                 {view === id && !words.length && <motion.span layoutId="tweak-view" className="pill-glide" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
                 <Icon size={15} aria-hidden="true" /><span>{pick(title)}</span>{left > 0 && <bdi className="filter-pill-count">{left}</bdi>}
               </button>;
@@ -346,9 +359,23 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
               : progress(visible).total > 0 && !isReading && <div className="tweak-score"><ProgressRing value={progress(visible).done / progress(visible).total} size={44}><bdi dir="ltr">{progress(visible).done}/{progress(visible).total}</bdi></ProgressRing>
                 {missing(visible).length > 0 && <button type="button" className="secondary" data-section-add disabled={busy} onClick={() => { setDock(undefined); setQueue(previous => [...new Set([...previous, ...missing(visible).map(row => row.Id)])]); }}>{say('sectionAdd')} (<bdi>{missing(visible).length}</bdi>)</button>}</div>}
           </header>}
+          {view === 'services' && !words.length && <div className="tweak-parts" role="group" aria-label={say('every')}>
+            {[{ id: 'all' as const, Icon: Cog, name: copy.every }, ...parts].map(({ id, Icon, name: title }) => <button key={id} type="button" data-part={id} aria-pressed={part === id} onClick={() => setPart(id)}>
+              {part === id && <motion.span layoutId="tweak-part" className="pill-glide" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}<Icon size={16} aria-hidden="true" /><span>{pick(title)}</span></button>)}</div>}
           {view === 'myths' && !words.length ? <div className="tweak-myths">{myths.map(myth => <article key={myth.name} data-harm={myth.harm || undefined}>
             <header><Ban size={17} aria-hidden="true" /><strong>{pick(myth.claim)}</strong><em>{say(myth.harm ? 'harmful' : 'useless')}</em></header>
             <p>{pick(myth.truth)}</p><footer><code dir="ltr">{myth.name}</code><small dir="ltr">{myth.source}</small></footer></article>)}</div>
+          : view === 'services' && !words.length ? <div className="tweaks-groups stagger" key={part}>{parts.filter(item => part === 'all' || part === item.id).map(({ id, Icon, name: title }) => {
+            const rows = visible.filter(row => guide[row.Id]?.part === id);
+            const off = rows.filter(row => ['applied', 'already'].includes(standing(row, states[row.Id]))).length;
+            const open = rows.filter(row => standing(row, states[row.Id]) === 'ready' && !queue.includes(row.Id)).map(row => row.Id);
+            return <section key={id} className="tweak-group" data-group={id}>
+              <header className="tweak-group-header tweak-part-header"><Icon size={19} aria-hidden="true" /><h2>{pick(title)}</h2>
+                {!isReading && <small><bdi dir="ltr">{off}/{rows.length}</bdi> {say('off')}</small>}
+                {open.length > 0 && <button type="button" className="quiet" disabled={busy} onClick={() => { setDock(undefined); setQueue(previous => [...new Set([...previous, ...open])]); }}>{say('pickPart')} (<bdi>{open.length}</bdi>)</button>}</header>
+              {rows.map(row)}
+            </section>;
+          })}</div>
           : <div className="tweaks-groups">
             {!visible.length && !settled.length && <div className="tweak-group"><p className="p-4" role="status">{isReading ? say('reading') : view === 'applied' && !words.length ? say('none') : view === 'start' && !words.length ? say('allGood') : t('TweakPersonalSearchEmpty')}</p></div>}
             {(view === 'applied' && !words.length ? [['applied', applied] as const, ['yours', mine.slice(applied.length)] as const] : view === 'start' || view === 'fix' || words.length ? [['top', [...settled, ...visible]] as const]
@@ -375,7 +402,7 @@ export function Tweaks({ locale, t, active, onSelection, go }: { go: (tab: strin
                 ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} data-ok="true"><CheckCircle2 className="size-4" aria-hidden="true" /></motion.span>
                 : <CircleAlert className="size-4 text-red-300" aria-hidden="true" /> : <span className="dock-dot" aria-hidden="true" />}
               <strong>{name(id)}</strong>
-              <span>{results[id] ? results[id].ok ? say(results[id].mode === 'Apply' ? 'didApply' : 'didUndo') : t(results[id].status) : transition(id, dock.mode)}</span>
+              <span>{results[id] ? results[id].ok ? say(results[id].mode === 'Apply' ? 'didApply' : 'didUndo') : t(results[id].status) : <>{transition(id, dock.mode)}{dock.mode === 'Apply' && guide[id]?.care && <small className="dock-care"><TriangleAlert size={13} aria-hidden="true" />{pick(guide[id].care!)}</small>}</>}</span>
             </li>)}
           </ul>
           <div className="actions">

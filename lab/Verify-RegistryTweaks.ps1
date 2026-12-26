@@ -12,9 +12,11 @@ $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $problems = [Collections.Generic.List[string]]::new()
 
 # Runs the machine scope exactly as the host does: one inline command with the embedded text. The runner is already elevated.
+# The same shortening the host applies in SystemTools.Compact.
+$compact = @([regex]::Replace($source,'(?s)#region account.*?#endregion account','').Split("`n") | ForEach-Object { $_.Trim() } | Where-Object { $_ -and !$_.StartsWith('#') }) -join "`n"
 function Invoke-Machine($Mode,$Items) {
-    $script = "& {`r`n$source`r`n} -Scope Machine -Action $Mode -Sid $sid -Items '$Items'"
-    if ($script.Length -gt 30000) { throw 'The elevated command line is too long.' }
+    $script = "& {`r`n$compact`r`n} -Scope Machine -Action $Mode -Sid $sid -Items '$Items'"
+    if ($script.Length -gt 32000) { throw 'The elevated command line is too long.' }
     $start = [Diagnostics.ProcessStartInfo]::new($shell,'-NoLogo -NoProfile -NonInteractive -Command "' + $script + '"')
     $start.UseShellExecute = $false
     $process = [Diagnostics.Process]::Start($start)
@@ -51,6 +53,22 @@ foreach ($path in 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Device Metadata','H
 Remove-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation' RealTimeIsUniversal -ErrorAction SilentlyContinue
 # Brave tweaks only show when Brave exists. An empty file is enough for that check.
 $null = New-Item (Join-Path $env:ProgramFiles 'BraveSoftware\Brave-Browser\Application\brave.exe') -ItemType File -Force
+
+# The server image lacks several client services and tasks. An inert stand-in proves the switch without starting anything.
+$tables = [Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$null).EndBlock.Statements | Where-Object { $_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -in '$serviceTweaks','$taskTweaks' }
+foreach ($table in $tables) { . ([scriptblock]::Create($table.Extent.Text)) }
+foreach ($name in @($serviceTweaks.Values | ForEach-Object { $_.Split(',') })) {
+    $key = 'HKLM:\SYSTEM\CurrentControlSet\Services\' + $name
+    if (!(Test-Path -LiteralPath $key)) { $null = New-Item $key }
+    Set-ItemProperty -LiteralPath $key -Name Start -Value 3 -Type DWord
+}
+$idle = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c exit'
+foreach ($name in @($taskTweaks.Values | ForEach-Object { $_.Split(',') })) {
+    $full = ('\Microsoft\Windows\' + $name).Replace('\Windows\..','')
+    $cut = $full.LastIndexOf('\') + 1
+    $place = @{ TaskPath=$full.Substring(0,$cut); TaskName=$full.Substring($cut) }
+    if (Get-ScheduledTask @place -ErrorAction SilentlyContinue) { $null = Enable-ScheduledTask @place } else { $null = Register-ScheduledTask @place -Action $idle }
+}
 
 # Settings reached another way must read as done. The table comes from the engine, so new entries are covered too.
 $engineText = [Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$null)
@@ -97,7 +115,9 @@ foreach ($scope in 'Account','Machine') {
         if ($pass -eq 'Restore') { Invoke-Change $scope Restore $applied }
         else {
             foreach ($id in $ready) {
-                $import = Start-Process reg.exe -ArgumentList 'import',('"' + $applied[$id].recovery + '"') -Wait -PassThru -WindowStyle Hidden
+                $file = $applied[$id].recovery
+                $import = if ($file.EndsWith('.cmd')) { Start-Process cmd.exe -ArgumentList ('/c ""' + $file + '""') -Wait -PassThru -WindowStyle Hidden }
+                    else { Start-Process reg.exe -ArgumentList 'import',('"' + $file + '"') -Wait -PassThru -WindowStyle Hidden }
                 Confirm-That $id 'reg import' ($import.ExitCode -eq 0)
             }
         }
@@ -132,4 +152,4 @@ foreach ($scope in 'Account','Machine') {
     Write-Host "$scope tested: $($ready -join ' ')"
 }
 if ($problems.Count) { throw ('Failed: ' + ($problems -join '; ')) }
-"PASS: $tested registry tweaks applied, verified, restored, undone from the .reg file, plus conflict and stale-token refusal."
+"PASS: $tested tweaks, services and tasks applied, verified, restored, undone from the saved file, plus conflict and stale-token refusal."

@@ -10,7 +10,7 @@ Free, open-source Windows 11 setup and maintenance in Arabic and English. Barq i
 
 - **Apps**: 189 programs through WinGet, starting lists per type of user, and one button that updates everything installed. Apps with personal-use or paid licenses are marked.
 - **PC check**: read-only look for common setup mistakes, such as a 165 Hz monitor running at 60 Hz, memory below its rated speed, missing drivers or a monitor plugged into the motherboard. It includes a BIOS guide with the setting name per board maker.
-- **Tweaks**: 71 settings that Barq applies and undoes itself, each with a preview, a saved original and its result in the same row. Entries that only open a Windows page are listed separately. It can also remove bundled Windows apps for the current account.
+- **Tweaks**: 108 settings that Barq applies and undoes itself, each with a preview, a saved original and its result in the same row. Entries that only open a Windows page are listed separately. It can also remove bundled Windows apps for the current account.
 - **Maintenance**: see what can be removed before removing it, choose what starts with Windows, and fix common problems step by step.
 - **Tests**: compare frame times before and after a change with Intel PresentMon.
 - **Client report**: print or save what was done, with undo instructions.

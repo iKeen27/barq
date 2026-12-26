@@ -38,7 +38,14 @@ exports.check=async(p,shot,entries)=>{
   await p.locator('.tweak-row').first().waitFor()
   const ids=await p.locator('.tweak-row').evaluateAll(els=>els.map(e=>e.dataset.id))
   assert.deepEqual([...ids].sort(),Object.keys(guide).filter(id=>guide[id].section===name).sort(),name)
-  assert(ids.length<=25,name+' is short enough to read')
+  // Services are long, so they are cut into named parts.
+  if(name==='services'){
+   for(const part of new Set(Object.values(guide).map(g=>g.part).filter(p=>p&&p!=='tasks'))){
+    const want=Object.keys(guide).filter(id=>guide[id].part===part).sort()
+    assert.deepEqual((await p.locator('[data-group='+part+'] .tweak-row').evaluateAll(els=>els.map(e=>e.dataset.id))).sort(),want,part)
+    assert(want.length<=10,part+' is short enough to read')
+   }
+  }else assert(ids.length<=25,name+' is short enough to read')
   seen+=ids.length
   await shot('DesktopTweaks-'+name)
  }
@@ -46,6 +53,25 @@ exports.check=async(p,shot,entries)=>{
  await view('myths')
  assert(await p.locator('.tweak-myths article').count()>=10)
  await shot('DesktopTweakMyths')
+
+ // One part of the services fills the list and shows its warnings before anything is applied.
+ await view('services')
+ await p.locator('.tweak-parts [data-part=print]').click()
+ const printing=Object.keys(guide).filter(id=>guide[id].part==='print')
+ assert.equal(await p.locator('.tweak-row').count(),printing.length)
+ await p.locator('[data-group=print] header .quiet').click()
+ await dock.waitFor()
+ assert.equal(await dock.locator('.tweak-chip').count(),printing.length)
+ await dock.locator('.primary').click()
+ assert.equal(await dock.locator('.dock-care').count(),printing.filter(id=>guide[id].care).length)
+ await p.waitForTimeout(350)
+ await shot('DesktopTweakServicesReview')
+ await dock.locator('.primary').click()
+ await p.locator('.tweak-dock[data-phase=done]').waitFor()
+ assert.equal((await sent()).filter(c=>c[1]==='Machine:Apply').length,1)
+ await dock.locator('.primary').click()
+ await dock.waitFor({state:'detached'})
+ await p.evaluate(()=>window.tweakCalls=[])
 
  // Turning acceleration back on is never offered once it is off.
  await view('aim')
@@ -84,14 +110,14 @@ exports.check=async(p,shot,entries)=>{
  await shot('DesktopTweakResult')
  assert.deepEqual(await sent(),[['tweakGroup','Machine:Apply',['FastStartup:'+'A'.repeat(64)]]])
  await view('applied')
- assert.equal(await p.locator('[data-group=applied] .tweak-row').count(),1)
+ assert.equal(await p.locator('[data-group=applied] .tweak-row').count(),1+printing.length)
  // Settings the user already made are listed too, without an undo Barq cannot promise.
  assert(await p.locator('[data-group=yours] .tweak-row[data-standing=already]').count()>=1)
  assert.equal(await p.locator('[data-group=yours] .tweak-act').count(),0)
  await shot('DesktopTweakMine')
  await row('FastStartup').locator('.tweak-act').click()
  await row('FastStartup').locator('.tweak-strip .primary').click()
- await p.locator('[data-group=applied]').waitFor({state:'detached'})
+ await p.locator('[data-group=applied] [data-id=FastStartup]').waitFor({state:'detached'})
  await view('start')
 
  // A refused change stays visible beside its row and is never shown as applied.
@@ -155,7 +181,7 @@ exports.check=async(p,shot,entries)=>{
  await p.locator('.tweak-dock[data-phase=done]').waitFor()
  assert(await dock.locator('.dock-list li:not(:has([data-ok]))').count()>0)
  await dock.locator('.primary').click()
- await view('privacy')
+ await view('services')
  await kind('TelemetryService','ready')
  await dock.locator('.quiet').click()
 
