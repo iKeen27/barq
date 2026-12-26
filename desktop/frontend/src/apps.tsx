@@ -60,6 +60,17 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
   const [queue, setQueue] = useState<string[]>([]);
   useEffect(() => { if (!queue.length) expand(false); }, [queue.length]);
   const [run, setRun] = useState<Run>(emptyRun);
+  const [done, setDone] = useState<string[]>([]);
+  const counted = useRef(new Set<string>());
+  // Each finished program leaves the list once. Adding it again later is the user's choice and stays.
+  useEffect(() => {
+    if (!run.run || !run.run.action.startsWith('Install')) return;
+    const fresh = run.run.rows.filter(row => ['Verified', 'AlreadySatisfied', 'RestartRequired'].includes(row.outcome) && !counted.current.has(run.run!.id + row.id)).map(row => row.id);
+    if (!fresh.length) return;
+    fresh.forEach(id => counted.current.add(run.run!.id + id));
+    setQueue(current => current.filter(id => !fresh.includes(id)));
+    setDone(current => [...new Set([...current, ...fresh])]);
+  }, [run]);
   const [readiness, setReadiness] = useState<Readiness>();
   const [checking, setChecking] = useState(false);
   const [probeDue, setProbeDue] = useState<{ at: number; attempt: number }>();
@@ -295,10 +306,10 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
                 <div className="programs">{group.items.map((item, index) => {
                   const queued = queue.includes(item.id);
                   const label = t(queued ? 'WingetQueueRemove' : 'WingetQueueAdd');
-                  return <article className="program-card" key={item.id} data-app={item.id} data-queued={queued} style={{ '--i': Math.min(index, 14) } as CSSProperties}>
+                  return <article className="program-card" key={item.id} data-app={item.id} data-queued={queued} data-installed={done.includes(item.id) || undefined} style={{ '--i': Math.min(index, 14) } as CSSProperties}>
                     <button className="catalog-app" aria-haspopup="dialog" onClick={e => { origin.current = e.currentTarget; setSelected(item.id); }}>
                       <AppIcon app={item} size={30} />
-                      <span><bdi>{item.name}</bdi>{item.note && <em className="app-note" title={t(`AppNote${item.note}`)}>{t(`AppNote${item.note}Short`)}</em>}</span>
+                      <span><bdi>{item.name}</bdi>{done.includes(item.id) && <em className="app-done"><CheckCircle2 size={13} aria-hidden="true" />{rtl ? 'مثبّت' : 'Installed'}</em>}{item.note && <em className="app-note" title={t(`AppNote${item.note}`)}>{t(`AppNote${item.note}Short`)}</em>}</span>
                     </button>
                     <span className="pick-program"><Checkbox checked={queued} onCheckedChange={() => toggle(item.id, document.activeElement as HTMLElement)} aria-label={`${label} ${item.name}`} title={label} />{!queued && <Plus size={15} aria-hidden="true" />}</span>
                   </article>;

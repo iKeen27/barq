@@ -80,3 +80,6 @@ button.readiness-pill:hover{filter:brightness(1.2)}
 html[data-theme=light] :is(.portable-tools pre,.installer-alert){background:#fff6df}
 html[data-theme=light] :is(.app-bundles>span,.run-head small){color:#545761}
 html[data-theme=light] .program-group>header i{background:#0000001f}
+
+.app-done{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;color:var(--good)}
+html[data-motion=full] .app-done{animation:pop .45s cubic-bezier(.3,1.7,.5,1)}

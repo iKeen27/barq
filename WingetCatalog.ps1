@@ -201,6 +201,23 @@ $catalog = @(
     [pscustomobject]@{name='MEGA'; id='Mega.MEGASync'; source='winget'; category='AppOffice'}
 )
 if ($Action -eq 'Catalog') { return $catalog }
+# These install for the signed-in account, are a single portable file, or refuse an administrator (Spotify), so they never join
+# the administrator batch. Read from the installer manifests in microsoft/winget-pkgs on 2026-12-26. A wrong entry costs one
+# extra prompt, or one failed try that is repeated without administrator rights.
+$accountInstalls = @(
+    'Discord.Discord','Microsoft.VisualStudioCode','Vivaldi.Vivaldi','Nvidia.GeForceNow','Playnite.Playnite',
+    'Maxon.CinebenchR23','GIMP.GIMP.3','ShareX.ShareX','Telegram.TelegramDesktop','OpenWhisperSystems.Signal',
+    'Microsoft.Teams','SlackTechnologies.Slack','TeamSpeakSystems.TeamSpeakClient','Microsoft.OneDrive','Rufus.Rufus',
+    'Bitwarden.Bitwarden','GitHub.GitHubDesktop','Microsoft.PowerShell','Microsoft.WindowsTerminal','HeroicGamesLauncher.HeroicGamesLauncher',
+    'Overwolf.CurseForge','Roblox.Roblox','LibreHardwareMonitor.LibreHardwareMonitor','GlennDelahoy.SnappyDriverInstallerOrigin','lostindark.DriverStoreExplorer',
+    'DuongDieuPhap.ImageGlass','ByteDance.CapCut','KDE.Kdenlive','streamerbot.streamerbot','Elgato.WaveLink',
+    'amir1376.ABDownloadManager','Ventoy.Ventoy','CGSecurity.TestDisk','BleachBit.BleachBit','CharlesMilette.TranslucentTB',
+    'StartIsBack.StartAllBack','Malwarebytes.AdwCleaner','Microsoft.SafetyScanner','Microsoft.Sysinternals.Autoruns','Microsoft.Sysinternals.ProcessExplorer',
+    'Anthropic.Claude','OpenAI.ChatGPT','Ollama.Ollama','ElementLabs.LMStudio','PrismLauncher.PrismLauncher',
+    'RiotGames.Valorant.EU','seerge.g-helper','OCBase.OCCT.Personal','xanderfrangos.twinkletray','Spotify.Spotify',
+    'MeldStudio.MeldStudio','File-New-Project.EarTrumpet','Flow-Launcher.Flow-Launcher','M2Team.NanaZip','QL-Win.QuickLook',
+    'Opera.OperaGX','Gyan.FFmpeg','yt-dlp.yt-dlp','AutoHotkey.AutoHotkey','Notion.Notion'
+)
 
 $local = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
 $winget = Join-Path $local 'Microsoft\WindowsApps\winget.exe'
@@ -364,6 +381,109 @@ function Read-BarqInstalledState($Row,[string[]]$Selection) {
     }
 }
 
+# One administrator approval for a whole list. The elevated side is Windows PowerShell with the text below and nothing from this
+# folder. It starts Microsoft's signed WinGet from the protected package folder, never the alias in the account folder, and
+# reports through HKLM, where only an administrator can write.
+$elevatedInstall = @'
+$ErrorActionPreference = 'Stop'
+if ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value -cne '{sid}') { exit 5 }
+$home1 = Join-Path $env:ProgramFiles 'WindowsApps\Microsoft.DesktopAppInstaller_'
+$found = @(Get-AppxPackage -Name Microsoft.DesktopAppInstaller | Where-Object { $_.PackageFamilyName -ceq 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe' })[0]
+$tool = Join-Path $found.InstallLocation 'winget.exe'
+if (!$tool.StartsWith($home1,[StringComparison]::OrdinalIgnoreCase)) { exit 6 }
+$signature = Get-AuthenticodeSignature -LiteralPath $tool
+if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notlike '*O=Microsoft Corporation*') { exit 6 }
+$key = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey('SOFTWARE\Barq\InstallRun')
+foreach ($name in $key.GetValueNames()) { $key.DeleteValue($name) }
+$key.SetValue('#ticket','{ticket}')
+foreach ($id in '{ids}'.Split(',')) {
+    $owner = Get-Process -Id {owner} -ErrorAction SilentlyContinue
+    if (!$owner -or $owner.StartTime.ToUniversalTime().Ticks -ne {started}) { break }
+    $key.SetValue('#current',$id)
+    & $tool install --id $id --exact --source '{source}' --silent --accept-package-agreements --accept-source-agreements --disable-interactivity --no-upgrade | Out-Null
+    $key.SetValue($id,[string]$LASTEXITCODE)
+    if ($LASTEXITCODE -in {restart}) { break }
+}
+exit 0
+'@
+$restartCodes = 1641,3010,-1978334967,-1978334966,-1978334965
+function Start-BarqElevatedInstall([string[]]$Ids) {
+    $self = [Diagnostics.Process]::GetCurrentProcess()
+    try { $started = $self.StartTime.ToUniversalTime().Ticks } finally { $self.Dispose() }
+    $ticket = [guid]::NewGuid().ToString('N')
+    $text = $elevatedInstall.Replace('{sid}',[Security.Principal.WindowsIdentity]::GetCurrent().User.Value).Replace('{ticket}',$ticket).Replace('{ids}',($Ids -join ',')).
+        Replace('{owner}',[string]$PID).Replace('{started}',[string]$started).Replace('{source}',$sourceName).Replace('{restart}',($restartCodes -join ','))
+    if ($text.Contains([string][char]34) -or $text.Length -gt 30000) { throw 'Unexpected elevated command.' }
+    $shell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
+    $process = Start-Process -FilePath $shell -Verb RunAs -WindowStyle Hidden -PassThru -WorkingDirectory ([Environment]::SystemDirectory) -ArgumentList ('-NoLogo -NoProfile -NonInteractive -Command "' + $text + '"')
+    # Keeps the exit code readable after the process ends.
+    $null = $process.Handle
+    @{ process=$process; ticket=$ticket }
+}
+function Set-BarqOutcome($Row,[string[]]$Selection,[string]$Desired) {
+    $Row.outcome = if ($Row.operationCode -in $restartCodes) {'RestartRequired'}
+        elseif ($Row.operationCode -in 1602,-1978334964,-1978335126) {'Cancelled'}
+        elseif ($Row.operationCode -in 0,-1978335135,-1978334963) {'Unknown'}
+        else {'Failed'}
+    Save-BarqWinGetRun $ReceiptPath $run
+    Read-BarqInstalledState $Row $Selection
+    if ($Row.outcome -eq 'Unknown' -and $Row.installed -eq $Desired) {
+        $Row.outcome = if ($Row.operationCode -eq 0) { 'Verified' } else { 'AlreadySatisfied' }
+    } elseif ($Row.outcome -eq 'Unknown' -and $Row.installed -ne 'Unknown') { $Row.outcome = 'Failed' }
+    Save-BarqWinGetRun $ReceiptPath $run
+}
+# Returns the packages that still need the ordinary, one by one install.
+function Invoke-BarqAdminBatch($Packages) {
+    $left = @(foreach ($package in $Packages) {
+        $row = $run.rows | Where-Object id -CEQ $package.id
+        $row.outcome = 'Working'
+        Save-BarqWinGetRun $ReceiptPath $run
+        Read-BarqInstalledState $row @('--id',$package.id,'--exact','--source',$package.source)
+        $row.outcome = if ($row.installed -eq 'Installed') { 'AlreadySatisfied' } elseif ($run.retry -and $row.installed -eq 'Unknown') { 'Unknown' } else { 'Pending' }
+        Save-BarqWinGetRun $ReceiptPath $run
+        if ($row.outcome -eq 'Pending') { $package }
+    })
+    if ($left.Count -lt 2) { return $left }
+    Write-Host "`nWindows asks for permission once. It covers these $($left.Count) apps:"
+    $left | ForEach-Object { Write-Host "  $($_.name)" }
+    try { $work = Start-BarqElevatedInstall @($left.id) }
+    catch [InvalidOperationException] {
+        # The user said no. Nothing was installed, and asking again for every app would ignore that answer.
+        foreach ($package in $left) { ($run.rows | Where-Object id -CEQ $package.id).outcome = 'Cancelled' }
+        $run.status = 'Cancelled'
+        return
+    }
+    $repeat = @()
+    $waiting = @($left)
+    do {
+        $ended = $work.process.WaitForExit(1000)
+        $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE\Barq\InstallRun')
+        if (!$key) { continue }
+        try {
+            if ($key.GetValue('#ticket') -cne $work.ticket) { continue }
+            $now = $key.GetValue('#current')
+            foreach ($package in @($waiting)) {
+                $row = $run.rows | Where-Object id -CEQ $package.id
+                $code = $key.GetValue($package.id)
+                if ($null -eq $code) {
+                    if ($package.id -ceq $now -and $row.outcome -ne 'Working') { $row.outcome = 'Working'; Save-BarqWinGetRun $ReceiptPath $run; Write-Host "`n--- $($package.name) ---" }
+                    continue
+                }
+                $waiting = @($waiting | Where-Object id -CNE $package.id)
+                # This installer refuses administrators. It gets an ordinary try after the others.
+                if ([int]$code -eq -1978335146) { $row.outcome = 'Pending'; $repeat += $package; continue }
+                $row.operationCode = [int]$code
+                Set-BarqOutcome $row @('--id',$package.id,'--exact','--source',$package.source) 'Installed'
+                Write-Host "$($package.name): $($row.outcome)"
+            }
+        } finally { $key.Dispose() }
+    } until ($ended)
+    # A different administrator account, or a WinGet that could not be trusted, installs nothing. The ordinary way still works.
+    if ($work.process.ExitCode -in 5,6) { return $left }
+    foreach ($package in $waiting) { $row = $run.rows | Where-Object id -CEQ $package.id; if ($row.outcome -eq 'Working') { $row.outcome = 'Unknown' } }
+    if (@($run.rows | Where-Object outcome -EQ 'RestartRequired').Count) { $run.status = 'Completed'; return }
+    return $repeat
+}
 function Invoke-BarqTrackedPackage($Row,$Package) {
     $selection = @('--id',$Package.id,'--exact','--source',$Package.source)
     $desired = if ($Action -eq 'Uninstall') { 'Absent' } else { 'Installed' }
@@ -384,15 +504,7 @@ function Invoke-BarqTrackedPackage($Row,$Package) {
     } else {
         Invoke-BarqCatalogCommand (@('install') + $selection + $installMode + '--no-upgrade')
     }
-    $Row.outcome = if ($Row.operationCode -in 1641,3010,-1978334967,-1978334966,-1978334965) {'RestartRequired'}
-        elseif ($Row.operationCode -in 1602,-1978334964,-1978335126) {'Cancelled'}
-        elseif ($Row.operationCode -in 0,-1978335135,-1978334963) {'Unknown'}
-        else {'Failed'}
-    Save-BarqWinGetRun $ReceiptPath $run
-    Read-BarqInstalledState $Row $selection
-    if ($Row.outcome -eq 'Unknown' -and $Row.installed -eq $desired) {
-        $Row.outcome = if ($Row.operationCode -eq 0) { 'Verified' } else { 'AlreadySatisfied' }
-    } elseif ($Row.outcome -eq 'Unknown' -and $Row.installed -ne 'Unknown') { $Row.outcome = 'Failed' }
+    Set-BarqOutcome $Row $selection $desired
 }
 
 if ($ReceiptPath) {
@@ -414,6 +526,12 @@ if ($ReceiptPath) {
         $run.status = 'Running'
         Save-BarqWinGetRun $ReceiptPath $run
         Assert-BarqWinGetSource
+        # Apps that need an administrator go first, while the user is still at the PC to answer the one question.
+        if ($Action -eq 'InstallBatch') {
+            $admin = @($packages | Where-Object id -CNotIn $accountInstalls)
+            $again = @(if ($admin.Count) { Invoke-BarqAdminBatch $admin })
+            $packages = @(if ($run.status -eq 'Running') { $again; $packages | Where-Object id -CIn $accountInstalls })
+        }
         foreach ($package in $packages) {
             $row = $run.rows | Where-Object id -CEQ $package.id
             Write-Host "`n--- $($package.name) ---"
@@ -446,8 +564,19 @@ if ($Action -eq 'UpgradeAll') {
     try {
         $lock = [IO.File]::Open((Join-Path $folder 'Operation.lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
         Assert-BarqWinGetSource
-        & $winget upgrade --all --source $sourceName --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-        Write-Host "`nWinGet exit code: $LASTEXITCODE"
+        $quiet = '--source',$sourceName,'--silent','--accept-package-agreements','--accept-source-agreements','--disable-interactivity'
+        # Account apps first, without an administrator. Then one approval covers the rest.
+        & $winget upgrade --all --scope user @quiet
+        $text = $elevatedInstall.Substring(0,$elevatedInstall.IndexOf('$key = [')).Replace('{sid}',[Security.Principal.WindowsIdentity]::GetCurrent().User.Value) +
+            '& $tool upgrade --all ' + ($quiet -join ' ') + "`r`nexit `$LASTEXITCODE"
+        if ($text.Contains([string][char]34)) { throw 'Unexpected elevated command.' }
+        Write-Host "`nWindows asks for permission once for the remaining apps. A second window shows their progress."
+        try {
+            $rest = Start-Process -FilePath (Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe') -Verb RunAs -PassThru -Wait -WorkingDirectory ([Environment]::SystemDirectory) -ArgumentList ('-NoLogo -NoProfile -Command "' + $text + '"')
+            $upgradeCode = $rest.ExitCode
+            if ($upgradeCode -in 5,6) { & $winget upgrade --all @quiet; $upgradeCode = $LASTEXITCODE }
+        } catch [InvalidOperationException] { $upgradeCode = 'permission refused' }
+        Write-Host "`nWinGet exit code: $upgradeCode"
         Write-Host "`nStill waiting for an update:"
         & $winget upgrade --source $sourceName --disable-interactivity
     } catch { Write-Host $_.Exception.Message }

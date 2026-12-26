@@ -29,6 +29,9 @@ jobs:
       - name: Apply and undo every registry tweak on this disposable runner
         if: ${{ !cancelled() }}
         run: .\lab\Verify-RegistryTweaks.ps1
+      - name: Install a list with one administrator approval on this disposable runner
+        if: ${{ !cancelled() }}
+        run: .\lab\Verify-AdminBatch.ps1
       - name: Switch Windows Update on, off and back on this disposable runner
         if: ${{ !cancelled() }}
         run: .\lab\Verify-UpdateMode.ps1

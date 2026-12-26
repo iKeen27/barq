@@ -46,6 +46,10 @@ exports.check=async(p,shot,apps)=>{
  await shot('DesktopRunStrip')
  await p.evaluate(()=>{fixtureRun.status='WingetRunIncomplete';fixtureRun.retryIds=['VideoLAN.VLC'];fixtureRun.run.rows[1].outcome='Verified';fixtureRun.run.rows[2].outcome='Failed'})
  await p.locator('.run-strip[data-state=warn]').waitFor()
+ // What was installed leaves the selection. What failed stays selected for another try.
+ await p.waitForFunction(()=>document.querySelectorAll('.program-card[data-queued=true]').length===11)
+ assert.equal(await p.locator('.program-card[data-installed]').count(),2)
+ await shot('DesktopInstalled')
  await strip.locator('[aria-expanded]').click()
  assert.equal(await strip.locator('[role=checkbox]').count(),1)
  await strip.getByRole('button').last().click()
