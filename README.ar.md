@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/iKeen27/barq/releases/download/v0.9.0/Barq-0.9.0.zip"><img src="docs/images/banner.webp" alt="برق: جهّز Windows 11 واضبطه، وتراجع متى ما بغيت" width="100%"></a>
+  <a href="https://github.com/iKeen27/barq/releases/download/v0.9.1/Barq-0.9.1.zip"><img src="docs/images/banner.webp" alt="برق: جهّز Windows 11 واضبطه، وتراجع متى ما بغيت" width="100%"></a>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <h3 align="center">
-  <a href="https://github.com/iKeen27/barq/releases/download/v0.9.0/Barq-0.9.0.zip">نزّل برق 0.9</a> ·
+  <a href="https://github.com/iKeen27/barq/releases/download/v0.9.1/Barq-0.9.1.zip">نزّل برق 0.9.1</a> ·
   <a href="README.md">English</a>
 </h3>
 
@@ -21,7 +21,7 @@
 
 ## ابدأ
 
-1. [نزّل الملف](https://github.com/iKeen27/barq/releases/download/v0.9.0/Barq-0.9.0.zip) وفك الضغط بالكامل في مجلد جديد.
+1. [نزّل الملف](https://github.com/iKeen27/barq/releases/download/v0.9.1/Barq-0.9.1.zip) وفك الضغط بالكامل في مجلد جديد.
 2. شغّل `Barq.exe`.
 3. اضغط **نقطة استعادة** في القائمة الجانبية قبل ما تغيّر أي شي.
 

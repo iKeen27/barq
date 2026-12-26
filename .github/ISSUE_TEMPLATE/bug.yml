@@ -14,7 +14,7 @@ body:
     attributes:
       label: Barq version · نسخة برق
       description: Shown at the bottom of Preferences. · تلقاها أسفل التفضيلات.
-      placeholder: 0.9.0
+      placeholder: 0.9.1
     validations:
       required: true
   - type: input

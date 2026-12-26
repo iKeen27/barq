@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/iKeen27/barq/releases/download/v0.9.0/Barq-0.9.0.zip"><img src="docs/images/banner.webp" alt="Barq: set up, tune and maintain Windows 11, and undo what you change" width="100%"></a>
+  <a href="https://github.com/iKeen27/barq/releases/download/v0.9.1/Barq-0.9.1.zip"><img src="docs/images/banner.webp" alt="Barq: set up, tune and maintain Windows 11, and undo what you change" width="100%"></a>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <h3 align="center">
-  <a href="https://github.com/iKeen27/barq/releases/download/v0.9.0/Barq-0.9.0.zip">Download Barq 0.9</a> ·
+  <a href="https://github.com/iKeen27/barq/releases/download/v0.9.1/Barq-0.9.1.zip">Download Barq 0.9.1</a> ·
   <a href="#features">Features</a> ·
   <a href="#how-a-tweak-works">Safety</a> ·
   <a href="#questions">Questions</a> ·
@@ -22,7 +22,7 @@ Barq is a free Windows 11 tool that installs your apps, finds setup mistakes, ap
 
 ## Get started
 
-1. [Download the ZIP](https://github.com/iKeen27/barq/releases/download/v0.9.0/Barq-0.9.0.zip) and extract all of it to a new folder.
+1. [Download the ZIP](https://github.com/iKeen27/barq/releases/download/v0.9.1/Barq-0.9.1.zip) and extract all of it to a new folder.
 2. Run `Barq.exe`.
 3. Press **Restore point** in the sidebar before you change anything.
 
