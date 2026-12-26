@@ -6,6 +6,10 @@ Free, open-source Windows 11 setup and maintenance in Arabic and English. Barq i
 
 **Status:** pre-release (0.9). Nothing here is signed yet, so Windows may show a warning.
 
+## Download
+
+[Download Barq 0.9](https://github.com/iKeen27/barq/releases/download/v0.9.0/Barq-0.9.0.zip), extract all of it to a new folder, then run `Barq.exe`. Windows 11 x64. Other versions are on the [releases page](https://github.com/iKeen27/barq/releases).
+
 ## What it does
 
 - **Apps**: 189 programs through WinGet, starting lists per type of user, and one button that updates everything installed. Apps with personal-use or paid licenses are marked.
