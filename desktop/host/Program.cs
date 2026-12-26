@@ -34,7 +34,10 @@ internal sealed class BarqWindow : Form
         ClientSize = new Size(1200, 820);
         MinimumSize = new Size(720, 500);
         BackColor = view.DefaultBackgroundColor;
+        var splash = new Splash(BackColor);
+        Controls.Add(splash);
         Controls.Add(view);
+        view.NavigationCompleted += (_, _) => splash.Dispose();
         HandleCreated += (_, _) => PaintTitleBar(true);
         Shown += async (_, _) => await OpenAsync();
     }

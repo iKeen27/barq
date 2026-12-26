@@ -28,6 +28,7 @@ exports.check=async(p,shot)=>{
  await shot('DesktopUpdatesConfirm')
  await card('Off').locator('.update-strip .quiet').click()
  assert.deepEqual(await calls(),[])
+ await settle()
  await pick('Off').click()
  await settle()
  await card('Off').locator('.update-strip .primary').click()
