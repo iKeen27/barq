@@ -74,7 +74,7 @@ $serviceTweaks = @{
     SvcPrinter='Spooler,PrintNotify'; SvcFax='Fax'; SvcScanner='stisvc'; SvcXboxLive='XblAuthManager,XblGameSave,XboxNetApiSvc'; SvcXboxPad='XboxGipSvc'
     SvcBluetooth='bthserv,BTAGService,BthAvctpSvc'; SvcPhone='PhoneSvc'; SvcHotspot='icssvc'; SvcNfc='SEMgrSvc'; SvcMediaShare='WMPNetworkSvc'
     SvcDiscovery='fdPHost,FDResPub,SSDPSRV,upnphost'; SvcOfflineFiles='CscService'; SvcRemote='TermService,RemoteRegistry'; SvcSearch='WSearch'
-    SvcSysMain='SysMain'; SvcCompat='PcaSvc'; SvcLinks='TrkWks'; SvcLocation='lfsvc'; SvcMaps='MapsBroker'; SvcSensors='SensorService,SensrSvc,SensorDataService'
+    SvcSysMain='SysMain'; SvcCompat='PcaSvc'; SvcLocation='lfsvc'; SvcMaps='MapsBroker'; SvcSensors='SensorService,SensrSvc,SensorDataService'
     SvcBiometric='WbioSrvc'; SvcSmartCard='SCardSvr,ScDeviceEnum'; SvcErrorReport='WerSvc'; SvcInsider='wisvc'; SvcRetail='RetailDemo'; SvcFamily='WpcMonSvc'; SvcWallet='WalletService'
 }
 # Scheduled tasks use the same records. Their one value is on or off.

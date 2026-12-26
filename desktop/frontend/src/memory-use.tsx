@@ -17,19 +17,19 @@ export function MemoryUse({ rtl, say, busy, setBusy, active }: { rtl: boolean; s
   const [failed, setFailed] = useState(false);
   const [asking, setAsking] = useState<string>();
   const [working, setWorking] = useState<string>();
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(active);
   const [updated, setUpdated] = useState<{ at: Date; change: number }>();
   const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
-  async function read() {
+  async function read(wait = 1100) {
     setFailed(false); setRefreshing(true);
     try {
-      const next = await atLeast(1100, native<Reading>('memoryRead'));
+      const next = await atLeast(wait, native<Reading>('memoryRead'));
       setUpdated({ at: new Date(), change: reading ? next.available - reading.available : 0 });
       setReading(next);
       return next;
     } catch { setFailed(true); } finally { setRefreshing(false); }
   }
-  useEffect(() => { if (active) { setAsking(undefined); setNotice(undefined); void read(); } }, [active]);
+  useEffect(() => { if (active) { setAsking(undefined); setNotice(undefined); void read(0); } }, [active]);
   async function closeProgram(program: Program) {
     setAsking(undefined); setNotice(undefined); setBusy(true); setWorking(program.path);
     let status = 'Failed';

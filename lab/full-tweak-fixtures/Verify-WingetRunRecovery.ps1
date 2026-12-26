@@ -10,6 +10,8 @@ $start = $body.IndexOf('function Assert-BarqWinGetSource {')
 $end = if ($start -ge 0) { $body.IndexOf('function Read-BarqInstalledState(',$start) } else { -1 }
 if ($start -lt 0 -or $end -le $start) { throw 'Cannot isolate WinGet source and package operations.' }
 $mock = @'
+# One by one installs only. The administrator batch is tested below and, for real, on the CI runner.
+if (!$testBatch) { $accountInstalls = @($catalog.id) }
 function Assert-BarqWinGetSource {}
 function Invoke-BarqCatalogCommand([string[]]$Arguments) {
     $idAt = [Array]::IndexOf($Arguments,'--id')
@@ -62,6 +64,22 @@ if (($result.rows.outcome -join ',') -cne 'Verified,AlreadySatisfied,Unknown,Ver
     (Get-BarqLatestWinGetRun $root).FullName -ine $retry) {
     throw 'Retry did not preserve the earlier results or recheck each pending app.'
 }
+
+# Refusing the one administrator question cancels its apps, installs nothing and still leaves them for a retry.
+$refused = Join-Path $root 'WingetRefused.ps1'
+$text = [IO.File]::ReadAllText($entry)
+$name = 'function Start-BarqElevatedInstall('
+if (!$text.Contains($name)) { throw 'Cannot isolate the elevated install.' }
+[IO.File]::WriteAllText($refused,$text.Replace($name,"function Start-BarqElevatedInstall([string[]]`$Ids) { throw [InvalidOperationException]'Refused' }`nfunction Start-Unused("))
+$testBatch = $true
+foreach ($id in $ids) { $state[$id] = 'Absent' }
+$mutations.Clear()
+$batch = New-BarqWinGetRun $root InstallBatch $ids $null
+$null = & $refused -Action InstallBatch -BatchIds ($ids -join ',') -ReceiptPath $batch
+$answer = Read-BarqWinGetRun $batch $catalogIds
+if ($answer.status -cne 'Cancelled' -or ($answer.rows.outcome -join ',') -cne 'Cancelled,Cancelled,Cancelled,Cancelled' -or $mutations.Count -or
+    @(Get-BarqWinGetRetryRows $answer).Count -ne 4) { throw 'A refused approval changed something or lost the list.' }
+$testBatch = $false
 
 $restart = New-BarqWinGetRun $root Install @('Valve.Steam') $null
 $state['Valve.Steam'] = 'Absent'

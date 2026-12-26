@@ -73,7 +73,7 @@ assert.ok(matchesTweak(searchTerms('Right Click Menu Previous Layout'), 'Classic
 assert.ok(matchesTweak(searchTerms('تسارع الماوس'), 'PointerPrecision', [find('PointerPrecision').Aliases]));
 assert.ok(matchesTweak(searchTerms('الصفحة الرئيسية'), 'ExplorerHome', ['الصّفحة الرئيسية']));
 assert.ok(!matchesTweak(searchTerms('BitLocker'), 'RemoveEdge', []));
-assert.equal(entries.length, 113);
+assert.equal(entries.length, 112);
 
 const T = 'A'.repeat(64);
 const off = value => ({ token: T, current: 'Before', options: [{ value, label: value }], hasRecovery: false, canRestore: false });

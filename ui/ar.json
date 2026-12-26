@@ -1613,8 +1613,6 @@
   "TweakHoverSvcSysMain": "يحمّل برامجك المعتادة مسبقًا. جرّبها بس إذا شاغل القرص عندك. Microsoft تنصح تخليه شغال. البرامج ممكن تفتح أبطأ.",
   "TweakServiceSvcCompat": "أوقف مساعد التوافق",
   "TweakHoverSvcCompat": "يراقب البرامج القديمة إذا فيها مشاكل معروفة. Windows ما عاد يقترح حل إذا برنامج قديم ما اشتغل.",
-  "TweakServiceSvcLinks": "أوقف تتبع الاختصارات",
-  "TweakHoverSvcLinks": "يصلح الاختصار إذا نقلت ملفه لقرص ثاني. اختصار لملف منقول ممكن ما يفتح.",
   "TweakServiceSvcRemote": "أوقف خدمات التحكم عن بعد",
   "TweakHoverSvcRemote": "سطح المكتب البعيد والوصول البعيد للريجستري. Microsoft تنصح بمفتاح Remote Desktop من الإعدادات أول. AnyDesk وأمثاله ما يتأثر.",
   "TweakServiceSvcMediaShare": "أوقف مشاركة مكتبة الوسائط",

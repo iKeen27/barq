@@ -148,7 +148,6 @@ $serviceEntries = @(
     @{ Id='SvcSearch'; Scope='TweakDevice'; Aliases='windows search wsearch indexing فهرسة بحث' }
     @{ Id='SvcSysMain'; Scope='TweakDevice'; Aliases='sysmain superfetch prefetch سوبرفتش' }
     @{ Id='SvcCompat'; Scope='TweakDevice'; Aliases='program compatibility assistant pcasvc توافق' }
-    @{ Id='SvcLinks'; Scope='TweakDevice'; Aliases='distributed link tracking trkwks اختصارات' }
     @{ Id='SvcRemote'; Scope='TweakDevice'; Aliases='remote desktop rdp termservice registry تحكم عن بعد' }
     @{ Id='SvcMediaShare'; Scope='TweakDevice'; Aliases='media player network sharing wmpnetworksvc مشاركة' }
     @{ Id='SvcDiscovery'; Scope='TweakDevice'; Aliases='network discovery ssdp upnp fdphost شبكة' }

@@ -1613,8 +1613,6 @@
   "TweakHoverSvcSysMain": "Preloads apps you often use. Try it only if it keeps your disk busy. Microsoft advises to leave it on. Apps can open slower.",
   "TweakServiceSvcCompat": "Turn off the compatibility assistant",
   "TweakHoverSvcCompat": "Watches old programs for known problems. Windows stops suggesting a fix when an old program fails.",
-  "TweakServiceSvcLinks": "Turn off shortcut tracking",
-  "TweakHoverSvcLinks": "Repairs shortcuts after a file moves to another drive. A shortcut to a moved file can break.",
   "TweakServiceSvcRemote": "Turn off remote control services",
   "TweakHoverSvcRemote": "Remote Desktop and remote registry access. Microsoft suggests the Remote Desktop switch in Settings first. AnyDesk and similar programs are not affected.",
   "TweakServiceSvcMediaShare": "Turn off media library sharing",
