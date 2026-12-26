@@ -90,6 +90,10 @@ exports.check=async(p,shot)=>{
  await wait('Off')
  await page.locator('.beam-track').waitFor()
  await p.emulateMedia({reducedMotion:'reduce'})
+ await page.locator('.beam-track').waitFor()
+ await p.locator('.pref-trigger').click()
+ await p.locator('input[name="motion"][value="system"]').click()
+ await p.locator('.app-nav button').nth(8).click()
  await page.locator('.beam-track').waitFor({state:'detached'})
  await p.setViewportSize({width:720,height:500})
  for(const lang of ['ar','en']){

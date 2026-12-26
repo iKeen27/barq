@@ -51,6 +51,16 @@ Company-managed devices are refused. `lab/Verify-UpdateMode.ps1` performs real s
 
 `MemoryUse.cs` lists private working sets by program and sends the normal close message. It never ends a process or empties memory. `lab/host-probe` tests both files on the CI runner.
 
+## Services, tasks, restore point and one approval, 2026-12-26
+
+Service tweaks (`Svc*`) set the start type and take effect after a restart. Task tweaks (`Task*`) disable a scheduled task at once. Both live in `RegistryTweaks.ps1` and use the same capture, verify and undo path as the other tweaks. A service or task that Windows does not have reads as `TweakComponentMissing`. Task undo files are `.cmd` because a task is not a registry value. The selection follows Microsoft's [Windows IoT Enterprise service list](https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services). Entries that Microsoft advises against carry a warning. None of them is claimed to raise frame rates.
+
+`RestorePoint.ps1` turns System Protection on for the Windows drive when it is off, creates one point and confirms it in the list Windows keeps. Windows Server has no System Restore, so CI cannot test a real point.
+
+When two or more queued programs need administrator rights, `WingetCatalog.ps1` starts one elevated run that calls the Microsoft-signed WinGet from its protected folder. Programs known to install per user stay in the ordinary run. An installer that refuses elevation is retried the ordinary way. `lab/Verify-AdminBatch.ps1` runs a real batch on the CI runner only.
+
+Barq shows its own motion even when Windows animations are off. Preferences can follow Windows, reduce motion or stop it.
+
 ## Settings the user already made
 
 `RegistryTweaks.ps1` treats a tweak as done when its essential values match, or when `$otherWays` finds the same result through another policy or setting. Rows in `$extras` only polish the result. An app that is not installed reads as `TweakNotInstalled`. These answers come from Inspect. Applying still captures and verifies each exact value.

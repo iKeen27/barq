@@ -144,7 +144,7 @@ internal sealed class BarqWindow : Form
         if (request is null || request.Id <= 0)
             return;
 
-        var serial = request.Action is not ("bootstrap" or "windowTheme" or "runStatus" or "readiness" or "resourceSample" or "overviewRead" or "overviewReference" or "tweaksCatalog" or "tweakInspect" or "tweakStates" or "healthRead" or "dnsInspect" or "dnsList" or "systemRecords" or "systemHistory" or "systemFeatures" or "driveSpace" or "updateState" or "memoryRead" or "cleanScan" or "startupList");
+        var serial = request.Action is not ("bootstrap" or "windowTheme" or "runStatus" or "readiness" or "resourceSample" or "overviewRead" or "overviewReference" or "tweaksCatalog" or "tweakInspect" or "tweakStates" or "healthRead" or "dnsInspect" or "dnsList" or "systemRecords" or "systemHistory" or "systemFeatures" or "driveSpace" or "updateState" or "restorePointState" or "memoryRead" or "cleanScan" or "startupList");
         if (serial && operating)
         {
             Reply(new { request.Id, error = "busy" });

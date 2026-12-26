@@ -1,6 +1,6 @@
 .care-page{height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent}
 .care-workspace .work-heading{margin-bottom:16px;gap:16px}
-.care-page .primary,.care-dialog [data-slot=alert-dialog-action]{background:var(--sun);color:#19170d;border-radius:11px}
+.care-page .primary,.care-dialog :is([data-slot=alert-dialog-action],.primary){background:var(--sun);color:#19170d;border-radius:11px}
 .care-page .primary:hover{background:#ffe782}
 .drive-hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px;padding:20px 24px;border-radius:24px;border:1px solid var(--edge);background:radial-gradient(ellipse 60% 120% at 0 0,#ffda4517,transparent),#1a1b1e}
 .drive-hero:dir(rtl){background:radial-gradient(ellipse 60% 120% at 100% 0,#ffda4517,transparent),#1a1b1e}
@@ -155,3 +155,16 @@ html[data-theme=light]{
 .memory-myth p{margin-top:8px;line-height:1.8;color:#c0c1ca}
 html[data-theme=light] .memory-bar{background:#0000001a}
 html[data-theme=light] :is(.memory-myth p,.memory-act small){color:#545761}
+
+.memory-fresh{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12.5px;color:var(--good)}
+.memory-skeleton{height:66px}
+.memory-page .drive-hero,.memory-page .space-group>ul{position:relative;overflow:hidden}
+:is(.memory-page[data-reading] .drive-hero,.memory-page[data-reading] .space-group>ul):after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,#ffd43b26 48%,#ffd43b59 50%,transparent);transform:translateX(-101%);opacity:0}
+.memory-page .space-group{transition:opacity .25s}
+.memory-page[data-reading] .space-group{opacity:.62}
+html[data-motion=full]{
+ :is(.memory-page[data-reading] .drive-hero,.memory-page[data-reading] .space-group>ul):after{opacity:1;animation:boot-sweep 1s ease-in-out infinite}
+ .memory-page[data-reading] .progress-ring{animation:gate-pop .8s ease-in-out infinite}
+ .space-group li[data-result=Cleaned]{animation:cleaned .7s ease-out}
+}
+@keyframes cleaned{0%{background:#ffd43b40;transform:scale(1)}40%{transform:scale(.985)}100%{background:transparent}}

@@ -73,3 +73,10 @@ export function useProximity(limited: boolean, page: string) {
     };
   }, [limited, page]);
 }
+
+// A quick answer still shows its animation long enough to be understood.
+export const atLeast = async <T,>(milliseconds: number, work: Promise<T>) => {
+  const pause = document.documentElement.dataset.motion === 'full' ? milliseconds : 0;
+  const [result] = await Promise.all([work, new Promise(done => window.setTimeout(done, pause))]);
+  return result;
+};

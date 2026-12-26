@@ -1,7 +1,8 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Activity, Check, Cpu, HeartPulse, RefreshCw, Rocket, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { Activity, Cpu, HeartPulse, RefreshCw, Rocket, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { warm } from './bridge';
+import { Progress } from './components/progress';
 import './boot.css';
 
 type Stage = { id: string; Icon: LucideIcon; name: [string, string]; reads: [action: string, value?: string][] };
@@ -30,46 +31,50 @@ export function beginLoading() {
     });
 }
 
-const bolt = 'M12 4H34C47 4 47 18 36 23C46 28 39 44 26 44H3L12 4ZM19 12H34L24 21H33L12 38L19 26H12L19 12Z';
+// A fixed scatter, so nothing jumps between runs.
+const sparks = Array.from({ length: 12 }, (_, index) => ({ '--x': `${(index * 67) % 200 - 100}px`, '--d': `${(index * .37) % 2.6}s`, '--s': 2 + index % 3 + 'px' }) as CSSProperties);
 
 // Closes when everything has been read. A slow PC gets in after 15 seconds, and a click or key opens Barq at once.
 export function BootScreen({ intro, limited, close, rtl, failed }: { intro: number; limited: boolean; close: () => void; rtl: boolean; failed: boolean }) {
   const finished = useSyncExternalStore(watch, () => done);
   const ready = finished.length === stages.length || failed;
-  const share = Math.max(.06, finished.length / stages.length);
+  const share = ready ? 1 : finished.length / stages.length;
+  const current = stages.find(stage => !finished.includes(stage.id));
   const [shown, setShown] = useState(false);
   useEffect(() => {
     if (!intro) { setShown(false); return; }
-    const least = window.setTimeout(() => setShown(true), limited ? 300 : 1100);
+    const least = window.setTimeout(() => setShown(true), limited ? 300 : 1600);
     const most = window.setTimeout(close, 15000);
     const dismiss = (event: KeyboardEvent) => { event.preventDefault(); event.stopPropagation(); close(); };
     window.addEventListener('keydown', dismiss, true);
     window.addEventListener('pointerdown', close);
     return () => { clearTimeout(least); clearTimeout(most); window.removeEventListener('keydown', dismiss, true); window.removeEventListener('pointerdown', close); };
   }, [intro]);
-  useEffect(() => { if (intro && shown && ready) { const timer = window.setTimeout(close, limited ? 0 : 350); return () => clearTimeout(timer); } }, [intro, shown, ready]);
+  useEffect(() => { if (intro && shown && ready) { const timer = window.setTimeout(close, limited ? 0 : 520); return () => clearTimeout(timer); } }, [intro, shown, ready]);
   const pick = (pair: [string, string]) => pair[rtl ? 1 : 0];
   return <AnimatePresence>{intro > 0 && <motion.div key={intro} className="barq-intro" data-ready={ready || undefined} role="status" dir={rtl ? 'rtl' : 'ltr'}
-    exit={limited ? { opacity: 0 } : { opacity: 0, scale: 1.12 }} transition={{ duration: limited ? 0 : .32, ease: [.6, 0, .8, .3] }}>
+    exit={{ opacity: 0 }} transition={{ duration: limited ? 0 : .42, ease: 'easeInOut' }}>
+    <i className="boot-glow" aria-hidden="true" />
     <div className="boot-mark">
       <span className="boot-ring" aria-hidden="true" /><span className="boot-ring" aria-hidden="true" />
-      <svg viewBox="0 0 48 48" width="116" height="116" aria-hidden="true">
-        <defs><clipPath id="boot-bolt"><path d={bolt} clipRule="evenodd" /></clipPath></defs>
-        <path d={bolt} fillRule="evenodd" className="boot-empty" />
-        <g clipPath="url(#boot-bolt)">
-          <motion.g initial={{ y: 48 }} animate={{ y: 48 - 48 * share }} transition={{ type: 'spring', stiffness: 60, damping: 16 }}>
-            <path className="boot-wave" d="M-48 3C-42 -1 -30 -1 -24 3S-6 7 0 3S18 -1 24 3S42 7 48 3S66 -1 72 3S90 7 96 3V60H-48Z" />
-          </motion.g>
-        </g>
-      </svg>
+      <div className="boot-sparks" aria-hidden="true">{sparks.map((style, index) => <i key={index} style={style} />)}</div>
+      {/* Turning rings and icons are plain CSS on their own layers. They keep moving while Barq builds its pages. */}
+      <ul className="boot-stages">{stages.map(({ id, Icon, name }, index) => {
+        const angle = index * 360 / stages.length;
+        return <li key={id} data-done={finished.includes(id) || undefined} style={{ transform: `rotate(${angle}deg) translateY(-118px) rotate(${-angle}deg)` }}>
+          <span title={pick(name)}><Icon aria-hidden="true" /></span></li>;
+      })}</ul>
+      <div className="boot-logo" aria-hidden="true">
+        <img src="/Barq.svg" alt="" />
+        {/* The bright bolt rises behind a window as the readings arrive. */}
+        <div className="boot-fill" style={{ transform: `translateY(${(1 - share) * 100}%)` }}><img src="/Barq.svg" alt="" style={{ transform: `translateY(${(share - 1) * 100}%)` }} /></div>
+        <i className="boot-shine" />
+      </div>
     </div>
     <strong className="boot-name" dir="ltr">Barq</strong>
-    <ul className="boot-stages">{stages.map(({ id, Icon, name }) => {
-      const read = finished.includes(id);
-      return <li key={id} data-done={read || undefined}><span>{read
-        ? <motion.i key="done" initial={limited ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }}><Check aria-hidden="true" /></motion.i>
-        : <Icon aria-hidden="true" />}</span>{pick(name)}</li>;
-    })}</ul>
-    <p>{pick(ready ? ['Ready', 'جاهز'] : ['Reading your PC. Click to skip.', 'أقرأ جهازك. اضغط للدخول على طول.'])}</p>
+    <div className="boot-now"><AnimatePresence mode="popLayout" initial={false}><motion.span key={ready ? 'ready' : current?.id} initial={limited ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+      exit={limited ? undefined : { opacity: 0, y: -12 }} transition={{ duration: .22 }}>{ready ? pick(['Ready', 'جاهز']) : current && pick(current.name)}</motion.span></AnimatePresence></div>
+    <Progress className="boot-bar" value={Math.max(4, share * 100)} aria-label={pick(['Loading', 'جارٍ التحميل'])} />
+    <p><bdi dir="ltr">{finished.length}/{stages.length}</bdi> · {pick(['Click to skip', 'اضغط للتخطّي'])}</p>
   </motion.div>}</AnimatePresence>;
 }

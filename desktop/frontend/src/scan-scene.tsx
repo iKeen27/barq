@@ -1,24 +1,29 @@
 import { useContext, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Archive, Check, FileClock, FileCog, FileText, FileWarning, Film, Image, Sparkles, Trash2, type LucideIcon } from 'lucide-react';
 import { LimitedMotion } from './display';
+import { Progress } from './components/progress';
 import './scan-scene.css';
 
 // A drawing of the work, not a progress bar. Windows does not say how far a check has come, so no number is invented.
-export function ScanScene({ kind, steps }: { kind: 'board' | 'disk'; steps: string[] }) {
+export function ScanScene({ kind, steps, title, share }: { kind: 'board' | 'disk' | 'wipe'; steps: string[]; title?: string; share?: number }) {
   const limited = useContext(LimitedMotion);
-  const [step, setStep] = useState(0);
+  const [turn, setStep] = useState(0);
+  const step = turn % steps.length;
   useEffect(() => {
-    const timer = window.setInterval(() => setStep(value => (value + 1) % steps.length), 1100);
+    const timer = window.setInterval(() => setStep(value => value + 1), 1100);
     return () => window.clearInterval(timer);
-  }, [steps.length]);
+  }, []);
   return <motion.div className="scan-scene" data-kind={kind} initial={limited ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+    {title && <h2 className="scan-title">{title}</h2>}
     <div className="scan-stage" dir="ltr" aria-hidden="true">
-      {kind === 'board' ? <Board /> : <Blocks />}
-      <i className="scan-beam" />
+      {kind === 'board' ? <><Board /><i className="scan-beam" /></> : <><Belt wipe={kind === 'wipe'} /><Belt after wipe={kind === 'wipe'} />
+        <div className="belt-gate"><i /><i /><b>{kind === 'wipe' ? <Trash2 /> : <Sparkles />}</b></div></>}
     </div>
     <div className="scan-words"><AnimatePresence mode="wait" initial={false}>
-      <motion.span key={step} initial={limited ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={limited ? undefined : { opacity: 0, y: -10 }} transition={{ duration: .2 }}>{steps[step]}</motion.span>
+      <motion.span key={steps[step]} initial={limited ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={limited ? undefined : { opacity: 0, y: -10 }} transition={{ duration: .2 }}>{steps[step]}</motion.span>
     </AnimatePresence></div>
+    {share != null && <Progress className="scan-progress" value={share * 100} />}
   </motion.div>;
 }
 
@@ -36,11 +41,16 @@ function Board() {
     <g className="part" style={part(200)}><rect x="42" y="146" width="292" height="42" rx="7" /><circle cx="102" cy="167" r="14" /><circle cx="188" cy="167" r="14" /><circle cx="274" cy="167" r="14" /><path d="M58 188V194H168V188" /></g>
   </svg>;
 }
-function Blocks() {
-  return <div className="disk-blocks">{Array.from({ length: 84 }, (_, index) => {
-    const column = index % 14;
-    // A fixed pattern, so the drawing looks scattered but never changes between runs.
-    const junk = (index * 7 + column * 5) % 11 < 3;
-    return <i key={index} data-junk={junk || undefined} style={{ '--x': (column + .5) / 14 } as React.CSSProperties} />;
-  })}</div>;
+// Files ride through a gate. The same belt is drawn twice, before and after the gate, so nothing has to be timed by code:
+// after it, leftovers glow and your files get a tick. While cleaning, leftovers come out as dust.
+const files: [LucideIcon, string, boolean][] = [[FileText, 'doc', false], [FileClock, 'tmp', true], [Image, 'png', false], [FileCog, 'cache', true], [FileClock, 'tmp', true], [Film, 'mp4', false], [FileWarning, 'dmp', true], [FileText, 'doc', false], [FileCog, 'cache', true], [Archive, 'log', true]];
+function Belt({ after, wipe }: { after?: boolean; wipe?: boolean }) {
+  const list = wipe ? files.filter(file => file[2]) : files;
+  const cards = [...list, ...list, ...(wipe ? list : [])];
+  return <div className="belt-half" data-after={after || undefined}><div className="belt" style={{ '--n': list.length } as React.CSSProperties}>
+    {cards.map(([Icon, type, junk], index) => <span key={index} data-junk={junk || undefined}>
+      {after && wipe ? <i className="dust">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map(dot => <b key={dot} style={{ '--a': dot } as React.CSSProperties} />)}</i> : <>
+        <Icon />{type}{after && !junk && <em><Check /></em>}</>}
+    </span>)}
+  </div></div>;
 }

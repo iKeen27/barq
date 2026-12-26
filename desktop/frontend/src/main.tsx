@@ -18,6 +18,7 @@ import './life.css';
 import { PanelLeft, Layers, LayoutGrid } from 'lucide-react';
 import { BootScreen, beginLoading } from './boot';
 import { Preferences, usePreferences } from './preferences';
+import { RestorePoint } from './restore-point';
 import { LimitedMotion, useProximity } from './display';
 
 type Language = 'en' | 'ar';
@@ -159,7 +160,7 @@ function App() {
 
   return (
     <LimitedMotion.Provider value={limited}>
-    <MotionConfig reducedMotion={limited ? 'always' : 'user'} {...(limited && { transition: { duration: 0 } })}>
+    <MotionConfig reducedMotion={limited ? 'always' : 'never'} {...(limited && { transition: { duration: 0 } })}>
     <BootScreen intro={prefs.intro} limited={limited} close={prefs.closeIntro} rtl={rtl} failed={!!error}/>
     <Tabs orientation="vertical" value={tab} onValueChange={setTab} dir={rtl ? 'rtl' : 'ltr'} activationMode="manual" className={'app-shell' + (folded ? ' folded' : '')}>
       <div className="aurora" aria-hidden="true"><i /><i /></div>
@@ -190,6 +191,7 @@ function App() {
           </TabsList>
         </div>
         <div className="sidebar-footer">
+          {catalog && <RestorePoint rtl={rtl} />}
           {catalog && <button className="lang-toggle report-trigger" aria-pressed={tab==='Report'} onClick={()=>setTab('Report')}
             title={rtl?'تقرير العميل':'Client report'} aria-label={rtl?'تقرير العميل':'Client report'}>
             <FileText className="size-4 shrink-0"/><span className="lang-label">{rtl?'تقرير العميل':'Client report'}</span>

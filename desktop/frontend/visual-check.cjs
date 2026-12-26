@@ -9,7 +9,7 @@ exports.check=async(p,out)=>{
   await p.setViewportSize({width,height})
   await p.evaluate(({lang,theme,scale})=>{
    sessionStorage.setItem('fixtureLanguage',lang)
-   localStorage.setItem('barq.display.preferences',JSON.stringify({theme,scale,splash:'skip'}))
+   localStorage.setItem('barq.display.preferences',JSON.stringify({theme,scale,splash:'skip',motion:'system'}))
   },{lang,theme,scale})
   await p.reload()
   await p.locator('.readiness-pill-ok').first().waitFor()

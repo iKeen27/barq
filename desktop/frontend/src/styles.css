@@ -206,6 +206,4 @@ select { @apply min-h-9 max-w-full rounded-md border border-input bg-background 
 }
 @media (max-width: 640px) {
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-}
+

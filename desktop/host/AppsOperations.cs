@@ -252,6 +252,8 @@ internal sealed partial class AppsOperations
                 }
                 await InvokeScriptAsync("StartupEngine.ps1", "-Action", "Set", "-Id", entry, "-To", to, "-Expected", request.Value!);
                 return new { status = "Changed" };
+            case "restorePointState": return SystemTools.RestorePointState();
+            case "restorePointRun": return await SystemTools.CreateRestorePoint();
             case "updateState": return await InvokeScriptAsync("UpdateMode.ps1");
             case "updateSet":
                 if (request.Ids is not [("On" or "Safe" or "Off" or "Original") and var updateMode] || !Matches(request.Value, "^[A-F0-9]{64}$"))
@@ -299,7 +301,7 @@ internal sealed partial class AppsOperations
     private async Task<object> TweakGroup(BridgeRequest request)
     {
         if (request.Value?.Split(':') is not [("Machine" or "Account") and var scope, ("Apply" or "Restore") and var mode] ||
-            request.Ids is not { Length: > 0 and <= 60 } items || items.Any(item => !Matches(item, "^[A-Za-z][A-Za-z0-9]{0,31}:[A-F0-9]{64}$")))
+            request.Ids is not { Length: > 0 and <= 90 } items || items.Any(item => !Matches(item, "^[A-Za-z][A-Za-z0-9]{0,31}:[A-F0-9]{64}$")))
             throw new ArgumentException();
         var joined = string.Join(',', items);
         var ids = items.Select(item => item.Split(':')[0]).ToArray();

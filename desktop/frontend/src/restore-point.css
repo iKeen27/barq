@@ -1,0 +1,20 @@
+.restore-orb{position:relative;display:grid;place-items:center;width:104px;height:104px;margin:6px auto 2px}
+.restore-orb>*{grid-area:1/1}
+.restore-orb i{position:absolute;inset:0;border-radius:50%;border:1px solid #ffd43b38}
+.restore-orb i:nth-child(2){inset:-1px;border:2px solid transparent;border-top-color:#ffd43b;border-right-color:#ffd43b55;opacity:0}
+.restore-orb i:nth-child(3){background:radial-gradient(closest-side,#ffd43b40,transparent);border:0}
+.restore-orb span{position:relative;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(140deg,#ffe57a,#ffc21f);color:#1b1600}
+.restore-orb svg{width:30px;height:30px}
+[data-phase=work] .restore-orb i:nth-child(2){opacity:1}
+[data-phase=Created] .restore-orb span{background:linear-gradient(140deg,#8ff0bd,#35c47c);color:#06230f}
+.restore-dialog [data-slot=alert-dialog-header]{text-align:center;justify-items:center}
+.restore-dialog [data-slot=alert-dialog-description]{text-align:center;text-wrap:balance}
+.restore-note{text-align:center;text-wrap:balance;font-size:13px;line-height:1.7;color:#c0c1ca}
+html[data-theme=light] .restore-note{color:#545761}
+.restore-dialog .quiet{margin-inline-end:auto;display:inline-flex;align-items:center;gap:7px}
+html[data-motion=full]{
+ [data-phase=work] .restore-orb i:nth-child(2){animation:boot-turn 1s linear infinite}
+ [data-phase=work] .restore-orb i:nth-child(1){animation:restore-ring 1.6s ease-out infinite}
+ [data-phase=work] .restore-orb span{animation:gate-pop 1.2s ease-in-out infinite}
+}
+@keyframes restore-ring{from{opacity:1;transform:scale(.75)}to{opacity:0;transform:scale(1.7)}}

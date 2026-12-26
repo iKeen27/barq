@@ -7,7 +7,7 @@ import './preferences.css';
 const fields = [
   ['language',Languages,'اللغة','Language','ar|en','العربية|English','العربية|English'],
   ['theme',Palette,'المظهر','Appearance','dark|light|system','داكن|فاتح|النظام','Dark|Light|System'],
-  ['motion',Wind,'الحركة','Motion','full|reduced|none','كاملة|مخفّفة|بدون','Full|Reduced|None'],
+  ['motion',Wind,'الحركة','Motion','full|system|reduced|none','كاملة|حسب Windows|مخفّفة|بدون','Full|As in Windows|Reduced|None'],
   ['glass',Layers,'الزجاج','Glass','clear|frosted|opaque','شفاف|ضبابي|معتم','Clear|Frosted|Opaque'],
   ['side',PanelLeft,'القائمة الجانبية','Sidebar','auto|open|folded','تلقائي|مفتوح|مطوي','Auto|Open|Folded'],
   ['scale',Scaling,'حجم الواجهة','Scale','small|normal|large','صغير|عادي|كبير','Small|Normal|Large'],
@@ -45,7 +45,8 @@ export function usePreferences(){
   const reduce=useMedia('(prefers-reduced-motion: reduce)');
   const narrow=useMedia('(max-width:1120px)');
   const folded=settings.side==='folded'||(settings.side==='auto'&&narrow);
-  const motion=reduce&&settings.motion==='full'?'reduced':settings.motion;
+  // Many tuned PCs turn Windows animations off for speed, not comfort. Barq keeps its own switch and follows Windows only when asked.
+  const motion=settings.motion==='system'?(reduce?'reduced':'full'):settings.motion;
   const theme=settings.theme==='system'?(light?'light':'dark'):settings.theme;
   useLayoutEffect(()=>{
     Object.assign(document.documentElement.dataset,{...settings,theme,motion});
@@ -91,7 +92,7 @@ export function Preferences({prefs,rtl,language,legacy,legacyLabel,busy,about,on
       })}
     </div>
     <p role="status">{temporary?text('تعذّر الحفظ. تسري تغييرات المظهر حتى إغلاق Barq.','Storage unavailable. Appearance changes last only for this session.'):text('تُحفظ التفضيلات لهذا الحساب. تُطوى القائمة عند ضيق النافذة.','Preferences are saved for this account. Narrow windows collapse the sidebar.')}</p>
-    {reduce&&<p>{text('تقليل الحركة مفعّل في Windows.','Windows has reduced motion enabled.')}</p>}
+    {reduce&&<p>{text('حركات Windows مطفية في جهازك، وبرق له إعداده الخاص. إذا الحركة تتعبك اختر «حسب Windows» أو «مخفّفة».','Windows animations are off on this PC, and Barq has its own setting. If motion bothers you, choose As in Windows or Reduced.')}</p>}
     <label className="pref-contact">{text('سطر التواصل في تقرير العميل (اختياري)','Contact line on the client report (optional)')}
       <Input value={contact} maxLength={80} dir="auto" onChange={e=>{edit(e.target.value);setContactState('')}} onBlur={()=>void saveContact()}/>
       <span role="status">{contactState==='saved'?text('تم الحفظ.','Saved.'):contactState==='failed'?text('تعذّر الحفظ.','Could not save.'):''}</span>

@@ -7,6 +7,35 @@ exports.check=async(p,shot)=>{
  const dialog=p.getByRole('alertdialog'),dock=page.locator('.space-dock')
  const wide=()=>p.evaluate(()=>[...document.querySelectorAll('.care-page,.memory-row,.care-page button,.space-row,.startup-row,.fix-panel,.drive-hero')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).map(e=>e.className+' '+e.innerText.slice(0,40)))
 
+ // The restore point sits in the sidebar on every page. Barq says it turns protection on before doing it.
+ const point=p.locator('.restore-dialog')
+ await p.locator('.restore-trigger').click()
+ await point.locator('.restore-note').waitFor()
+ assert.match(await point.innerText(),/مطفية/)
+ assert.equal((await calls('restorePointRun')).length,0)
+ await shot('Restore-ask')
+ await point.locator('.primary').click()
+ await p.locator('.restore-dialog[data-phase=work]').waitFor()
+ await p.waitForTimeout(500)
+ await shot('Restore-work')
+ await p.keyboard.press('Escape')
+ assert.equal(await point.count(),1,'the window stays while Windows works')
+ await p.locator('.restore-dialog[data-phase=Created]').waitFor()
+ await p.waitForTimeout(500)
+ await shot('Restore-done')
+ await point.locator('.quiet').click()
+ await p.waitForFunction(()=>window.careCalls.some(c=>c[0]==='systemPanel'&&c[1]==='Restore'))
+ await point.locator('.primary').click()
+ await point.waitFor({state:'detached'})
+ for(const answer of ['Cancelled','Policy','NotKept','Unsupported','ServiceOff','Failed']){
+  await p.evaluate(a=>window.restoreAnswer=a,answer)
+  await p.locator('.restore-trigger').click()
+  await point.locator('.shimmer').click()
+  await p.locator('.restore-dialog[data-phase='+answer+']').waitFor()
+  await point.locator('.primary').click()
+  await point.waitFor({state:'detached'})
+ }
+
  await nav(5)
  await page.waitFor()
  // Opening the page only reads the drive.
@@ -41,6 +70,9 @@ exports.check=async(p,shot)=>{
  await p.evaluate(()=>window.refuse=true)
  await page.locator('[data-action=clean]').click()
  await dialog.locator('[data-danger]').click()
+ await page.locator('.scan-scene[data-kind=wipe] .scan-progress').waitFor()
+ await p.waitForTimeout(500)
+ await shot('Care-wipe')
  await page.locator('.space-page[data-phase=done]').waitFor()
  assert.deepEqual((await calls('cleanRun')).map(c=>c[2]),[['Temp'],['Chrome'],['Shaders']])
  assert.deepEqual((await calls('cleanRunMachine')).map(c=>c[2]),[['WindowsTemp','Delivery']])
@@ -72,6 +104,14 @@ exports.check=async(p,shot)=>{
  await p.waitForFunction(()=>document.querySelector('[data-program="Brave Browser"] img')?.naturalWidth>0)
  assert.equal(await program('Windows Explorer').locator('button').count(),0)
  await shot('Care-memory')
+ // Refresh always shows that it is working and when it finished.
+ const reads=(await calls('memoryRead')).length
+ await page.locator('.memory-page .drive-hero button').first().click()
+ await page.locator('.memory-page[data-reading]').waitFor()
+ await p.waitForTimeout(400)
+ await shot('Care-memory-refresh')
+ await page.locator('.memory-fresh').waitFor()
+ assert.equal((await calls('memoryRead')).length,reads+1)
  await program('OBS Studio').locator('button').click()
  assert.match(await program('OBS Studio').innerText(),/يبث/)
  assert.equal((await calls('memoryClose')).length,0)
@@ -141,6 +181,8 @@ exports.check=async(p,shot)=>{
   if(lang==='en'){await p.locator('.lang-toggle').last().click();await p.waitForFunction(()=>document.documentElement.dir==='ltr')}
   for(const key of ['space','memory','startup','fix']){
    await view(key)
+   // The sweep of a running read is wider than its card on purpose.
+   await page.locator('.memory-page[data-reading]').waitFor({state:'detached'})
    await p.waitForTimeout(350)
    await shot('Care-'+key+'-'+lang)
    assert.deepEqual(await wide(),[],lang+' '+key)

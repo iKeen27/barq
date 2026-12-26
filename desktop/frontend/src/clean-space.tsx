@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AppWindow, Boxes, Check, ChevronDown, CircleAlert, Cpu, FileClock, Gamepad2, HardDrive, LoaderCircle, PackageOpen, ScanSearch, ShieldCheck, Sparkles, Square, Trash2, Truck, Bug } from 'lucide-react';
 import { native } from './bridge';
 import { Confirm } from './care-dialog';
+import { atLeast } from './display';
 import type { Say, View } from './maintenance';
 import { Checkbox } from './components/checkbox';
 import { ScanScene } from './scan-scene';
@@ -67,7 +68,7 @@ export function CleanSpace({ rtl, say, busy, setBusy, go, active }: { rtl: boole
   async function scan() {
     setPhase('scan'); setOutcome(undefined); setResults({}); setOpen(undefined);
     try {
-      const reply = await native<{ items: Row[] }>('cleanScan');
+      const reply = await atLeast(1700, native<{ items: Row[] }>('cleanScan'));
       const next = Object.fromEntries(reply.items.map(row => [row.id, row]));
       setRows(next);
       setChosen(order.filter(id => items[id].group === 'safe' && (machine(id) || next[id]?.bytes > 0 && !next[id].running)));
@@ -77,6 +78,7 @@ export function CleanSpace({ rtl, say, busy, setBusy, go, active }: { rtl: boole
   async function clean() {
     setAsking(false); setBusy(true); setPhase('clean'); setResults({}); setOpen(undefined); setStopping(false);
     stop.current = false;
+    page.current?.closest('.care-page')?.scrollTo({ top: 0, behavior: 'smooth' });
     let bytes = 0, skipped = 0;
     const note = (id: string, status: Row['status'] | 'Cancelled' | 'Skipped') => setResults(old => ({ ...old, [id]: status }));
     const take = (row: Row) => {
@@ -91,14 +93,14 @@ export function CleanSpace({ rtl, say, busy, setBusy, go, active }: { rtl: boole
     for (const id of list.filter(id => !machine(id))) {
       if (stop.current) { note(id, 'Skipped'); continue; }
       setCurrent([id]);
-      try { take((await native<{ items: Row[] }>('cleanRun', undefined, [id])).items[0]); } catch { note(id, 'Failed'); }
+      try { take((await atLeast(900, native<{ items: Row[] }>('cleanRun', undefined, [id]))).items[0]); } catch { note(id, 'Failed'); }
     }
     const rest = list.filter(machine);
     if (rest.length && stop.current) rest.forEach(id => note(id, 'Skipped'));
     else if (rest.length) {
       setCurrent(rest);
       try {
-        const reply = await native<{ status: string; items?: Row[] }>('cleanRunMachine', undefined, rest);
+        const reply = await atLeast(900, native<{ status: string; items?: Row[] }>('cleanRunMachine', undefined, rest));
         if (reply.items) reply.items.forEach(take); else rest.forEach(id => note(id, 'Cancelled'));
       } catch { rest.forEach(id => note(id, 'Failed')); }
     }
@@ -122,7 +124,7 @@ export function CleanSpace({ rtl, say, busy, setBusy, go, active }: { rtl: boole
       <div className="drive-icon"><HardDrive className="size-6" aria-hidden="true" /></div>
       <div className="drive-body">
         <div className="drive-line" role="status">{outcome
-          ? <h2 className="freed"><Sparkles className="size-5" aria-hidden="true" />{outcome.bytes > 0 ? <>{say('Removed', 'انحذف')} <bdi dir="ltr"><NumberTicker value={Number(freed[0].replace(/,/g, ''))} decimals={freed[0].includes('.') ? 1 : 0} /> {freed[1]}</bdi></> : say('Nothing was removed', 'ما انحذف شي')}</h2>
+          ? <h2 className="freed"><motion.span initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}><Sparkles className="size-5" aria-hidden="true" /></motion.span>{outcome.bytes > 0 ? <>{say('Removed', 'انحذف')} <bdi dir="ltr"><NumberTicker value={Number(freed[0].replace(/,/g, ''))} decimals={freed[0].includes('.') ? 1 : 0} /> {freed[1]}</bdi></> : say('Nothing was removed', 'ما انحذف شي')}</h2>
           : <h2>{drive ? <>{size(drive.free, rtl)} <small>{say(`free of ${size(drive.total, rtl)} on ${drive.name}`, `فاضي من ${size(drive.total, rtl)} على \u2066${drive.name}\u2069`)}</small></> : say('Windows drive', 'قرص Windows')}</h2>}</div>
         <div className="drive-bar" aria-hidden="true">
           <motion.i initial={{ width: 0 }} animate={{ width: `${(used - share) * 100}%` }} transition={{ duration: .8, ease: [.2, .8, .2, 1] }} data-full={used > .9 || undefined} />
@@ -144,7 +146,8 @@ export function CleanSpace({ rtl, say, busy, setBusy, go, active }: { rtl: boole
     {phase === 'idle' && <div className="space-preview stagger">{groups.map(group => <article key={group.id} data-group={group.id}><header><group.Icon className="size-5" aria-hidden="true" /><h2>{pick(group.title)}</h2></header><p>{pick(group.text)}</p>
       <ul>{order.filter(id => items[id].group === group.id).map(id => <li key={id}>{pick(items[id].title)}</li>)}</ul></article>)}</div>}
     {phase === 'scan' && <ScanScene kind="disk" steps={rtl ? ['الملفات المؤقتة', 'كاش المتصفحات', 'كاش الألعاب', 'ملفات الأعطال', 'سلة المحذوفات'] : ['Temporary files', 'Browser caches', 'Game caches', 'Crash files', 'Recycle Bin']} />}
-    {rows && phase !== 'failed' && groups.map(group => {
+    {phase === 'clean' && <ScanScene kind="wipe" title={say('Removing leftovers', 'جارٍ حذف المخلفات')} share={Object.keys(results).length / Math.max(1, chosen.length)} steps={current.length ? current.map(id => pick(items[id].title)) : [say('Getting ready', 'جارٍ التجهيز')]} />}
+    {rows && phase !== 'failed' && phase !== 'scan' && groups.map(group => {
       const ids = listed(group.id);
       return ids.length > 0 && <section key={group.id} className="space-group" data-group={group.id}>
         <header><group.Icon className="size-4" aria-hidden="true" /><h2>{pick(group.title)}</h2><p>{pick(group.text)}</p></header>

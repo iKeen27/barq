@@ -103,7 +103,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
       queueMicrotask(()=>receive({data:{id,result:{token:'fixture',data}}}))
       return
     }
-    if(/^(clean|memory|driveSpace|startup|repairRun|maintRepair|systemFeatures|explorerRestart)/.test(action)){
+    if(/^(restorePoint|systemPanel|clean|memory|driveSpace|startup|repairRun|maintRepair|systemFeatures|explorerRestart)/.test(action)){
       ;(window.careCalls??=[]).push([action,value??null,ids??null])
       const GB=2**30,row=(id,files,bytes,more)=>({id,status:'Ready',running:false,roots:['C:\\Fixture\\'+id],files,bytes,kept:0,skipped:0,largest:[{path:'C:\\Fixture\\'+id+'\\'+'a'.repeat(90)+'.bin',bytes}],...more})
       const drive=window.drive??={name:'C:\\',free:41*GB,total:476*GB,old:true}
@@ -114,6 +114,8 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
       const programs=window.programs??=[['Brave Browser',2.6,35,true],['Rust compiler',1.4,1,false],['OBS Studio',.4,2,true],['Windows Explorer',.13,1,false]].map(([name,gb,count,closable],i)=>({path:'C:/Fixture/'+name+'.exe',name,bytes:gb*GB,count,closable,system:i===3,picture:i?null:window.pixel}))
       const wiped=id=>{const r=cache[id]??row(id,12,.4*GB);if(window.failClean===id)return{...r,status:'Failed',bytes:0};drive.free+=r.bytes;cache[id]={...r,files:0,bytes:0};return{...r,status:'Cleaned',skipped:id==='Temp'?3:0}}
       const make={
+       restorePointState:()=>window.restorePoint??={on:false,blocked:false,made:null},systemPanel:()=>null,
+       restorePointRun:()=>{const answer=window.restoreAnswer??'Created';if(answer==='Created')window.restorePoint={on:true,blocked:false,made:'2026-12-26T09:00:00Z'};return answer},
        driveSpace:()=>({...drive}),cleanScan:()=>({items:Object.values(cache)}),
        cleanRun:()=>({items:ids.map(wiped)}),
        cleanRunMachine:()=>window.refuse?{status:'Cancelled'}:{status:'Cleaned',items:ids.map(wiped).map(({roots,largest,...r})=>r)},
@@ -217,6 +219,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
       window.dispatchEvent(new Event('online'))
     },results)
     await p.clock.fastForward(2100)
+    await p.waitForFunction(()=>window.calls.includes('readiness'))
     await p.locator('.readiness-pill-warn').waitFor()
     assert.equal(await count(),1)
   }
@@ -504,7 +507,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  await click('.sidebar-footer button:last-child')
  await p.locator('html[lang=en]').waitFor()
  await shot('DesktopEnglish')
- await p.evaluate(()=>localStorage.setItem('barq.display.preferences',JSON.stringify({theme:'light',scale:'normal',splash:'skip'})))
+ await p.evaluate(()=>localStorage.setItem('barq.display.preferences',JSON.stringify({theme:'light',scale:'normal',splash:'skip',motion:'system'})))
  await p.reload()
  await el('.readiness-pill-ok').waitFor()
  await verifyArtwork('.program-card')

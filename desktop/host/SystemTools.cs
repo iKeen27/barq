@@ -49,6 +49,7 @@ internal static class SystemTools
             "Time" => ("control.exe","timedate.cpl"),
             "Firewall" => ("control.exe","firewall.cpl"),
             "Restore" => ("rstrui.exe",""),
+            "Protection" => ("SystemPropertiesProtection.exe",""),
             "AutoLogon" => ("https://learn.microsoft.com/sysinternals/downloads/autologon",""),
             "Network" => ("ms-settings:network-advancedsettings",""),
             "WinGet" => ("ms-windows-store://pdp/?ProductId=9NBLGGH4NNS1",""),
@@ -78,8 +79,8 @@ internal static class SystemTools
     private static async Task<int?> RunElevated(string resource, string before, string after)
     {
         using var input = typeof(SystemTools).Assembly.GetManifestResourceStream(resource) ?? throw new InvalidOperationException();
-        var script = before + await new StreamReader(input).ReadToEndAsync() + after;
-        if (script.Contains('"') || script.Length > 30000) throw new InvalidOperationException();
+        var script = before + Compact(await new StreamReader(input).ReadToEndAsync()) + after;
+        if (script.Contains('"') || script.Length > 32000) throw new InvalidOperationException();
         try
         {
             using var worker = Process.Start(new ProcessStartInfo(Path.Combine(SystemDir, @"WindowsPowerShell\v1.0\powershell.exe"))
@@ -92,6 +93,12 @@ internal static class SystemTools
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { return null; }
     }
+
+    // Windows limits a command line to 32767 characters. Comments, indentation and account-only parts do not need to travel.
+    // lab/Verify-RegistryTweaks.ps1 repeats this rule, so both run the same text.
+    private static string Compact(string script) => string.Join("\n",
+        System.Text.RegularExpressions.Regex.Replace(script, "#region account.*?#endregion account", "", System.Text.RegularExpressions.RegexOptions.Singleline)
+            .Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0 && line[0] != '#'));
 
     // The request carries tweak names and the state hashes the user reviewed.
     internal static async Task<bool> RunMachineTweaks(string mode, string items)
@@ -112,6 +119,34 @@ internal static class SystemTools
         if (code != 0 || !saved.RootElement.TryGetProperty("ticket", out var owner) || owner.GetString() != ticket)
             throw new InvalidOperationException();
         return new { status = "Cleaned", items = saved.RootElement.GetProperty("items").Clone() };
+    }
+
+    // Reading the list of points needs an administrator, so this shows the last one Barq made and proved.
+    internal static object RestorePointState()
+    {
+        var local = Microsoft.Win32.Registry.LocalMachine;
+        using var clients = local.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SPP\Clients");
+        using var policy = local.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore");
+        using var barq = local.OpenSubKey(@"SOFTWARE\Barq");
+        var on = clients?.GetValue("{09F7EDC5-294E-4180-AF6A-FB0E6A0E9513}") is string[] { Length: > 0 };
+        string? made = null;
+        try
+        {
+            using var saved = System.Text.Json.JsonDocument.Parse(barq?.GetValue("LastRestorePoint") as string ?? "{}");
+            if (saved.RootElement.TryGetProperty("time", out var time)) made = time.GetString();
+        }
+        catch (System.Text.Json.JsonException) { }
+        return new { on, blocked = policy?.GetValue("DisableSR") is 1 || policy?.GetValue("DisableConfig") is 1, made };
+    }
+
+    internal static async Task<string> CreateRestorePoint()
+    {
+        var ticket = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+        var label = "Barq " + DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss", System.Globalization.CultureInfo.InvariantCulture);
+        var code = await RunElevated("Barq.RestorePoint.ps1", $"$ticket='{ticket}'; $label='{label}'\r\n", "");
+        if (code != 0) return code switch { null => "Cancelled", 4 => "Policy", 5 => "NotKept", 6 => "Unsupported", 7 => "ServiceOff", _ => "Failed" };
+        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Barq");
+        return key?.GetValue("LastRestorePoint") is string saved && saved.Contains(ticket, StringComparison.Ordinal) ? "Created" : "Failed";
     }
 
     internal static async Task<string> SetMachineStartup(string id, string to, string expected) =>
