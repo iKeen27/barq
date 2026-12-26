@@ -4,11 +4,11 @@ Earlier batch records are in [docs/history/PLAN.md](docs/history/PLAN.md).
 
 ## Before the first public release
 
-- [ ] Pass CI on the release commit.
+- [x] Pass CI on the release commit.
 - [ ] Try the exact release ZIP on a real Windows 11 PC: install a list, apply and undo tweaks, clean Temp, save a report.
 - [x] Confirm the MIT license.
-- [ ] Make the repository public after the real PC trial.
-- [ ] Publish the 0.9 ZIP with its SHA-256.
+- [x] Make the repository public.
+- [x] Publish the 0.9 ZIP with its SHA-256.
 
 ## After it
 

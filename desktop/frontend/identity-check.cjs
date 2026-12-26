@@ -10,7 +10,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
  try{
- const p=await browser.newPage({viewport:{width:1200,height:820},offline:true})
+ const p=await browser.newPage({viewport:{width:1200,height:820},offline:true,deviceScaleFactor:Number(process.env.BARQ_FIXTURE_SCALE)||1})
  // Hosted runners draw without a graphics card.
  p.setDefaultTimeout(process.env.GITHUB_ACTIONS?15000:4000)
  const errors=[]
@@ -267,6 +267,15 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
   await p.evaluate(()=>document.fonts.ready)
   await p.waitForTimeout(330)
   await p.screenshot({path:out+name+'.png'})
+  // README pictures: BARQ_FIXTURE_SCALE=2 also draws each compact English page at full width.
+  if(process.env.BARQ_FIXTURE_SCALE&&name.endsWith('-en')){
+   const size=p.viewportSize()
+   await p.setViewportSize({width:1200,height:820})
+   await p.waitForTimeout(500)
+   await p.screenshot({path:out+name+'-wide.png'})
+   await p.setViewportSize(size)
+   await p.waitForTimeout(200)
+  }
   // A moving highlight can stick out for a moment on a slow machine; a real overflow is still there after three seconds.
   const measure=()=>p.evaluate(()=>[...document.querySelectorAll('.app-main,.apps-workspace,.program-card,.app-sidebar,.queue-panel,.app-nav')].filter(e=>e.scrollWidth>e.clientWidth+1||e.matches('.app-nav')&&e.scrollHeight>e.clientHeight+1).map(e=>[e.className,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]))
   let overflow=await measure()
@@ -521,6 +530,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  await click('.collapse-menu')
  await click('.sidebar-footer .lang-toggle[lang]')
  await p.locator('html[lang=en]').waitFor()
+ assert.doesNotMatch(await p.locator('.app-bundles').innerText(),/[\u0600-\u06ff]/)
  await shot('DesktopEnglish')
  await p.evaluate(()=>localStorage.setItem('barq.display.preferences',JSON.stringify({theme:'light',scale:'normal',splash:'skip',motion:'system'})))
  await p.reload()

@@ -217,7 +217,7 @@ function App() {
           }}><RefreshCw size={16}/>{t('DesktopRetryCatalog')}</button>}
         </div>}
         <TabsContent value="AppsTab" forceMount className="app-content">
-          {catalog ? <Apps catalog={catalog} t={t} active={tab === 'AppsTab'} /> : !error && <p className="app-content-message" role="status">{t('LoadingCatalog')}</p>}
+          {catalog ? <Apps catalog={catalog} t={t} active={tab === 'AppsTab'} rtl={rtl} /> : !error && <p className="app-content-message" role="status">{t('LoadingCatalog')}</p>}
         </TabsContent>
         <TabsContent value="HealthTab" forceMount className="app-content">
           <Suspense fallback={null}><Health active={tab === 'HealthTab' && !!catalog} rtl={rtl} t={t} go={setTab} /></Suspense>

@@ -1,0 +1,24 @@
+name: Bug report · بلاغ عن مشكلة
+description: Something in Barq did not work · شي في برق ما اشتغل
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? · وش صار؟
+      description: Say what you pressed and what you expected. Hide personal details in screenshots. · قل وش ضغطت ووش توقعت، وغطِّ معلوماتك الخاصة في الصور.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Barq version · نسخة برق
+      description: Shown at the bottom of Preferences. · تلقاها أسفل التفضيلات.
+      placeholder: 0.9.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version · نسخة Windows
+      description: Press Win+R and run winver. · اضغط Win+R واكتب winver.

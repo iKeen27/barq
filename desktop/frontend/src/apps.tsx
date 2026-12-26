@@ -48,7 +48,7 @@ function AppIcon({ app, size }: { app: AppEntry; size: number }) {
   return <img src={`/app-icons/${encodeURIComponent(app.id)}.png`} alt="" width={size} height={size} onError={() => setFailed(app.id)} />;
 }
 
-export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; active: boolean }) {
+export function Apps({ catalog, t, active, rtl }: { catalog: Catalog; t: Translate; active: boolean; rtl: boolean }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('AppAll');
   const [selected, setSelected] = useState('');
@@ -84,7 +84,7 @@ export function Apps({ catalog, t, active }: { catalog: Catalog; t: Translate; a
   const [retrySelection, setRetrySelection] = useState<{ runId: string; ids: string[] }>();
   const [hiddenRun, hideRun] = useState('');
   const limited = useContext(LimitedMotion);
-  const rtl = document.dir === 'rtl';
+
   const reviewOrigin = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!active || selected || confirmation) return;
