@@ -52,7 +52,7 @@ exports.check=async (p,shot)=>{
  assert.equal(await callCount('overviewSave'),1)
  assert.equal(await p.locator('.finding').count(),12)
  for(const lang of ['ar','en']){
-  if(lang==='en')await p.locator('.sidebar-footer button').last().click()
+  if(lang==='en')await p.locator('.sidebar-footer .lang-toggle[lang]').click()
   for(const [width,height] of [[1200,820],[720,500]]){
    await p.setViewportSize({width,height})
    await p.evaluate(()=>document.querySelector('.app-main').scrollTop=0)

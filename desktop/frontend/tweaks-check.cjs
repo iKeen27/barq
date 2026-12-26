@@ -202,7 +202,7 @@ exports.check=async(p,shot,entries)=>{
  await search.fill('')
  await view('start')
  for(const lang of ['ar','en']){
-  if(lang==='en')await p.locator('.sidebar-footer button').last().click()
+  if(lang==='en')await p.locator('.sidebar-footer .lang-toggle[lang]').click()
   await p.setViewportSize({width:720,height:500})
   await p.locator('.tweak-scroll').evaluate(el=>el.scrollTop=0)
   await shot('DesktopTweaks-'+lang)

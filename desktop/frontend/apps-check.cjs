@@ -77,7 +77,7 @@ exports.check=async(p,shot,apps)=>{
  await p.locator('.official-links [role=alert]').waitFor()
  await p.setViewportSize({width:720,height:500})
  for(const lang of ['ar','en']){
-  if(lang==='en')await p.locator('.sidebar-footer button').last().click()
+  if(lang==='en')await p.locator('.sidebar-footer .lang-toggle[lang]').click()
   await p.locator('.official-links').last().scrollIntoViewIfNeeded()
   await shot('DesktopOfficialLinks-'+lang)
   assert(await links.evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)))

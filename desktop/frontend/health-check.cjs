@@ -29,7 +29,7 @@ exports.check=async(p,shot)=>{
  await p.locator('.health-switch button').first().click()
  await p.setViewportSize({width:720,height:500})
  for(const lang of ['ar','en']){
-  if(lang==='en')await p.locator('.sidebar-footer button').last().click()
+  if(lang==='en')await p.locator('.sidebar-footer .lang-toggle[lang]').click()
   await item('refresh').waitFor()
   await p.waitForTimeout(800)
   await shot('DesktopHealth-'+lang)

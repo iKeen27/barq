@@ -17,7 +17,7 @@ function component(id) {
     key==='./test-model'?component('test-model.ts'):key==='./components/checkbox'?component('components/checkbox.tsx'):
     key==='./components/alert-dialog'?component('components/alert-dialog.tsx'):
     key==='./button'?component('components/button.tsx'):key==='../cn'?component('cn.ts'):
-    key.endsWith('.css')?{}:/^\.\/(benchmarks|preset-cover)$/.test(key)?component(key.slice(2)+'.tsx'):load(key);
+    key.endsWith('.css')?{}:/^\.\/(benchmarks|preset-cover|social)$/.test(key)?component(key.slice(2)+'.tsx'):load(key);
   Function('exports','require',code)(exports,require);
   return exports;
 }
