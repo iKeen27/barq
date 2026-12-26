@@ -27,11 +27,11 @@ Barq is a free Windows 11 tool that installs your apps, finds setup mistakes, ap
 3. Press **Restore point** in the sidebar before you change anything.
 
 > [!NOTE]
-> Barq is a pre-release and is not signed yet, so Windows may show a warning on first launch. Each [release](https://github.com/iKeen27/barq/releases) lists the SHA-256 of its ZIP so you can check your copy.
+> This is an early version and is not signed yet, so Windows may show a warning on first launch. Each [release](https://github.com/iKeen27/barq/releases) lists the SHA-256 of its ZIP so you can check your copy.
 
 ## Features
 
-| | |
+| Section | What it does |
 |---|---|
 | **Apps** | 189 programs through WinGet, starting lists per type of user, and one button that updates everything. Paid and personal-use licenses are marked. |
 | **PC check** | Finds mistakes such as a 165 Hz monitor running at 60 Hz, memory below its rated speed or missing drivers. Read-only, with a BIOS guide per board maker. |
