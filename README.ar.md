@@ -25,6 +25,10 @@
 
 تراجع من داخل برق عن التعديلات اللي ما تبغاها، ثم احذف مجلده. المجلد `%LOCALAPPDATA%\Barq` فيه التفضيلات والتقارير والقيم الأصلية المحفوظة. لا تحذفه إلا إذا ما عاد تحتاج التراجع.
 
+## تواصل معي
+
+[Discord](https://discord.gg/sZvmJPQEXq) · [TikTok](https://www.tiktok.com/@ikeen0x) · [X](https://x.com/ikeen__)
+
 ## المزيد
 
 [الدليل الكامل](docs/GUIDE.md) · [الترخيص MIT](LICENSE.txt)

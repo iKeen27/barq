@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, GitBranch, PanelsTopLeft } from 'lucide-react';
 import type { Translate } from './apps';
 import { native } from './bridge';
+import { accounts, SocialCards } from './social';
 import './links.css';
 
 const shortcuts = [
@@ -23,6 +24,9 @@ export function Links({ t, rtl }: { t: Translate; rtl: boolean }) {
       <h1>{t('LinksTab')}</h1>
       <p>{rtl ? 'اختر موقعًا لفتحه في متصفحك الافتراضي.' : 'Select a site to open it in your default browser.'}</p>
     </div></header>
+    <h2>{rtl ? 'تواصل معي' : 'Find me online'}</h2>
+    <SocialCards rtl={rtl} launch={id => void launch(id)} />
+    <h2>{rtl ? 'أدوات ومواقع' : 'Tools and sites'}</h2>
     {shortcuts.map(({ id, name, host, Icon, ar, en }) =>
       <button className="owner-link" key={id} type="button" onClick={() => void launch(id)}>
         <Icon aria-hidden="true" size={26} />
@@ -30,6 +34,6 @@ export function Links({ t, rtl }: { t: Translate; rtl: boolean }) {
         <code dir="ltr">{host}</code>
         <ArrowUpRight size={20} aria-hidden="true"/>
       </button>)}
-    <p role="alert">{failed && <>{rtl ? 'تعذّر فتح الموقع في المتصفح' : 'Could not open site in browser'} · <bdi>{shortcuts.find(s => s.id === failed)?.name}</bdi></>}</p>
+    <p role="alert">{failed && <>{rtl ? 'تعذّر فتح الموقع في المتصفح' : 'Could not open site in browser'} · <bdi>{[...shortcuts, ...accounts].find(s => s.id === failed)?.name ?? 'GitHub'}</bdi></>}</p>
   </section>;
 }

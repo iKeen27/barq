@@ -13,6 +13,7 @@ Barq's own source is under the MIT License in `LICENSE.txt`. The components belo
 | [react-dom](https://www.npmjs.com/package/react-dom) | MIT |
 | [motion](https://www.npmjs.com/package/motion) | MIT |
 | [radix-ui](https://www.npmjs.com/package/radix-ui) | MIT |
+| [Simple Icons](https://github.com/simple-icons/simple-icons) brand shapes | CC0-1.0, trademarks belong to their owners |
 | [lucide-react](https://www.npmjs.com/package/lucide-react) | ISC |
 | [class-variance-authority](https://www.npmjs.com/package/class-variance-authority) | Apache-2.0 |
 | [clsx](https://www.npmjs.com/package/clsx) | MIT |

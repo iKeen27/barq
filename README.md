@@ -33,6 +33,10 @@ You need Windows 11 x64, the .NET 10 SDK and Node.js 24. See [desktop/README.md]
 
 Undo the changes you no longer want from inside Barq, then delete its folder. `%LOCALAPPDATA%\Barq` holds preferences, reports and the saved originals. Delete it only when you no longer need to undo anything.
 
+## Community
+
+[Discord](https://discord.gg/sZvmJPQEXq) · [TikTok](https://www.tiktok.com/@ikeen0x) · [X](https://x.com/ikeen__)
+
 ## More
 
 [Full guide](docs/GUIDE.md) · [Roadmap](PLAN.md) · [License: MIT](LICENSE.txt) · [Third-party notices](THIRD-PARTY-NOTICES.md)

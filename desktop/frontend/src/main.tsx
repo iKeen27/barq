@@ -19,6 +19,7 @@ import { PanelLeft, Layers, LayoutGrid } from 'lucide-react';
 import { BootScreen, beginLoading } from './boot';
 import { Preferences, usePreferences } from './preferences';
 import { RestorePoint } from './restore-point';
+import { SidebarSocial } from './social';
 import { LimitedMotion, useProximity } from './display';
 
 type Language = 'en' | 'ar';
@@ -203,6 +204,7 @@ function App() {
             <Languages className="size-4 shrink-0" aria-hidden="true" />
             <span className="lang-label">{rtl ? 'English' : 'العربية'}</span>
           </button>
+          <SidebarSocial rtl={rtl} />
         </div>
       </aside>
       <main className="app-main">

@@ -51,7 +51,7 @@ exports.check=async(p,shot)=>{
  // The sidebar keeps every button reachable at any window size and text size.
  for(const scale of ['large','normal','small']){
   await choose('scale',scale)
-  for(const [w,h] of [[1200,651],[1200,700],[1200,781],[1000,900],[1200,961],[1200,600],[1000,520],[930,680],[720,500]]){
+  for(const [w,h] of [[1200,651],[1200,700],[1200,781],[1000,900],[1200,861],[1200,961],[1200,1061],[1200,600],[1000,520],[930,680],[720,500]]){
    await resize(w,h)
    await p.waitForTimeout(120)
    assert.deepEqual(await p.evaluate(()=>{const nav=document.querySelector('.app-nav'),side=document.querySelector('.app-sidebar').getBoundingClientRect(),last=document.querySelector('.sidebar-footer').getBoundingClientRect();return[nav.scrollHeight<=nav.clientHeight+1,last.bottom<=side.bottom+1]}),[true,true],scale+' '+w+'x'+h)

@@ -28,7 +28,7 @@ Run `node lab/Verify-DesktopHandoff.mjs` at the repository root. Set BARQ_REPORT
 
 ## Links migration, 2026-12-15
 
-The desktop Links tab shows two owner-selected shortcuts. Change the ownerLink switch in host/AppsOperations.cs and the visible labels in frontend/src/handoff.tsx together. The WebView sends a short ID only. The native switch rejects unknown IDs. Legacy PowerShell link actions and saved account data remain available to the classic workflow. Desktop receipt export still uses DesktopHandoff.ps1.
+The desktop Links tab shows the owner's accounts, a GitHub star button and two owner-selected shortcuts. Addresses are in host/Links.cs. Labels are in frontend/src/social.tsx and frontend/src/handoff.tsx. Change them together. Tall windows repeat the account icons under the sidebar. The WebView sends a short ID only. The native switch rejects unknown IDs. Legacy PowerShell link actions and saved account data remain available to the classic workflow. Desktop receipt export still uses DesktopHandoff.ps1.
 
 From desktop/frontend run `node identity-check.cjs <staged-frontend-folder> --links`. This offline fixture checks keyboard access, two ID requests, simulated failure and retry, tab changes and Arabic and English alignment. Verify browser dispatch in an isolated guest during final qualification.
 

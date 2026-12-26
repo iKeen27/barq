@@ -6,6 +6,10 @@ internal static class Links
     private static readonly Dictionary<string, string> Pages = new()
     {
         ["barq"] = "https://github.com/iKeen27/barq",
+        // Owner accounts
+        ["keenDiscord"] = "https://discord.gg/sZvmJPQEXq",
+        ["keenTiktok"] = "https://www.tiktok.com/@ikeen0x",
+        ["keenX"] = "https://x.com/ikeen__",
         ["winutil"] = "https://github.com/ChrisTitusTech/winutil",
         ["massgrave"] = "https://massgrave.dev/",
         // Board and GPU makers

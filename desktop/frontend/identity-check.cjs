@@ -324,7 +324,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  }
  if(process.argv.includes('--links')){
   await el('.readiness-pill-ok').waitFor()
-  const nav=p.locator('.app-nav button'), page=p.locator('.owner-links'), rows=page.locator('button')
+  const nav=p.locator('.app-nav button'), page=p.locator('.owner-links'), rows=page.locator('.owner-link')
   await nav.nth(9).click()
   await page.waitFor()
   assert.equal(await rows.count(),2)
@@ -338,6 +338,20 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
   }
   await aligned()
   await shot('DesktopLinks')
+  // The owner's accounts: the page cards, the star button and the sidebar icons send known IDs.
+  const cards=page.locator('.social-card')
+  assert.equal(await cards.count(),3)
+  await p.evaluate(()=>window.failOpen=true)
+  await cards.first().click()
+  await page.locator('[role=alert]').filter({hasText:'Discord'}).waitFor()
+  await p.evaluate(()=>window.failOpen=false)
+  await cards.nth(1).click()
+  await cards.nth(2).click()
+  await page.locator('.social-support button').click()
+  await p.setViewportSize({width:1400,height:1000})
+  for(const b of await p.locator('.sidebar-social button').all())await b.click()
+  await shot('DesktopLinks-tall')
+  assert.deepEqual(await p.evaluate(()=>linkRequests.splice(0).map(x=>x[0])),['keenDiscord','keenTiktok','keenX','barq','keenDiscord','keenTiktok','keenX'])
   await rows.first().focus()
   await p.keyboard.press('Enter')
   await p.keyboard.press('Tab')
@@ -358,6 +372,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
     await aligned()
     assert.equal(await p.evaluate(()=>document.documentElement.lang),lang)
     assert(await rows.evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)))
+    assert(await cards.evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1)))
   }
   assert.deepEqual(await p.evaluate(()=>calls.filter(a=>a.startsWith('links'))),[])
   assert.deepEqual(errors,[])
