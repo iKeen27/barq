@@ -481,6 +481,7 @@ const out=process.env.BARQ_FIXTURE_OUT||'../../.verification/'
  await shot('DesktopAppSheet')
  await click('.program-sheet .program-install')
  await el('[role=alertdialog]').waitFor()
+ await p.waitForFunction(()=>document.activeElement.closest('[role=alertdialog]'))
  await p.keyboard.press('Escape')
  await el('.program-sheet').waitFor()
  await p.keyboard.press('Escape')
